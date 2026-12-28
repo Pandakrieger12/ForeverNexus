@@ -16,7 +16,7 @@ Die Freigabe für den CurseForge-Betakanal ist unabhängig von den Forge-Release
 
 ## CurseForge-Beta
 
-Die Veröffentlichung von v0.1.0-alpha und **v0.2.0-alpha als Beta** ist ausdrücklich vor der Ingame-Abnahme freigegeben. Der Versionsname im Add-on bleibt gleich. Die [Datei- und Projekttypen](https://support.curseforge.com/support/solutions/articles/9000197242) setzen für die App ein reguläres Projekt und eine freigegebene Beta voraus. Im Client den Empfang von Beta-Dateien erlauben.
+Die Veröffentlichung von v0.1.0-alpha, v0.2.0-alpha und **v0.3.0-alpha als Beta** ist ausdrücklich vor der Ingame-Abnahme freigegeben. Der Versionsname im Add-on bleibt gleich. Die [Datei- und Projekttypen](https://support.curseforge.com/support/solutions/articles/9000197242) setzen für die App ein reguläres Projekt und eine freigegebene Beta voraus. Im Client den Empfang von Beta-Dateien erlauben.
 
 ### Bisherige Uploads
 
@@ -24,7 +24,7 @@ Die Veröffentlichung von v0.1.0-alpha und **v0.2.0-alpha als Beta** ist ausdrü
 | --- | --- | --- |
 | v0.1.0-alpha | `10690016` | Am 28.12.2026 angenommen. Nicht erneut hochladen. |
 | v0.2.0-alpha | `10691379` | Am 28.12.2026 über den Tag `cf-beta-v0.2.0-alpha` angenommen. Nicht erneut hochladen. |
-| v0.3.0-alpha | – | Vorbereitet, noch nicht hochgeladen. |
+| v0.3.0-alpha | `10693148` | Am 29.12.2026 über den Tag `cf-beta-v0.3.0-alpha` angenommen. Nicht erneut hochladen. |
 
 CurseForge führt WoW Forever 1.60.1 unter der Versions-ID `17053`. Den Moderationsstand zeigt das [Autorenportal](https://authors.curseforge.com/) unter Files.
 
@@ -32,7 +32,7 @@ GitLab verwendet die geschützten Variablen `CF_PROJECT_ID` und `CF_API_TOKEN` f
 
 ### Veröffentlichung aus der CI
 
-- Die [GitLab-Pipeline](../.gitlab-ci.yml) baut und testet die ZIP. Auf dem geschützten Hauptzweig startet der manuelle Job `curseforge_beta` den Upload. Ein neuer, gezielt gesetzter Tag nach dem Muster `cf-beta-v0.3.0-alpha` startet ihn automatisch, wenn der GitLab-Mirror den Tag übernimmt. Die Tagregel `cf-beta-v*` ist auf GitLab für Maintainer geschützt. Vor einem neuen Tag Versionsnummern und Changelog aktualisieren. Stabile Versionsnummern werden abgewiesen.
+- Die [GitLab-Pipeline](../.gitlab-ci.yml) baut und testet die ZIP. Auf dem geschützten Hauptzweig startet der manuelle Job `curseforge_beta` den Upload. Ein neuer, gezielt gesetzter Tag nach dem Muster `cf-beta-v<Version>` startet ihn automatisch, wenn der GitLab-Mirror den Tag übernimmt. Die Tagregel `cf-beta-v*` ist auf GitLab für Maintainer geschützt. Vor einem neuen Tag Versionsnummern und Changelog aktualisieren. Stabile Versionsnummern werden abgewiesen.
 - Der [GitHub-Workflow](../.github/workflows/curseforge.yml) ist eine manuelle Alternative auf main, sobald Actions lauffähig ist. In der Umgebung `curseforge` werden das Secret `CF_API_TOKEN` und die Variable `CF_PROJECT_ID` benötigt. Pro Version nur einen Weg wählen.
 - `python3 tools/curseforge.py` prüft die vorhandene ZIP und zeigt die Metadaten ohne Netzwerkzugriff an. Nur `--upload` übermittelt die Datei. Die erste Alpha ist durch ihren SHA-256-Wert festgelegt. Eine zurückgegebene Datei-ID bestätigt den Upload. Die Moderationsentscheidung folgt separat. Bei unklarer Antwort vor jedem erneuten Versuch das Dashboard kontrollieren.
 - Für Updates dasselbe Projekt und dieselben Add-on-Ordner beibehalten. Seit v0.3.0 sind es fünf. Nach Freigabe im Forever-Profil der App die Beta auswählen und bei der nächsten Beta das Update mit vorhandenen SavedVariables testen.

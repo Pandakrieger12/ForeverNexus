@@ -13,7 +13,7 @@
 | Build | Zwei Durchläufe ergeben dieselbe ZIP. Alle Lua-Dateien mit luac 5.1 übersetzt |
 | Texte | Jeder Text in Deutsch und Englisch, keine fehlenden Schlüssel |
 | Client-Simulation | [23 getrennte Sitzungen](../tests/client.lua), alle bestanden |
-| GitLab | Für v0.3.0 noch nicht gelaufen. v0.2.0 bestand in [Pipeline 673](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/673) |
+| GitLab | v0.3.0 bestand in [Pipeline 676](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/676) (Hauptzweig) und [Pipeline 677](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/677) (Beta-Upload). Die ZIP ist bytegleich mit dem lokalen Build |
 | Kontrast | Alle Textrollen in fünf Themes mindestens 4,5:1 |
 
 Die Sitzungen decken ab:
