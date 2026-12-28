@@ -6,7 +6,7 @@
 | --- | --- |
 | [GitHub](https://github.com/Pandakrieger12/ForeverNexus) | Öffentliches Hauptrepository. Der [Workflow](../.github/workflows/build.yml) enthält Tests, ZIP und eine gesonderte Release-Stufe. Der [erste Lauf](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52381856532) wurde vor Jobbeginn kontoseitig blockiert. |
 | [GitLab](https://git.thac.dev/Pandakrieger12/ForeverNexus) | Öffentliches Projekt auf der verbundenen Instanz. Automatischer Pull-Mirror mit anschließender [Pipeline](../.gitlab-ci.yml) eingerichtet und erfolgreich geprüft. Kein Überschreiben abweichender Zweige. Die Spiegelung erfolgt zeitversetzt. |
-| CurseForge | Kein bestätigtes Projekt und keine reservierte URL. Die Suche ergab keinen eindeutigen gleichnamigen Treffer. Der direkte Abruf des möglichen Slugs antwortete mit HTTP 403. Für die Anlage fehlt der authentifizierte Autorenbereich. |
+| CurseForge | Projekt `1913800` · Die Upload-API hat am 28.12.2026 die Beta `v0.1.0-alpha` mit Datei-ID `10690016` angenommen. [Erfolgreicher Upload](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/jobs/2054). Die Moderationsentscheidung und die Sichtbarkeit in der App sind noch nicht bestätigt. |
 
 ## GitHub- und GitLab-Releases
 
@@ -18,11 +18,11 @@ Die Freigabe für den CurseForge-Betakanal ist unabhängig von den Forge-Release
 
 Die Veröffentlichung von **v0.1.0-alpha als Beta** ist ausdrücklich vor der Ingame-Abnahme freigegeben. Der Versionsname im Add-on bleibt gleich. Die [Datei- und Projekttypen](https://support.curseforge.com/support/solutions/articles/9000197242) setzen für die App ein reguläres Projekt und eine freigegebene Beta voraus. Im Client den Empfang von Beta-Dateien erlauben.
 
-### Ersteinrichtung
+### Erster Upload
 
-1. Im [Autorenportal](https://authors.curseforge.com/#/projects/create/choose-game) als reguläres WoW-Add-on anlegen. Name **Forever Nexus**, gewünschter Slug **forever-nexus**, Kategorie **Tooltip** oder **Miscellaneous** wählen. Als Lizenz GPLv3 mit den [zugehörigen Hinweisen](../NOTICE.md) angeben. [Kurztext und englische Beschreibung](curseforge.md), [Logo](../media/ForeverNexus.png), [Quellcode](https://github.com/Pandakrieger12/ForeverNexus) und [Issues](https://github.com/Pandakrieger12/ForeverNexus/issues) verwenden. [Anleitung zur Anlage](https://support.curseforge.com/support/solutions/articles/9000197241-creating-and-submitting-a-project).
-2. Den Erstupload einmalig im Portal oder per API durchführen. Bei manueller Einreichung die unveränderte ZIP aus `dist/`, den Typ **Beta**, das Spiel **WoW Forever 1.60.1** und den [Dateichangelog](curseforge-changelog.md) verwenden. Anzeige **Forever Nexus v0.1.0-alpha - Early alpha**. Keine experimentelle Veröffentlichung, keine manuelle Zurückhaltung nach Genehmigung. Projekt und Datei im Dashboard separat auf ihren Status prüfen.
-3. Für GitLab das geschützte und auf die Umgebung `curseforge` beschränkte Secret `CF_API_TOKEN` maskiert hinterlegen. Die numerische Projekt-ID als `CF_PROJECT_ID` setzen. Das Upload-Token wird im [Autorenbereich](https://authors.curseforge.com/) erzeugt. Die [Upload-API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api) setzt ein vorhandenes Projekt voraus. Das Skript fragt die Versions-ID zu 1.60.1 online ab und bricht bei unklarem Ergebnis ab. Die Interface-Nummer 16001 ist keine Upload-ID.
+Die unveränderte ZIP aus [Pipeline 671](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/671) wurde als frühe Alpha-Testversion mit ausstehender Ingame-Abnahme eingereicht. CurseForge hat für WoW Forever 1.60.1 die Versions-ID `17053` geliefert. Die Datei ist für eine automatische Veröffentlichung nach Genehmigung vorgesehen. Diese Version nicht erneut hochladen. Im [Autorenportal](https://authors.curseforge.com/) das Projekt und unter Files den Status der Datei prüfen.
+
+GitLab verwendet die geschützten Variablen `CF_PROJECT_ID` und `CF_API_TOKEN` für die Umgebung `curseforge`. Der Token wird in den Jobprotokollen maskiert. Die [Upload-API](https://support.curseforge.com/support/solutions/articles/9000197321-curseforge-upload-api) verwaltet die Datei und ihren [Changelog](curseforge-changelog.md). [Beschreibung](curseforge.md), [Logo](../media/ForeverNexus.png) und [Lizenzangaben](../NOTICE.md) gehören zu den Projekteinstellungen im Autorenportal.
 
 ### Veröffentlichung aus der CI
 

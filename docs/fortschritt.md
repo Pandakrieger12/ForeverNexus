@@ -8,7 +8,7 @@
 | Grundsystem | Module, Ereignisse, Fehlerprotokoll, Speicherstände, Lokalisierung, optionale Quellenanbieter |
 | Oberfläche | Suchfenster, Favoriten, Einstellungen, Minimap, gesperrte Navigation für spätere Bereiche |
 | Katalog | [19.483 Einträge und geprüfte Teilbestände](import.md), externe Import- und Build-Werkzeuge |
-| Verteilung | [GitHub, GitLab und Release-Vorbereitung](plattformen.md). Keine öffentliche Release-Freigabe. |
+| Verteilung | [GitHub, GitLab und CurseForge](plattformen.md). Beta-Datei eingereicht. Moderationsentscheidung noch nicht verifiziert. |
 
 ## Vor Phase 2
 
