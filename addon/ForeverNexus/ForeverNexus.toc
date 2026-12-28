@@ -1,0 +1,16 @@
+## Interface: 16001
+## Title: Forever Nexus
+## Notes: Search Forever items and compare your equipment.
+## Notes-deDE: Forever-Gegenstände suchen und Ausrüstung vergleichen.
+## Version: 0.1.0-alpha
+## Author: Forever Nexus contributors
+## IconTexture: Interface\AddOns\ForeverNexus\Icon
+## SavedVariables: ForeverNexusDB
+## SavedVariablesPerCharacter: ForeverNexusCharacter
+Core.lua
+Locale.lua
+Character.lua
+Catalogue.lua
+Details.lua
+UI.xml
+Main.lua

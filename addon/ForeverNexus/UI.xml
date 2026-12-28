@@ -1,0 +1,5 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Script file="Widgets.lua"/>
+  <Script file="Browser.lua"/>
+  <Script file="Window.lua"/>
+</Ui>
