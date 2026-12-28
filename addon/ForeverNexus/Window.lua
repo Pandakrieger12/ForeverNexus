@@ -2,7 +2,7 @@ local _, N = ...
 local U, T, L = N.ui, N.theme, N.L
 local B, S = U.browser, U.settings
 local w, h = 1120, 700
-local nav, planned = {}, {}
+local nav, planned, step = {}, {}, 34
 
 function U.place()
     if not U.root then return end
@@ -108,17 +108,17 @@ local function labels()
             if on then
                 b:ClearAllPoints()
                 b:SetPoint("TOPLEFT",U.root,"TOPLEFT",15,-y)
-                y=y+40
+                y=y+step
             end
         end
     end
-    y=y+14
+    y=y+6
     U.planned:ClearAllPoints()
     U.planned:SetPoint("TOPLEFT",U.root,"TOPLEFT",20,-y)
     U.planned:SetText(L("planned"))
     for i,t in ipairs(planned) do
         t:ClearAllPoints()
-        t:SetPoint("TOPLEFT",U.root,"TOPLEFT",20,-(y+4+i*23))
+        t:SetPoint("TOPLEFT",U.root,"TOPLEFT",20,-(y+2+i*19))
         t:SetText(L("mod_"..t.key))
     end
     local p=N.player
@@ -128,10 +128,13 @@ end
 -- keep: the open record stays as it is (history)
 function U.show(page,keep)
     if U.popup then U.popup:Hide() end
-    if page~="settings" and not U.available(page) then page="search" end
+    if not U.available(page) then page="search" end
     U.page=page
-    local browsing=page~="settings"
-    S.frame:SetShown(not browsing)
+    local browsing=U.pages[page]~=nil
+    for key,v in pairs(U.views) do
+        if key==page and not v.frame then v.create(U.root) end
+        if v.frame then v.frame:SetShown(key==page) end
+    end
     B.frame:SetShown(browsing)
     B.cancel()
     labels()
@@ -143,7 +146,7 @@ function U.show(page,keep)
         B.search(nil,keep)
     else
         if not keep then B.kind,B.id=nil,nil U.track() end
-        S.show(S.tab)
+        U.views[page].show(keep)
     end
 end
 function U.browse(page,filters)
@@ -187,14 +190,14 @@ local function create()
     local x=U.button(f,1066,21,37,37,function() f:Hide() end,nil,"close")
     U.hint(x,function() return L("close") end)
     local function add(page,y,icon)
-        local b=U.button(f,15,y,158,36,function() U.show(page) end,"LEFT")
+        local b=U.button(f,15,y,158,step-3,function() U.show(page) end,"LEFT")
         b.page=page
         b.label:SetPoint("TOPLEFT",b,"TOPLEFT",36,0)
-        U.glyph(b,10,9,18,icon,"accent","soft")
+        U.glyph(b,10,(step-21)/2,18,icon,"accent","soft")
         nav[#nav+1]=b
     end
-    for _,page in ipairs(U.pageOrder) do add(page,84,U.pages[page].icon) end
-    add("settings",648,"gear")
+    for _,page in ipairs(U.pageOrder) do add(page,84,(U.pages[page] or U.views[page]).icon) end
+    add("settings",655,"gear")
     U.planned=U.text(f,20,0,155,22,"small","title","side")
     for _,m in ipairs(N.moduleOrder) do
         if m.planned then
@@ -204,7 +207,6 @@ local function create()
         end
     end
     B.create(f)
-    S.create(f)
     arrows()
 end
 
@@ -215,7 +217,7 @@ function U.toggle(page)
     U.place()
     U.root:Show()
     U.root:Raise()
-    U.show(page or U.page or "search",not page and B.id~=nil)
+    U.show(page or U.page or N.cfg.start,not page and B.id~=nil)
     if not page and B.id then B.show(true) end
 end
 -- Opens one record from anywhere: links, map markers, slash command.
@@ -224,6 +226,7 @@ function U.open(kind,id)
     if not U.root then create() end
     if not U.root:IsShown() or not U.pages[U.page] then
         B.kind,B.id=kind,id
+        B.context=nil
         U.place()
         U.root:Show()
         U.show(U.pages[U.page] and U.page or "search",true)
@@ -235,9 +238,11 @@ end
 function U.refresh()
     if not U.root or not U.root:IsShown() then return end
     labels()
+    local view=U.views[U.page]
+    if view and view.refresh then view.refresh() end
     if B.frame:IsVisible() then
         local f=N.filters[U.page] or {}
-        if f.wearable or f.status or f.known then B.search(nil,true) elseif B.size then B.render() end
+        if f.wearable or f.status or f.known or f.learn then B.search(nil,true) elseif B.size then B.render() end
         if B.kind then B.show(true) end
     end
 end
@@ -245,7 +250,7 @@ end
 function U.relabel()
     if U.root and U.root:IsShown() then
         labels()
-        if U.pages[U.page] then U.show(U.page,true) else S.show() end
+        U.show(U.page,true)
     end
     if U.setup and U.setup.relabel then U.setup.relabel() end
 end
@@ -253,6 +258,8 @@ T.listeners[#T.listeners+1]=function()
     if U.root and U.root:IsShown() and U.page then
         labels()
         if B.frame:IsVisible() then B.layout() B.labels() B.render() B.show(true) end
+        local view=U.views[U.page]
+        if view and view.theme then view.theme() end
     end
 end
 for _,event in ipairs({"UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED"}) do

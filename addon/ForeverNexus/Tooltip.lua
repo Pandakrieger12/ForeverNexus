@@ -19,6 +19,11 @@ local function extend(tip,data)
     if N.secret(id) or type(id)~="number" or not N.peek("i",id) then return end
     local line=N.sourceLine(id)
     if line then tip:AddLine("|cff57dbccNexus|r  "..line,.8,.84,.84,true) end
+    -- The rating needs a finished gear plan. It is never worked out for a tooltip.
+    if N.enabled("ratings") and N.gear.current then
+        local v=N.gear.verdict(id)
+        if v and v.score and v.usable and v.worn~=id then tip:AddLine("|cff57dbccNexus|r  "..string.format(L("ratingGain"),v.gain).."  ·  "..v.context.build.name,.8,.84,.84,true) end
+    end
 end
 N.extendTooltip=extend
 if TooltipDataProcessor and Enum and Enum.TooltipDataType then

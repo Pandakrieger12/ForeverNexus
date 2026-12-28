@@ -9,7 +9,7 @@ import zipfile
 from import_data import KINDS, ROOT, SCHEMAS, unique
 from import_world import LINK
 
-VERSION = '0.2.0-alpha'
+VERSION = '0.3.0-alpha'
 
 
 def lua(value):
@@ -21,6 +21,8 @@ def lua(value):
         if any(ord(c) < 32 for c in value) or '|' in value:
             raise ValueError(f'unsafe text: {value!r}')
         return json.dumps(value, ensure_ascii=False)
+    if type(value) is float:
+        return f'{value:.4g}'
     if isinstance(value, list):
         return '{'+','.join(map(lua, value))+'}'
     raise ValueError(value)
@@ -45,7 +47,7 @@ def read(path, fields, kind):
 
 def links(name, text):
     """Yield every typed link inside a relation string. The same syntax is parsed by Store.lua."""
-    if name in ('pos', 'cast', 'w', 'rep'):
+    if name in ('pos', 'cast', 'w', 'rep', 'how', 'ranks', 'st'):
         return
     if name == 'bosses':
         text = ','.join(c for group in text.split(';') for c in [*group.split(':')[0].split('+'), *''.join(group.split(':')[2:]).split(',')] if c)
@@ -91,6 +93,96 @@ def load(data):
     return meta, kinds
 
 
+# Guide records. Talents and abilities are imported, builds and guides are written by hand and checked here.
+GUIDES = dict(t='talents', a='abilities', b='builds', g='guides')
+BUILD = 'en de class tree role use source style talents'.split()
+GUIDE = 'en de group class skill min max'.split()
+ROLES, USES, SOURCES = ('tank', 'healer', 'dps'), ('level', 'pve', 'pvp'), ('sim', 'own', 'measured')
+STAT = re.compile(r'^([SATIPhdafrynwekglHCEzxDbBopmMuvjqi]|mh|oh|rg)$')
+BLOCKS = set('zones dungeons raids reference stats rolebuilds gold gather professions profession gathering rank build steps builds abilities'.split())
+
+
+def points(build, trees, talents):
+    """Digits per tree -> points per tree. Every rule of the talent window is checked."""
+    parts, spent = build['talents'].split('-'), []
+    if len(parts) > 3:
+        raise ValueError(f"build {build['id']}: too many trees")
+    for tree, digits in zip(trees, parts):
+        cells = {row[TIER-1]: (i, row) for i, row in talents.items() if row[3] == tree}
+        taken = {n: int(c) for n, c in enumerate(digits, 1)}
+        if len(taken) > len(cells):
+            raise ValueError(f"build {build['id']}: talents beyond the tree")
+        ranks = {cells[n][0]: v for n, v in taken.items()}
+        for n, v in taken.items():
+            i, row = cells[n]
+            above = sum(p for m, p in taken.items() if cells[m][1][TIER] < row[TIER])
+            if v > row[MAX] or v and above < 5*row[TIER] or v and row[PRE] and ranks.get(row[PRE], 0) < talents[row[PRE]][MAX]:
+                raise ValueError(f"build {build['id']}: {row[0]} cannot have {v} points")
+        spent.append(sum(taken.values()))
+    if sum(spent) != 51:
+        raise ValueError(f"build {build['id']}: {sum(spent)} points")
+    return spent
+
+
+def load_guides(data, items):
+    classes = json.loads((data/'classes.json').read_text(encoding='utf8'))
+    fields = classes['fields']
+    kinds = {k: read(data/(GUIDES[k]+'.jsonl'), fields[GUIDES[k]], k) for k in 'ta'}
+    for k in 'ta':
+        if len(kinds[k]) != classes['coverage'][GUIDES[k]]['count']:
+            raise ValueError(f'incomplete {GUIDES[k]}')
+    global TIER, MAX, PRE
+    TIER, MAX, PRE = (fields['talents'].index(f) for f in ('tier', 'max', 'pre'))
+    talents = {i: row for i, (row, _) in kinds['t'].items()}
+    known = {k[0] for k in classes['classes']}
+    spells = {}
+    for k in 'at':  # a talent wins over the trainer entry of the same name
+        for i, (row, _) in kinds[k].items():
+            spells[row[2], row[0]] = f'{k}{i}'
+    source = json.loads((data/'builds.json').read_text(encoding='utf8'), object_pairs_hook=unique)
+    styles = {}
+    for key, s in source['styles'].items():
+        cls = s['tree']//10
+        if cls not in known or s['role'] not in ROLES or s['evidence'] not in SOURCES or s['steps_evidence'] not in SOURCES:
+            raise ValueError(f'invalid style {key}')
+        if s.get('weapon') not in (None, 'two', 'dual', 'shield', 'dagger'):
+            raise ValueError(f'invalid weapon rule {key}')
+        if s.get('cap') not in (None, 'melee', 'spell') or not all(STAT.match(k) and v >= 0 for k, v in s['weights'].items()):
+            raise ValueError(f'invalid weights {key}')
+        steps = []
+        for name, en, de in s['steps']:
+            if (cls, name) not in spells:
+                raise ValueError(f'style {key}: unknown spell {name}')
+            steps.append([spells[cls, name], en, de])
+        styles[key] = dict(s, steps=steps)
+    kinds['b'], kinds['g'], body = {}, {}, dict(b={}, g={})
+    for b in source['builds']:
+        style = styles[b['style']]
+        cls = style['tree']//10
+        spent = points(b, [cls*10+n for n in (1, 2, 3)], talents)
+        if b['id'] in kinds['b'] or b['use'] not in USES or b['source'] not in SOURCES or b['id']//100 != cls:
+            raise ValueError(f"invalid build {b['id']}")
+        tree = cls*10+1+spent.index(max(spent))
+        kinds['b'][b['id']] = [b['en'], b['de'], cls, tree, style['role'], b['use'], b['source'], b['style'], b['talents']], {}
+        for name in ('gear', 'later'):
+            if name in b and b[name] not in classes['sets']:
+                raise ValueError(f"build {b['id']}: unknown set {b[name]}")
+        body['b'][b['id']] = {k: b[k] for k in ('gear', 'later') if k in b}
+    for g in json.loads((data/'guides.json').read_text(encoding='utf8'), object_pairs_hook=unique):
+        if g['id'] in kinds['g'] or not all(b in BLOCKS if isinstance(b, str) else len(b) == 2 and all(b) for b in g['body']):
+            raise ValueError(f"invalid guide {g['id']}")
+        kinds['g'][g['id']] = [g.get(f) for f in GUIDE], {}
+        body['g'][g['id']] = g['body']
+    used = {b[k] for b in body['b'].values() for k in b}
+    sets = {k: v for k, v in classes['sets'].items() if k in used}
+    for key, cells in sets.items():
+        if any(i not in items for _, i, _ in cells):
+            raise ValueError(f'set {key}: unknown item')
+    tables = dict(trees={t[0]: t[1:] for t in classes['trees']}, classes={c[0]: c[1:] for c in classes['classes']},
+                  styles=styles, sets=sets, enchants=classes['enchants'], build=body['b'], guide=body['g'])
+    return classes, kinds, tables
+
+
 def derive(kinds):
     """Reverse relations that only the generated package needs."""
     follow = {}
@@ -121,14 +213,26 @@ def derive(kinds):
 
 # Load on demand packages: folder, global table, record kinds
 PACKS = [('ForeverNexus_Data', 'ForeverNexusData', 'ir'), ('ForeverNexus_World', 'ForeverNexusWorld', 'nodz'),
-         ('ForeverNexus_Quests', 'ForeverNexusQuests', 'q')]
+         ('ForeverNexus_Quests', 'ForeverNexusQuests', 'q'), ('ForeverNexus_Guides', 'ForeverNexusGuides', 'tabg')]
 ORDERS = dict(i=('quality', 'level', 'ilvl', 'sell'), n=('max', 'rank'), o=(), q=('level', 'min'), r=('learn', 'skill'),
-              d=('min',), z=('low',))
+              d=('min',), z=('low',), t=('tier',), a=('level',), b=(), g=())
 
 
 def generate(data, base):
     meta, kinds = load(data)
     derive(kinds)
+    classes, guides, extra = load_guides(data, kinds['i'])
+    for i, text in json.loads((data/'values.json').read_text(encoding='utf8'), object_pairs_hook=unique).items():
+        if not re.fullmatch(r'([A-Za-z]-?\d+)*[!~]*', text):
+            raise ValueError(f'invalid values {i}: {text}')
+        kinds['i'][int(i)][1]['st'] = text
+    for _, (_, rel) in guides['a'].items():
+        for _, n in links('npcs', rel['npcs']) if 'npcs' in rel else ():
+            if n not in kinds['n']:
+                raise ValueError(f'unknown trainer {n}')
+    kinds.update(guides)
+    titles = {**KINDS, **GUIDES}
+    columns = {**SCHEMAS, 't': classes['fields']['talents'], 'a': classes['fields']['abilities'], 'b': BUILD, 'g': GUIDE}
     names = json.loads((data/'names.json').read_text(encoding='utf8'))
     for folder, var, members in PACKS:
         dest = base/folder
@@ -152,8 +256,8 @@ def generate(data, base):
                     if rel:
                         cells = ','.join(f'["{k}"]={lua(v)}' for k, v in sorted(rel.items()) if v)
                         lines.append(f'l[{i}]={{{cells}}}')
-                write(f'{KINDS[kind].title()}{start//800:02d}', '\n'.join(lines))
-            orders = [('id', None), ('en', 0), ('de', 1), *((c, SCHEMAS[kind].index(c)) for c in ORDERS[kind])]
+                write(f'{titles[kind].title()}{start//800:02d}', '\n'.join(lines))
+            orders = [('id', None), ('en', 0), ('de', 1), *((c, columns[kind].index(c)) for c in ORDERS[kind])]
             for title, col in orders:
                 def key(i):
                     row = rows[i][0]
@@ -166,21 +270,25 @@ def generate(data, base):
                 order = sorted(ids, key=key) if col is not None else ids
                 write(f'Index_{kind}_{title}', f'{var}.order.{kind}.{title}='+lua(order))
         used = {'ForeverNexus_Data': ('skill', 'set', 'faction'), 'ForeverNexus_World': ('spell',),
-                'ForeverNexus_Quests': ('sort',)}[folder]
+                'ForeverNexus_Quests': ('sort',)}.get(folder, ())
         for table in used:
             cells = ',\n'.join(f'[{k}]={lua(v)}' for k, v in names[table].items())
             write('Names_'+table, f'{var}.names.{table}={{{cells}}}')
+        if folder == 'ForeverNexus_Guides':
+            for name, table in extra.items():
+                write(name.title(), f'{var}.{name}={value(table)}')
         write('Ready', var+'.ready=true')
         (dest/'Data.xml').write_text('<Ui xmlns="http://www.blizzard.com/wow/ui/">\n'+'\n'.join(scripts)+'\n</Ui>\n', newline='\n')
+    meta['coverage'].update({GUIDES[k]: dict(count=len(rows), german=sum(bool(row[1]) for row, _ in rows.values())) for k, rows in guides.items()})
     return meta
 
 
 def value(v):
-    """Lua literal for the small structured files (changelog, coverage)."""
+    """Lua literal for the small structured files (changelog, coverage, builds, guides)."""
     if isinstance(v, bool):
         return 'true' if v else 'false'
     if isinstance(v, dict):
-        return '{'+','.join(f'[{json.dumps(k)}]={value(x)}' for k, x in v.items())+'}'
+        return '{'+','.join(f'[{k if type(k) is int else json.dumps(k)}]={value(x)}' for k, x in v.items())+'}'
     if isinstance(v, list):
         return '{'+','.join(map(value, v))+'}'
     return lua(v)

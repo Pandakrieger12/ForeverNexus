@@ -17,6 +17,9 @@
   <Script file="Flow.lua"/>
   <Script file="Browser.lua"/>
   <Script file="Settings.lua"/>
+  <Script file="PageAssistant.lua"/>
+  <Script file="PageTalents.lua"/>
+  <Script file="PageGear.lua"/>
   <Script file="Window.lua"/>
   <Script file="Setup.lua"/>
   <Script file="Tooltip.lua"/>

@@ -37,7 +37,7 @@ local function create()
     D.flow=U.flow(f,32,102,w-62,h-188,"panel")
     D.left=U.button(f,18,h-56,150,38,function() if D.leftRun then D.leftRun() end end)
     D.skip=U.button(f,178,h-56,130,38,function() f:Hide() end)
-    D.extra=U.button(f,318,h-56,210,38,function() if D.extraRun then D.extraRun() end end)
+    D.extra=U.button(f,318,h-56,226,38,function() if D.extraRun then D.extraRun() end end)
     D.right=U.button(f,w-228,h-56,210,38,function() if D.rightRun then D.rightRun() end end)
     D.right.active=true
 end
@@ -88,6 +88,7 @@ end)
 D.step("language","0.1.0",function() return S.language() end)
 D.step("design","0.2.0",function() return S.design() end)
 D.step("play","0.2.0",function() return S.play() end)
+D.step("assistant","0.3.0",function() return S.assistant(D.since) end)
 D.step("modules","0.2.0",function() return S.modules(D.since) end)
 D.step("addons","0.2.0",function() return S.addons() end)
 D.step("finish","0.0.0",function()
@@ -103,7 +104,8 @@ D.step("finish","0.0.0",function()
     for _,v in ipairs(N.languages) do if v[1]==language then language=v[1]=="auto" and L("auto") or v[2] end end
     add("language",language)
     add("design",L("theme_"..c.theme).."  ·  "..L("accent")..": "..L("accent_"..c.accent).."  ·  "..L("font").." "..c.font.."  ·  "..math.floor(c.scale*100+.5).." %")
-    add("play",L("content_"..(play.content or "both")).."  ·  "..L("playRole_"..(play.role or "none")).."  ·  "..L("spec").." "..(play.spec or L("auto")))
+    add("play",L("content_"..(play.content or "both")).."  ·  "..L("playRole_"..(play.role or "none")).."  ·  "..L("spec").." "..(play.spec and N.talents.treeName(play.spec) or L("auto")))
+    add("assistant",L("start").." "..L("start_"..c.start).."  ·  "..L("gearContent").." "..L("content_"..N.gear.choice()))
     local on,off={},{}
     for _,m in ipairs(N.moduleOrder) do
         if not m.planned then local t=N.enabled(m.key) and on or off t[#t+1]=L("mod_"..m.key) end
@@ -160,7 +162,7 @@ function D.finish(open)
     done()
     leave()
     if open then
-        U.toggle("search")
+        U.toggle(N.cfg.start)
         D.intro()
     end
 end

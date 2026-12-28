@@ -2,7 +2,7 @@ local _, N = ...
 local U, T, L = N.ui, N.theme, N.L
 -- Renders a plain list of entries into a scroll area and recycles every widget.
 -- Detail pages, settings, the setup assistant and the update overview all describe themselves this way.
--- Entry types: title head text field link buttons toggle choice swatches themes image gap
+-- Entry types: title head text field link buttons toggle choice swatches themes image gap bar input
 local Flow = {}
 Flow.__index = Flow
 
@@ -45,6 +45,9 @@ function make.link(self)
     T.skin(glow,"fill","accent",nil,{alpha=.16})
     b.glyph=U.glyph(b,1,3,15,"item","accent",self.surface)
     b.image=U.image(b,0,2,18,134400)
+    b.shade=b:CreateTexture(nil,"BACKGROUND")
+    b.shade:SetAllPoints(b)
+    T.skin(b.shade,"fill","active",nil,{alpha=.55})
     b.label=U.text(b,22,0,10,22,"body","ink",self.surface)
     b.right=U.text(b,0,0,10,22,"small","muted",self.surface,"RIGHT")
     b.pin=CreateFrame("Button",nil,b)
@@ -52,8 +55,9 @@ function make.link(self)
     b.pin:SetPoint("RIGHT",b,"RIGHT",0,0)
     b.pin.glyph=U.glyph(b.pin,2,3,16,"pin","accent",self.surface)
     b:SetScript("OnClick",function(row) if row.go then N.safe(row.go) else N.safe(U.open,row.kind,row.id) end end)
-    b.pin:SetScript("OnClick",function() N.safe(N.map.go,b.kind,b.id) end)
-    U.hint(b.pin,function() return L("waypoint"),N.where(b.kind,b.id) end)
+    -- A small button on the right: waypoint, or the entry's own act {icon, tip, run}.
+    b.pin:SetScript("OnClick",function() if b.act then N.safe(b.act.run) self:refresh() else N.safe(N.map.go,b.kind,b.id) end end)
+    U.hint(b.pin,function() if b.act then return b.act.tip end return L("waypoint"),N.where(b.kind,b.id) end)
     U.recordTip(b)
     return b
 end
@@ -147,16 +151,20 @@ function draw.link(self,e,y)
     b:SetSize(width,high)
     b.kind,b.id,b.go=e.kind,e.id,e.go
     local row=e.kind and N.row(e.kind,e.id)
-    local picture=e.kind=="i" and row and row[9]
+    local picture=e.image or N.picture(e.kind,row)
+    b.shade:SetShown(e.active==true)
     b.image:SetShown(picture and true or false)
     b.glyph:SetShown(not picture)
-    if picture then b.image:SetTexture(picture) else b.glyph:SetTexture(N.media..(e.icon or N.kindIcon[e.kind] or "item")) end
+    if picture then b.image:SetTexture(picture) else b.glyph:SetTexture(N.media..(type(e.icon)=="string" and e.icon or N.kindIcon[e.kind] or "item")) end
     b.label:SetHeight(high)
     b.right:SetHeight(high)
     b.label:SetText(e.text or row and N.title(row) or "#"..tostring(e.id))
     if e.kind=="i" and row then b.label:SetTextColor(T.quality(row[3],self.surface))
     else T.role(b.label,e.role or "ink") end
-    local pin=e.pin~=false and e.kind and e.kind~="i" and e.kind~="z" and e.kind~="r" and N.enabled("map") and N.place(e.kind,e.id)~=nil
+    local pin=e.pin~=false and e.kind and (e.kind=="n" or e.kind=="o" or e.kind=="q" or e.kind=="d") and N.enabled("map") and N.place(e.kind,e.id)~=nil
+    b.act=e.act
+    pin=e.act~=nil or pin
+    b.pin.glyph:SetTexture(N.media..(e.act and e.act.icon or "pin"))
     b.pin:SetShown(pin and true or false)
     b.pin:SetHeight(high)
     b.right:SetText(e.right or "")
@@ -251,6 +259,50 @@ function draw.image(self,e,y)
     at(t,self,0,y)
     t:SetSize(e.size or 64,e.size or 64)
     return y+(e.size or 64)+10
+end
+
+-- Progress: label, value from 0 to 1, text on the right
+function make.bar(self)
+    local b=CreateFrame("Frame",nil,self.parent)
+    b.label=U.text(b,0,0,10,18,"small","muted",self.surface)
+    b.right=U.text(b,0,0,10,18,"small","ink",self.surface,"RIGHT")
+    b.rail=U.rect(b,0,20,10,6,"soft","ARTWORK")
+    b.fill=U.rect(b,0,20,10,6,"accent","OVERLAY")
+    return b
+end
+function draw.bar(self,e,y)
+    local b=self:take("bar")
+    at(b,self,0,y)
+    b:SetSize(self.width,30)
+    b.label:SetWidth(self.width*.6)
+    b.label:SetText(e.label)
+    b.right:ClearAllPoints()
+    b.right:SetPoint("TOPRIGHT",b,"TOPRIGHT",0,0)
+    b.right:SetWidth(self.width*.4)
+    b.right:SetText(e.text or "")
+    b.rail:SetWidth(self.width)
+    local share=math.max(0,math.min(1,e.value or 0))
+    b.fill:SetShown(share>0)
+    b.fill:SetWidth(math.max(1,self.width*share))
+    return y+34
+end
+-- One line of text. set receives every change, copy selects the whole text on click.
+function make.input(self)
+    local e
+    e=U.edit(self.parent,0,0,10,28,false,function(text) if e.typed then e.typed(text) end end)
+    e:SetMaxLetters(200)
+    -- A finished text is only there to be copied.
+    e:SetScript("OnEditFocusGained",function() if U.popup then U.popup:Hide() end if e.copy then e:HighlightText() end end)
+    return e
+end
+function draw.input(self,e,y)
+    if e.label then y=paragraph(self,e.label,y,"small","muted")+2 end
+    local b=self:take("input")
+    at(b,self,0,y)
+    b:SetSize(self.width,28)
+    if b:GetText()~=(e.value or "") then b:SetText(e.value or "") end
+    b.typed,b.copy=e.set,e.copy
+    return y+34
 end
 
 function Flow:refresh() if self.source then self:show(self.source,true) end end

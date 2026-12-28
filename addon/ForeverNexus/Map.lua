@@ -57,7 +57,7 @@ M.layers = {
     {key="herb",kind="o",icon="node",color={.45,.95,.4},test=function(_,_,row) return row[3]=="herb" end},
     {key="ore",kind="o",icon="node",color={.95,.65,.35},test=function(_,_,row) return row[3]=="ore" end},
 }
-local kindIcon={i="item",n="npc",o="node",q="quest",d="dungeon",r="recipe",z="map"}
+local kindIcon={i="item",n="npc",o="node",q="quest",d="dungeon",r="recipe",z="map",t="star",a="star",b="star",g="quest"}
 N.kindIcon=kindIcon
 local MAX=350
 

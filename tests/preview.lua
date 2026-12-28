@@ -16,13 +16,24 @@ else
     if scene=="news" then U.setup.news("0.1.0-alpha")
     elseif scene=="character" then U.setup.character()
     else
-        X.slash("")
+        -- A half built warrior gives the assistant, the planner and the gear page something to say.
+        X.be(1,34,{},{[1]="item:4322",[3]="item:7718",[5]="item:2870",[16]="item:7717",[7]="item:7715",[11]="item:1449"})
+        local build=N.talents.get("b101")
+        local points={}
+        for i,step in ipairs(N.talents.path(build,nil)) do if i<=23 then points[step.id]=step.rank end end
+        W.talents=points N.talents.forget()
+        N.char.play.goals={dungeons=true}
+        W.quests.ready[783]=true
+        X.slash("") X.drain()
         local page,kind,id=scene:match("^(%w+):?(%l?)(%d*)$")
         if page=="settings" then U.show(page) U.settings.show(({"general","design","modules","map","addons","profile","system"})[tonumber(id) or 1])
         else
             if page=="compact" then N.cfg.compact,page=true,"items" end
             U.show(page) X.drain()
-            if id~="" then U.open(kind,tonumber(id)) end
+            if page=="gear" and id~="" then U.gear.select(U.gear.key=="head" and ({"head","main","set","wish"})[tonumber(id)])
+            elseif page=="talents" and id~="" then U.planner.open("b"..id) if kind=="e" then U.planner.newButton:Click() end
+            elseif id~="" then U.open(kind,tonumber(id)) end
+            X.drain()
         end
     end
 end

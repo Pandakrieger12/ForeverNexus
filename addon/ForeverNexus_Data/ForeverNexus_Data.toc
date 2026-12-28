@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: Forever Nexus |cff52cec0Data|r
-## Version: 0.2.0-alpha
+## Version: 0.3.0-alpha
 ## LoadOnDemand: 1
 ## Dependencies: ForeverNexus
 Data.xml

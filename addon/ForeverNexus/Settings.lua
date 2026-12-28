@@ -86,6 +86,7 @@ function S.addons()
 end
 function S.general()
     local list=S.language()
+    list[#list+1]=choice("start",{"dashboard","search"},"start_")
     list[#list+1]=toggle("minimap",U.placeMini)
     list[#list+1]=toggle("extended")
     list[#list+1]=choice("news",{"major","all","off"},"news_")
@@ -113,27 +114,44 @@ function S.sources()
     table.sort(out)
     return out
 end
-function S.play()
-    local p,play=N.player,N.char.play
+-- Play direction. The planner, the setup assistant and the profile page show the same choices.
+function S.direction()
+    local play,X=N.char.play,N.talents
+    local function changed() N.advisor.reset() N.gear.reset() U.refresh() end
     local function pick(key,values,prefix,title)
         local options={}
         for i,v in ipairs(values) do options[i]={v,L(prefix..v)} end
-        return {t="choice",label=L(title),options=options,value=play[key] or values[#values],set=function(v) play[key]=v end}
+        return {t="choice",label=L(title),options=options,value=play[key] or values[#values],set=function(v) play[key]=v changed() end}
     end
-    local list={{t="field",label=L("playDetected"),value=table.concat({p.class or "?",p.race or "?",p.side and N.label("side",p.side) or "?",L("level").." "..(p.level or "?")},"  ·  ")},
-        pick("content",{"pve","pvp","both"},"content_","content"),pick("role",{"tank","healer","dps","none"},"playRole_","playRole")}
-    local options={{"auto",L("auto")..(p.spec and ": "..p.spec.name or "")}}
-    for _,name in ipairs(N.specs()) do options[#options+1]={name,name} end
-    list[#list+1]={t="choice",label=L("spec"),options=options,value=play.spec or "auto",note=#options==1 and not p.spec and L("specNone") or nil,
-        set=function(v) play.spec=v~="auto" and v or nil end}
-    play.goals=type(play.goals)=="table" and play.goals or {}
-    local goals={}
-    for i,g in ipairs({"level","dungeons","raids","professions","pvp","gold"}) do
-        goals[i]={label=L("goal_"..g),active=play.goals[g]==true,run=function() play.goals[g]=not play.goals[g] or nil end}
-    end
+    local options={{0,L("auto")}}
+    for _,tree in ipairs(X.class() and X.trees(X.class()) or {}) do options[#options+1]={tree.id,X.treeName(tree.id)} end
+    return {
+        {t="choice",label=L("spec"),options=options,value=play.spec or 0,note=L("detected")..": "..U.detected(),
+            set=function(v) play.spec=v>0 and v or nil changed() end},
+        pick("role",{"tank","healer","dps","none"},"playRole_","playRole"),pick("content",{"pve","pvp","both"},"content_","content"),
+    }
+end
+function S.play()
+    local p=N.player
+    local list={{t="field",label=L("playDetected"),value=table.concat({p.class or "?",p.race or "?",p.side and N.label("side",p.side) or "?",L("level").." "..(p.level or "?")},"  ·  ")}}
+    for _,e in ipairs(S.direction()) do list[#list+1]=e end
     list[#list+1]={t="text",text=L("goalsTitle"),role="muted"}
-    list[#list+1]={t="buttons",list=goals}
+    list[#list+1]={t="buttons",list=U.goalButtons()}
     list[#list+1]={t="text",text=L("playNote"),role="muted",font="small"}
+    return list
+end
+-- Assistant step of the setup. since: version of the last setup, nil on a first start
+function S.assistant(since)
+    local list={{t="text",text=L("assistantText")},{t="text",text=L("noAutoTalent"),role="muted",font="small",after=8},
+        choice("start",{"dashboard","search"},"start_")}
+    local options={}
+    for i,v in ipairs(N.gear.contentOrder) do options[i]={v,L("content_"..v),L("content_"..v.."_tip")} end
+    list[#list+1]={t="choice",label=L("gearContent"),options=options,value=N.gear.choice(),set=function(v) N.char.gearContent=v end}
+    -- A first setup asks for the direction in its own step.
+    if since and N.versionNumber(since)>=N.versionNumber("0.2.0") then
+        list[#list+1]={t="head",text=L("step_play")}
+        for _,e in ipairs(S.play()) do list[#list+1]=e end
+    end
     return list
 end
 local function switch(source)
@@ -177,7 +195,7 @@ function S.system()
     list[#list+1]={t="text",text="Forever Nexus "..N.version.."  ·  Client "..(version or "?").." ("..(build or "?")..", "..(interface or "?")..")"}
     local db=N.loaded("i")
     if db then list[#list+1]={t="text",text="ForeverDB (Fatedfr) "..db.date.."  ·  WowAddons Community "..db.pack} end
-    list[#list+1]={t="text",text="GPLv3  ·  WowAddons & community (CC BY 4.0, wowaddons.gg/data)  ·  Drop Tables (CC BY-SA 4.0)  ·  Questie (GPLv3)  ·  AllTheThings (MIT)  ·  NOTICE.md",role="muted",font="small"}
+    list[#list+1]={t="text",text="GPLv3  ·  WoWSims Forever (MIT, github.com/wowsims/forever, wowsims.com/forever)  ·  WowAddons & community (CC BY 4.0, wowaddons.gg/data)  ·  Drop Tables (CC BY-SA 4.0)  ·  Questie (GPLv3)  ·  AllTheThings (MIT)  ·  NOTICE.md",role="muted",font="small"}
     return list
 end
 
@@ -199,3 +217,7 @@ function S.create(root)
     end
     S.flow=U.flow(S.frame,20,62,874,530,"panel")
 end
+U.views.settings={icon="gear",show=function(keep) S.show(not keep and S.tab or nil) end,create=function(root)
+    S.create(root)
+    U.views.settings.frame=S.frame
+end}

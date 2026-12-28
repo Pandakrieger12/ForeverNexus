@@ -4,9 +4,9 @@ local U, T, L = N.ui, N.theme, N.L
 local B = {rows={},filters={},ranges={},results={},offset=0,text=""}
 U.browser = B
 local W, H, LIST = 910, 605, 489
-local every = {"i","n","q","d","r","z","o"}
+local every = N.kindList
 local function sells(_,r,l) return l.sells~=nil or r[10]~=nil and r[10]:find("v",1,true)~=nil end
-U.pageOrder = {"search","items","npcs","vendors","quests","dungeons","recipes","map","favorites"}
+U.pageOrder = {"dashboard","talents","gear","guides","search","items","npcs","vendors","quests","dungeons","recipes","classes","map","favorites"}
 U.pages = {
     search={kinds=every,filters={"mixed"},spans={},sorts={"name","id"},icon="search"},
     items={kinds={"i"},filters={"type","quality","slot","armor","weapon","class","source","craft","wearable"},spans={"level","ilvl"},
@@ -17,15 +17,23 @@ U.pages = {
         sorts={"name","id","level","min"},icon="quest",module="quests"},
     dungeons={kinds={"d"},filters={"size","dslot","dquality"},spans={"level"},sort="min",sorts={"min","name"},icon="dungeon",module="dungeons"},
     recipes={kinds={"r"},filters={"skill","known","taught"},spans={"rank"},sorts={"name","id","learn","skill"},icon="recipe",module="recipes"},
+    classes={kinds={"b","t","a"},filters={"gclass","tree","form","learn"},spans={"level"},sorts={"name","id"},icon="star",module="classes",
+        reset=function() return {gclass=N.player.classID} end},
+    guides={kinds={"g"},filters={"group","gclass"},spans={},sorts={"id","name"},sort="id",icon="quest",module="guides"},
     map={kinds={"z"},filters={"continent"},spans={"level"},sorts={"name","low"},icon="map",module="map"},
     favorites={kinds=every,filters={"mixed"},spans={},sorts={"name"},icon="star"},
 }
+-- Pages with their own layout register here: {frame=, show=function(keep), refresh=, icon=, module=}
+U.views = {}
 function U.available(page)
-    local p=U.pages[page]
+    local p=U.pages[page] or U.views[page]
     return p and (not p.module or N.enabled(p.module)) and true or false
 end
 local function chosen()
-    N.filters[U.page]=N.filters[U.page] or {}
+    if not N.filters[U.page] then
+        local p=U.pages[U.page]
+        N.filters[U.page]=p and p.reset and p.reset() or {}
+    end
     return N.filters[U.page]
 end
 
@@ -36,7 +44,7 @@ local function restart()
 end
 function B.labels()
     local p,f=U.pages[U.page],chosen()
-    B.placeholder:SetText((U.page=="search" or U.page=="settings") and L("searchAll") or L("searchIn")..L(U.page))
+    B.placeholder:SetText((U.page=="search" or not U.pages[U.page]) and L("searchAll") or L("searchIn")..L(U.page))
     B.placeholder:SetShown(B.text=="")
     for i,b in ipairs(B.filters) do
         local key=p.filters[i]
@@ -138,7 +146,9 @@ local function side(kind,id,r)
     if kind=="i" then value=r[4] and r[4]>0 and r[4]
     elseif kind=="n" then value=r[6]
     elseif kind=="q" then value=r[3]
-    elseif kind=="r" then value=r[4] end
+    elseif kind=="r" then value=r[4]
+    elseif kind=="a" then value=r[5]
+    elseif kind=="t" then value=9+5*r[6]+1 end
     local mark=N.favorite(kind,id) and "* " or ""
     if kind=="i" and N.cfg.qualityText and r[3] then return mark..N.label("quality",r[3]) end
     return mark..(value or "")
@@ -155,10 +165,10 @@ function B.render()
         b.kind,b.id=kind,r and id
         b:SetShown(r~=nil)
         if r then
-            local picture=kind=="i" and r[9] and r[9]>0
+            local picture=N.picture(kind,r)
             b.image:SetShown(picture and true or false)
             b.glyph:SetShown(not picture)
-            if picture then b.image:SetTexture(r[9])
+            if picture then b.image:SetTexture(picture)
             else
                 local done=kind=="q" and N.questState(id)=="done"
                 b.glyph:SetTexture(N.media..(done and "check" or r[7]==3 and kind=="n" and "boss" or N.kindIcon[kind]))
@@ -196,6 +206,7 @@ local function home()
     list[#list+1]={t="text",text=L("homeRule"),role="muted",font="small"}
     return list
 end
+B.actions={b={"openPlanner",function(id) U.planner.open("b"..id) end}}
 function B.show(keep)
     local kind,id=B.kind,B.id
     local r=kind and N.row(kind,id)
@@ -205,22 +216,24 @@ function B.show(keep)
     B.flow:place(379,r and 474 or 570)
     N.currentLink=nil
     if not r then B.flow:show(home,keep) return end
-    local picture=kind=="i" and r[9] and r[9]>0
+    local picture=N.picture(kind,r)
     B.tile.kind,B.tile.id=kind,id
     B.image:SetShown(picture and true or false)
     B.glyph:SetShown(not picture)
-    if picture then B.image:SetTexture(r[9]) else B.glyph:SetTexture(N.media..(N.kindIcon[kind])) end
+    if picture then B.image:SetTexture(picture) else B.glyph:SetTexture(N.media..(N.kindIcon[kind])) end
     B.title:SetText(N.title(r))
     if kind=="i" then B.title:SetTextColor(T.quality(r[3] or 1,"panel")) else T.role(B.title,"title") end
     local saved=N.favorite(kind,id)
     B.fav.label:SetText(L(saved and "remove" or "add"))
     U.state(B.fav,saved)
     local placed=N.enabled("map") and N.place(kind,id)~=nil
-    B.act.label:SetText(L(kind=="i" and "link" or "waypoint"))
-    U.state(B.act,false,kind=="i" or placed)
+    -- Records without a position offer something else instead of a waypoint.
+    local other=B.actions[kind]
+    B.act.label:SetText(L(kind=="i" and "link" or other and other[1] or "waypoint"))
+    U.state(B.act,false,kind=="i" or other~=nil or placed)
     B.mapButton.label:SetText(L("showMap"))
     U.state(B.mapButton,false,placed or kind=="z" and N.enabled("map"))
-    if keep==nil then B.context={open={},filters=chosen()} end
+    if keep==nil or not B.context then B.context={open={},filters=chosen()} end
     B.context.filters=chosen()
     B.flow:show(function() return (N.details(kind,id,B.context)) end,keep)
 end
@@ -261,6 +274,7 @@ function B.search(delay,keep)
                     B.cancel()
                     B.results={}
                     B.render()
+                    for _,part in ipairs({B.tile,B.title,B.fav,B.act,B.mapButton}) do part:Hide() end
                     B.flow:show(function() return {{t="text",text=L(N.combat() and "combat" or "missing")}} end)
                     return
                 end
@@ -370,7 +384,9 @@ function B.create(root)
         if U.page=="favorites" then B.search(nil,true) else B.render() end
         B.show(true)
     end)
-    B.act=U.button(d,137,72,140,29,function() if B.kind=="i" then N.link() else N.map.go(B.kind,B.id) end end)
+    B.act=U.button(d,137,72,140,29,function()
+        if B.kind=="i" then N.link() elseif B.actions[B.kind] then B.actions[B.kind][2](B.id) else N.map.go(B.kind,B.id) end
+    end)
     B.mapButton=U.button(d,282,72,109,29,function() N.map.show(B.kind,B.id) end)
     B.flow=U.flow(d,14,112,379,474,"panel")
 end

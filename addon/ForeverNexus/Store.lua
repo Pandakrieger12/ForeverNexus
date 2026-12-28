@@ -1,17 +1,26 @@
 local _, N = ...
 local L = N.L
--- Record kinds: i item, n NPC or creature, o object, q quest, r recipe, d dungeon or raid, z zone.
+-- Record kinds: i item, n NPC or creature, o object, q quest, r recipe, d dungeon or raid, z zone,
+-- t talent, a class ability, b talent build, g guide.
 -- Rows are plain arrays (field order in data/manifest.json), relations are compact strings.
 local packs = {
     {folder="ForeverNexus_Data", var="ForeverNexusData", kinds="ir"},
     {folder="ForeverNexus_World", var="ForeverNexusWorld", kinds="nodz"},
     {folder="ForeverNexus_Quests", var="ForeverNexusQuests", kinds="q"},
+    {folder="ForeverNexus_Guides", var="ForeverNexusGuides", kinds="tabg"},
 }
-local packOf, moduleOf = {}, {i="items",r="recipes",n="npcs",o="npcs",z="map",d="dungeons",q="quests"}
+local packOf, moduleOf = {}, {i="items",r="recipes",n="npcs",o="npcs",z="map",d="dungeons",q="quests",t="classes",a="classes",b="classes",g="guides"}
 for _,p in ipairs(packs) do for k in p.kinds:gmatch(".") do packOf[k]=p end end
 N.kindModule = moduleOf
-N.kindIndex = {i=1,n=2,q=3,d=4,r=5,z=6,o=7}
-N.kindList = {"i","n","q","d","r","z","o"}
+N.kindList = {"i","n","q","d","r","z","o","t","a","b","g"}
+N.kindIndex = {}
+for i,k in ipairs(N.kindList) do N.kindIndex[k]=i end
+-- Column with the picture of a record. The other kinds use a symbol.
+local picture = {i=9,t=11,a=8}
+function N.picture(kind,row)
+    local icon=row and picture[kind] and row[picture[kind]]
+    return icon and icon>0 and icon or nil
+end
 local empty = {}
 
 local function fold(value)
@@ -126,10 +135,11 @@ local labels = {
     skill=function(v) return N.term("skill",v) end,
     category=function(v) return N.term("sort",v) end,
     continent=function(v) return N.name("z",v) end,
+    tree=function(v) return N.talents.treeName(v) end,
 }
 -- Several pages offer the same filter under their own key.
-local alias = {qclass="class",qzone="zone",qside="side",qevidence="evidence",dslot="slot",dquality="quality"}
-N.filterName = setmetatable({stock="offer"},{__index=function(_,key) return alias[key] or key end})
+local alias = {qclass="class",gclass="class",qzone="zone",qside="side",qevidence="evidence",dslot="slot",dquality="quality"}
+N.filterName = setmetatable({stock="offer",learn="ability"},{__index=function(_,key) return alias[key] or key end})
 function N.label(key,id)
     key=alias[key] or key
     if id==nil then return L("all") end
@@ -228,6 +238,23 @@ end
 F.dslot=function(i,_,_,v) return bossLoot(i,function(r) return r[8]==v end) end
 F.dquality=function(i,_,_,v) return bossLoot(i,function(r) return r[3]==v end) end
 F.continent=function(_,r,_,v) return r[3]==v end
+-- Classes and guides. Trainer spells belong to a skill line, lines belong to a talent tree.
+local lines = {[26]=11,[256]=12,[257]=13,[594]=21,[267]=22,[184]=23,[50]=31,[163]=32,[51]=33,[253]=41,[38]=42,[39]=43,[613]=51,[56]=52,[78]=53,
+    [375]=71,[373]=72,[374]=73,[237]=81,[8]=82,[6]=83,[355]=91,[354]=92,[593]=93,[574]=111,[134]=112,[573]=113}
+N.lineTree = lines
+F.gclass=function(_,r,_,v,kind) return r[kind=="g" and 4 or 3]==v end
+F.tree=function(_,r,_,v,kind) return (kind=="a" and lines[r[4]] or kind~="a" and r[4])==v end
+F.form=function(_,_,_,v,kind) return kind==v end
+F.group=function(_,r,_,v) return r[3]==v end
+F.learn=function(i,r,_,v,kind)
+    if kind~="a" then return false end
+    for _,rank in ipairs(N.talents.ranks(i)) do
+        if v=="known" and rank.known then return true end
+        if v=="learnable" and rank.known==false and r[3]==N.player.classID and rank.level<=(N.player.level or 1) then return true end
+        if v=="later" and rank.level>(N.player.level or 1) then return true end
+    end
+    return false
+end
 -- Mixed lists
 F.mixed=function(kind,id,row,rel,v)
     if v=="vendor" then return kind=="n" and rel.sells~=nil end
@@ -237,14 +264,14 @@ F.mixed=function(kind,id,row,rel,v)
 end
 
 -- Minimum and maximum ranges as {column for minimum, column for maximum}
-N.spans = {i={level={4,4},ilvl={5,5}}, n={level={5,6}}, q={level={3,3}}, r={rank={4,4}}, d={level={4,5}}, z={level={5,6}}}
+N.spans = {i={level={4,4},ilvl={5,5}}, n={level={5,6}}, q={level={3,3}}, r={rank={4,4}}, d={level={4,5}}, z={level={5,6}}, a={level={5,5}}}
 
 -- Searching --------------------------------------------------------------
--- Results are single numbers (id * 10 + kind index), so long lists stay cheap.
-function N.code(kind,id) return id*10+N.kindIndex[kind] end
+-- Results are single numbers (id * 20 + kind index), so long lists stay cheap.
+function N.code(kind,id) return id*20+N.kindIndex[kind] end
 function N.decode(code)
-    local k=code%10
-    return N.kindList[k], (code-k)/10
+    local k=code%20
+    return N.kindList[k], (code-k)/20
 end
 function N.token(kind,id) return kind..id end
 function N.favorite(kind,id) return N.char.favorites[kind..id]==true end
@@ -335,11 +362,11 @@ function N.query(q,page,f,favorites)
             if ok and f.mixed then ok = F.mixed(s.kind,i,r,l,f.mixed) end
             if ok then
                 for _,key in ipairs(tests) do
-                    if not F[key](i,r,l,f[key]) then ok=false break end
+                    if not F[key](i,r,l,f[key],s.kind) then ok=false break end
                 end
             end
             if ok then
-                local code = i*10+N.kindIndex[s.kind]
+                local code = i*20+N.kindIndex[s.kind]
                 if where and mixed then
                     -- Exact names first, then names that start with the text
                     local own=text(s.kind,i,r)
@@ -355,17 +382,32 @@ end
 
 -- Filter menus: fixed lists or values that occur in the data.
 local fixed = {
-    source={"d","b","v","q","c","w"},craft={"yes","none"},wearable={"possible","check"},
+    source={"d","b","v","q","c","w","l"},craft={"yes","none"},wearable={"possible","check"},
     rank={0,1,4,2,3},ctype={1,2,3,4,5,6,7,8,9},side={"A","H"},role={"v","r","t","f","i","b","a","s","q","boss","hostile"},
     evidence={"o","d"},qevidence={"o","d"},stock={"confirmed","limited","reputation"},
     qside={1,2},status={"available","active","ready","done","open"},kindof={"chain","dungeon","reward","p","e"},
     known={"known","learnable","unknown"},taught={"trainer","book","none"},size={"dungeon","raid"},continent={1414,1415,947},
-    mixed={"i","n","vendor","boss","q","d","r","material","z","o"},
+    mixed={"i","n","vendor","boss","q","d","r","material","z","o","t","a","b","g"},
+    form={"b","t","a"},learn={"learnable","known","later"},group={"class","role","level","raid","stats","profession","gold"},
 }
 local cached = {}
 function N.choices(key)
     local result={}
     if fixed[key] then for _,v in ipairs(fixed[key]) do result[#result+1]=v end return result end
+    if key=="tree" or key=="gclass" then
+        local d=N.pack("t")
+        for class in pairs(d and d.classes or empty) do
+            if key=="gclass" then result[#result+1]=class
+            else for n=1,3 do result[#result+1]=class*10+n end end
+        end
+        local own=N.player.classID
+        table.sort(result,function(a,b)
+            local x,y=(key=="tree" and math.floor(a/10) or a)==own,(key=="tree" and math.floor(b/10) or b)==own
+            if x~=y then return x end
+            return a<b
+        end)
+        return result
+    end
     if key=="class" or key=="qclass" then
         for i=1,32 do
             if N.call(C_CreatureInfo and C_CreatureInfo.GetClassInfo,i) then result[#result+1]=i end

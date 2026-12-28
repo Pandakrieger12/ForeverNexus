@@ -45,7 +45,9 @@ def read_pack(pack, tmp):
     return db, day, api
 
 
-def normalize(source, db, report):
+def normalize(source, db, report, listed=None):
+    """listed: equipment of the WoWSims Forever database, which is built from the Forever client tables."""
+    listed = listed or {}
     pack = {r['id']: r for r in db.execute('select * from items')}
     de = source['loc']['deDE']['item']
     rows = {}
@@ -53,14 +55,20 @@ def normalize(source, db, report):
         i = int(key)
         info = source['iinfo'].get(key)
         other = pack.get(i)
-        if 'i'+key in source['nyi'] or not (info or other):
+        twin = listed.get(i)
+        # Two sources must name a record that has neither ItemSparse nor a pack entry, one of them from the client.
+        client = source['src']['item'].get(key, 0) & 4
+        sure = info or other or (twin and client and base[0] and base[0].startswith(twin['name']))
+        if 'i'+key in source['nyi'] or not sure:
             continue
         if not base[0] or len(base) != 14 or i <= 0 or i in rows:
             raise ValueError(f'bad item {i}')
         # Non-Sparse rows need a matching name and matching type in Forever.
-        if not info and (not other['name_en'] or base[0].casefold() != other['name_en'].casefold()
-                         or base[4] != other['class']):
-            continue
+        if not info and other and (not other['name_en'] or base[0].casefold() != other['name_en'].casefold()
+                                   or base[4] != other['class']):
+            if not (twin and client and base[0].startswith(twin['name'])):
+                continue
+            other = None
         if test_item(base[0]):
             report['items: test or placeholder'] += 1
             continue
@@ -80,6 +88,18 @@ def normalize(source, db, report):
                     values[n] = other[col]
                     issues.remove(FIELDS[n+2])
                     report['conflicts resolved: attribute from the Forever client'] += 1
+        if not info and not other:
+            facts = twin.get('quality', 0), twin.get('reqLvl'), twin['scalingOptions']['0']['ilvl']
+            for n, fact in enumerate(facts):
+                if fact is not None and values[n] != fact:
+                    values[n] = fact
+                    report['conflicts resolved: attribute from the Forever client'] += 1
+            report['items: confirmed by WoWSims Forever'] += 1
+        # The first source shows some items with one of their random suffixes.
+        if twin and base[0] != twin['name'] and base[0].startswith(twin['name']+' of '):
+            base = [twin['name'], *base[1:]]
+            de.pop(key, None)
+            report['items: random suffix removed from the name'] += 1
         german = de.get(key) or (other and other['name_de'])
         if german and german == base[0] and not de.get(key):
             german = None
@@ -98,7 +118,7 @@ def normalize(source, db, report):
                     issues.append(('buy','sell')[n])
             if costs[0]:
                 costs[2] = price[2] if len(price)>2 else 1
-        flags = ('f' if info else '') + ('x' if issues else '')
+        flags = ('f' if info else '' if other else 's') + ('x' if issues else '')
         row = [label(base[0]), label(german), *values, base[8] if info else None,
                base[11] if info else None, base[9] if info else None, base[10] if info else None,
                extra[0], extra[4], extra[5], costs[1], costs[0], costs[2],
@@ -122,7 +142,7 @@ def coverage(kinds):
         relations = collections.Counter(name for _, rel in rows for name in rel)
         entry['with'] = dict(sorted(relations.items()))
         result[title] = entry
-    sources = set('dbvqcwt')
+    sources = set('dbvqcwl') | {'how'}
     items = kinds['i'].values()
     result['items'].update(
         sourced=sum(bool(sources & set(rel)) for _, rel in items),
@@ -135,6 +155,7 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('database', type=Path)
     parser.add_argument('pack', type=Path)
+    parser.add_argument('--sim', type=Path, help='assets/database/db.json of github.com/wowsims/forever (MIT)')
     parser.add_argument('--out', type=Path, default=ROOT/'data')
     args = parser.parse_args()
     with gzip.open(args.database, 'rt', encoding='utf8') as stream:
@@ -146,8 +167,11 @@ def main():
         if 'Forever' not in api:
             raise ValueError('wrong game')
         report = collections.Counter()
-        items = normalize(source, db, report)
-        world = World(source, db, items)
+        sim = json.loads(args.sim.read_text()) if args.sim else dict(items=[], zones=[])
+        listed = {i['id']: i for i in sim['items']}
+        items = normalize(source, db, report, listed)
+        world = World(source, db, items, listed)
+        world.zone_names = {z['id']: z['name'] for z in sim['zones']}
         kinds, names = world.build()
         report += world.report
         db.close()
@@ -160,7 +184,8 @@ def main():
     names['set'] = {k: [v['n'], source['loc']['deDE']['tset'].get(k)] for k, v in source['iset'].items() if v.get('n')}
     (out/'names.json').write_text(json.dumps(names, ensure_ascii=False, indent=0)+'\n', encoding='utf8')
     meta = dict(schema=2, date=source['meta']['build'], revision=source['meta']['hash'], pack=day, api=api,
-                databaseSHA256=digest(args.database), packSHA256=digest(args.pack), fields={KINDS[k]: v for k, v in SCHEMAS.items()},
+                databaseSHA256=digest(args.database), packSHA256=digest(args.pack),
+                simSHA256=digest(args.sim) if args.sim else None, fields={KINDS[k]: v for k, v in SCHEMAS.items()},
                 coverage=coverage(kinds), report=dict(sorted(report.items())))
     print(json.dumps(meta['coverage'], indent=1), json.dumps(meta['report'], indent=1))
     (out/'manifest.json').write_text(json.dumps(meta, indent=2)+'\n', encoding='utf8')

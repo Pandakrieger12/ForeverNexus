@@ -68,10 +68,11 @@ def fields(*values):
 
 
 class World:
-    def __init__(self, source, db, items):
-        self.s, self.db, self.items = source, db, items
+    def __init__(self, source, db, items, listed=None):
+        self.s, self.db, self.items, self.listed = source, db, items, listed or {}
         self.de = source['loc']['deDE']
         self.nyi = source['nyi']
+        self.zone_names = {}
         self.maps = {int(k) for k in source['umap']} - {947, 1463, 1464, 2665}
         self.pack = {t: {r['id']: r for r in db.execute(f'select * from {t}s')} for t in ('npc', 'object', 'quest')}
         self.report = collections.Counter()
@@ -215,6 +216,35 @@ class World:
                 self.rel['i'+str(item)]['q'].append(fields('q'+str(q), *row))
                 self.rel['q'+str(q)]['reward'].append(fields('i'+str(item), *row))
                 self.report['relations: reward '+row[2]] += 1
+
+    def listings(self, instances):
+        """Where the WoWSims Forever database places items that no other source explains. Shown as listed, without a rate."""
+        places = {row[0]: i for i, (row, _) in instances.items()}
+        areas = {int(k): v for k, v in self.zone_names.items()}
+        for i, twin in self.listed.items():
+            rel = self.rel['i'+str(i)]
+            if i not in self.items or any(rel.get(k) for k in 'dbvqcwt'):
+                continue
+            where, how = [], []
+            for entry in twin.get('sources', []):
+                for kind, v in entry.items():
+                    if kind == 'drop':
+                        if v.get('npcId') and len(where) < 8 and self.evidence('n', v['npcId']):
+                            where.append(f"n{v['npcId']}")
+                        if v.get('zoneId') in areas and areas[v['zoneId']] in places:
+                            where.append(f"d{places[areas[v['zoneId']]]}")
+                        if v.get('otherName') == 'World Drop':
+                            how.append('world')
+                    elif kind == 'quest' and v.get('id') in self.quests:
+                        where.append(f"q{v['id']}")
+                    elif kind == 'soldBy' and v.get('npcId') and self.evidence('n', v['npcId']):
+                        where.append(f"n{v['npcId']}")
+                    elif kind == 'pvp':
+                        how.append('pvp')
+                    elif kind == 'rep' and str(v['repFactionId']) in self.s['rfac']:
+                        how.append(f"rep:{v['repFactionId']}:{v['repLevel']}")
+            rel['l'], rel['how'] = list(dict.fromkeys(where)), list(dict.fromkeys(how))
+            self.report['items: source listed by WoWSims Forever'] += bool(where or how)
 
     def codes(self, values):
         for v in values or []:
@@ -502,7 +532,7 @@ class World:
                 if isinstance(values[0], tuple):
                     values = [v[-1] for v in sorted(values)]
                 rel[name] = join(values, ',' if name in ('start', 'end', 'starts', 'ends', 'for', 'any', 'all', 'exclusive',
-                                                           'next', 'kill', 'use', 'need', 'teaches', 'boss', 'c', 'u', 't') else ';')
+                                                           'next', 'kill', 'use', 'need', 'teaches', 'boss', 'c', 'u', 't', 'l') else ';')
             out[i] = [row, {k: v for k, v in sorted(rel.items()) if v}]
         return out
 
@@ -517,6 +547,7 @@ class World:
             if int(item) in self.items:
                 self.rel['i'+item]['w'].append(str(level))
         recipes = self.recipes()
+        self.listings(instances)
         npcs, objects, quests = self.npcs(), self.objects(), self.quest_rows()
         zones = self.zones(npcs)
         kinds = dict(n=npcs, o=objects, q=quests, r=recipes, d=instances, z=zones)
@@ -526,7 +557,7 @@ class World:
         return prune(kinds, self.report), self.names(npcs, quests, recipes)
 
 
-LINK = re.compile(r'^([noqirdz])(\d+)')
+LINK = re.compile(r'^([noqirdztabg])(\d+)')
 
 
 def prune(kinds, report):
@@ -534,7 +565,7 @@ def prune(kinds, report):
     for rows in kinds.values():
         for _, rel in rows.values():
             for name, text in list(rel.items()):
-                if name in ('pos', 'cast', 'w', 'rep'):
+                if name in ('pos', 'cast', 'w', 'rep', 'how'):
                     continue
                 if name == 'bosses':
                     groups = []

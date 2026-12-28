@@ -6,6 +6,7 @@
   "api": "# WoW Forever's API, client 1.60.1 (71619), as Blizzard documents it (wow-ui-source, branch forever), by wowaddons.gg.",
   "databaseSHA256": "8bac00cfa95aec55645c027597f34342e8f3e771297902a5e2dc6793c333ebb6",
   "packSHA256": "ea7cc0c1cc613fe60b0acc26db076ad34d2034fddc164639a53efca44c221511",
+  "simSHA256": "c673ef5e15e6358376ccf53abb68349a75835981a85e25c1a4313c18e8d0b292",
   "fields": {
     "items": [
       "en",
@@ -111,23 +112,25 @@
   },
   "coverage": {
     "items": {
-      "count": 17891,
-      "german": 17780,
+      "count": 21836,
+      "german": 21205,
       "with": {
-        "b": 596,
-        "c": 2156,
-        "d": 3133,
-        "for": 2682,
-        "loot": 55,
-        "q": 2516,
-        "starts": 380,
-        "t": 1645,
+        "b": 1810,
+        "c": 2226,
+        "d": 4939,
+        "for": 2754,
+        "how": 697,
+        "l": 621,
+        "loot": 61,
+        "q": 2786,
+        "starts": 384,
+        "t": 1715,
         "u": 536,
-        "v": 2243,
-        "w": 765
+        "v": 2413,
+        "w": 2231
       },
-      "sourced": 10350,
-      "confirmed": 7914,
+      "sourced": 14352,
+      "confirmed": 10311,
       "conflicts": 5,
       "clientSparse": 17501
     },
@@ -136,14 +139,14 @@
       "german": 9890,
       "observed": 7413,
       "with": {
-        "boss": 247,
+        "boss": 291,
         "cast": 324,
         "ends": 1920,
         "for": 1288,
         "in": 734,
-        "loot": 3590,
+        "loot": 3709,
         "pos": 9536,
-        "sells": 1157,
+        "sells": 1161,
         "starts": 1955,
         "teaches": 221
       }
@@ -155,7 +158,7 @@
       "with": {
         "ends": 179,
         "for": 214,
-        "loot": 506,
+        "loot": 513,
         "pos": 1179,
         "starts": 322
       }
@@ -171,22 +174,22 @@
         "exclusive": 712,
         "in": 350,
         "kill": 870,
-        "need": 2335,
+        "need": 2437,
         "next": 2345,
         "pos": 1123,
         "rep": 3241,
-        "reward": 1788,
-        "start": 5429,
+        "reward": 1893,
+        "start": 5433,
         "use": 161
       }
     },
     "recipes": {
-      "count": 2169,
-      "german": 2169,
+      "count": 2239,
+      "german": 2239,
       "observed": 2124,
       "with": {
-        "books": 1637,
-        "mats": 2169,
+        "books": 1707,
+        "mats": 2239,
         "trainers": 468
       }
     },
@@ -208,12 +211,15 @@
     }
   },
   "report": {
-    "conflicts resolved: attribute from the Forever client": 11,
+    "conflicts resolved: attribute from the Forever client": 324,
     "conflicts resolved: price from the Forever client": 136,
+    "items: confirmed by WoWSims Forever": 3945,
+    "items: random suffix removed from the name": 68,
+    "items: source listed by WoWSims Forever": 1376,
     "items: test or placeholder": 1592,
-    "links: pruned": 59,
+    "links: pruned": 360,
     "links: pruned bosses": 9,
-    "links: unknown target": 303,
+    "links: unknown target": 27,
     "loot: inconsistent sample": 3,
     "npcs: Classic sources only": 13,
     "npcs: no position or relation": 4319,
@@ -222,14 +228,14 @@
     "quests: Classic sources only": 15,
     "quests: unavailable or test": 208,
     "quests: unknown to the Forever client": 673,
-    "recipes: materials differ between sources": 45,
+    "recipes: materials differ between sources": 115,
     "recipes: unknown material": 9,
-    "recipes: unknown product": 86,
-    "relations: boss loot list": 1630,
-    "relations: loot": 22423,
-    "relations: reward o": 963,
-    "relations: reward r": 2228,
-    "relations: vendor o": 10922,
-    "relations: vendor r": 4984
+    "recipes: unknown product": 16,
+    "relations: boss loot list": 3058,
+    "relations: loot": 25115,
+    "relations: reward o": 1063,
+    "relations: reward r": 2481,
+    "relations: vendor o": 11024,
+    "relations: vendor r": 5272
   }
 }

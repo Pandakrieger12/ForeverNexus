@@ -1,6 +1,6 @@
 # Architektur
 
-[Zur Übersicht](../README.md) · v0.2.0-alpha · 28.12.2026
+[Zur Übersicht](../README.md) · v0.3.0-alpha · 28.12.2026
 
 ## Aufbau
 
@@ -14,25 +14,37 @@
 | [Map.lua](../addon/ForeverNexus/Map.lua) | Wegpunkte und Markierungen auf der Weltkarte |
 | [Theme.lua](../addon/ForeverNexus/Theme.lua) | Farben, Schriften, Rahmen |
 | [Describe.lua](../addon/ForeverNexus/Describe.lua) | Datensätze in Anzeigeeinträge übersetzen, ohne Frames |
+| [Talents.lua](../addon/ForeverNexus/Talents.lua) | Talentregeln, Erkennung, Builds, Reihenfolge je Stufe, Import und Export, Klassenfähigkeiten |
+| [Gear.lua](../addon/ForeverNexus/Gear.lua) | Werte, Bewertung, Bezugswege, Verbesserungen, Verzauberungen, Vergleichssets, Hintergrundarbeit |
+| [Advisor.lua](../addon/ForeverNexus/Advisor.lua) | Empfehlungen sammeln, ordnen, ausblenden |
+| [Guides.lua](../addon/ForeverNexus/Guides.lua) | Detailseiten für Talente, Fähigkeiten, Builds und Guides samt dynamischer Bausteine |
+| [PageAssistant.lua](../addon/ForeverNexus/PageAssistant.lua), [PageTalents.lua](../addon/ForeverNexus/PageTalents.lua), [PageGear.lua](../addon/ForeverNexus/PageGear.lua) | Oberflächen von Assistent, Talentplaner und Ausrüstungsplaner |
 | [Flow.lua](../addon/ForeverNexus/Flow.lua), [Widgets.lua](../addon/ForeverNexus/Widgets.lua) | Wiederverwendbare Bedienelemente und Darstellung der Einträge |
 | [Browser.lua](../addon/ForeverNexus/Browser.lua), [Window.lua](../addon/ForeverNexus/Window.lua) | Listen, Filter, Fenster, Navigation, Verlauf |
 | [Settings.lua](../addon/ForeverNexus/Settings.lua), [Setup.lua](../addon/ForeverNexus/Setup.lua) | Einstellungen, Einrichtungsassistent, neue Charaktere, Neuerungen |
 | [Tooltip.lua](../addon/ForeverNexus/Tooltip.lua), [Main.lua](../addon/ForeverNexus/Main.lua) | Tooltip-Zusatz, Modulliste, Start, Befehle |
 
-**Daten.** Drei Pakete laden erst bei Bedarf über `C_AddOns.LoadAddOn`: `ForeverNexus_Data` mit Gegenständen und Rezepten, `ForeverNexus_World` mit NPCs, Objekten, Dungeons und Zonen, `ForeverNexus_Quests` mit Quests. Beziehungen sind kompakte Zeichenketten wie `n103:3:4`, die erst beim Anzeigen zerlegt werden. Der [Build](../tools/build.py) prüft jeden Verweis und jede Position und berechnet Rückverweise, Folgequests und Zonenlisten.
+**Daten.** Vier Pakete laden erst bei Bedarf über `C_AddOns.LoadAddOn`: `ForeverNexus_Data` mit Gegenständen und Rezepten, `ForeverNexus_World` mit NPCs, Objekten, Dungeons und Zonen, `ForeverNexus_Quests` mit Quests, `ForeverNexus_Guides` mit Talenten, Fähigkeiten, Builds, Guides, Verzauberungen und Vergleichssets. Beziehungen sind kompakte Zeichenketten wie `n103:3:4`, die erst beim Anzeigen zerlegt werden. Der [Build](../tools/build.py) prüft jeden Verweis und jede Position und berechnet Rückverweise, Folgequests und Zonenlisten.
 
 **Suche.** Vorberechnete Reihenfolgen ersetzen das Sortieren im Spiel. Eine Suche verarbeitet pro Frame höchstens 900 Kandidaten und bricht nach etwa 1,8 ms ab. Eine neue Eingabe ersetzt die laufende Suche. Normalisierte Namen bleiben im Speicher und werden beim Sprachwechsel verworfen.
 
 **Darstellung.** Details, Einstellungen, Assistent und Neuerungen liefern nur Listen von Einträgen. Flow.lua zeichnet sie mit wiederverwendeten Elementen. Neue Ansichten brauchen deshalb keine eigenen Frames.
 
+**Talente.** `X.read()` liest die Verteilung über `C_ClassTalents` und `C_Traits` und ordnet sie über die Definitions-ID, die Zauber-ID oder den Namen zu. Die Erkennung nennt immer ihre Sicherheit. Die Reihenfolge eines Builds wird aus seinen Punkten berechnet und hält auf jeder Stufe die Talentregeln ein. Weicht ein Charakter ab, beginnt der Plan bei seinen tatsächlichen Punkten.
+
+**Bewertung.** Wertung = Summe aus Wert mal Gewicht des genutzten Builds. Trefferwertung und Waffenkunde zählen nur bis zur Obergrenze, die übrigen Plätze sind eingerechnet. Beide Hände werden als Paar mit Zweihandwaffen verglichen. Sondereffekte zählen nicht und werden vermerkt. Vorgeschlagen wird nur, was der Charakter auf seinem Weg bekommt: Fraktion, Klasse, Queststufe, erledigte Quests, Ehre und Raids werden berücksichtigt. Fehlt eine Mindeststufe, wird sie aus der Gegenstandsstufe geschätzt.
+
+**Empfehlungen.** Jede Quelle meldet Einträge mit Priorität, Grund und Ziel. Ein gewähltes Ziel hebt sie um 18 Punkte an. Eine neue Quelle braucht nur einen Aufruf von `A.source`.
+
 **Karte.** Das Add-on meldet bei `WorldMapFrame` einen eigenen Datenanbieter an, sobald die Karte erstmals geöffnet wird. Pro Karte gibt es höchstens 350 Markierungen. Wegpunkte gehen an Polestar, TomTom oder die Spielkarte. Der Charakter wird nicht bewegt.
 
-**Hintergrundarbeit.** Bei geschlossenem Fenster laufen keine Zeitgeber. Ereignisfolgen werden zusammengefasst. Tooltips laden keine Datenpakete.
+**Hintergrundarbeit.** Bei geschlossenem Fenster laufen keine Zeitgeber. Ereignisfolgen werden zusammengefasst. Bewertung und Empfehlungen laufen als Coroutinen mit höchstens etwa 2 ms je Frame, nur bei sichtbarer Seite, nie im Kampf und nur nach Änderungen (`N.job`, `N.pause`). Tooltips laden keine Datenpakete.
 
 ## Verbindliche Regeln für spätere Phasen
 
 - **Theme.** Farben, Schriften und Rahmen nur über `N.theme` und dessen Rollen beziehen. Keine festen Farben in Modulen. Jede Textrolle muss in allen fünf Themes mindestens 4,5:1 Kontrast haben. Ein Test prüft das.
 - **Module.** Neue Funktionen mit `N.module(key, {since="0.3.0"})` anmelden und die Texte `mod_<key>` und `mod_<key>_tip` ergänzen. Sie erscheinen dann automatisch in Einstellungen, Assistent und Neuerungen.
+- **Seiten.** Listen als `U.pages`, eigene Ansichten als `U.views` anmelden und in `U.pageOrder` einreihen. Navigation, Verlauf, Theme- und Sprachwechsel folgen automatisch.
 - **Assistent.** Neue Schritte mit `D.step(key, since, build)` anmelden. Wer schon eingerichtet hat, sieht nur Schritte, die neuer als seine letzte Einrichtung sind.
 - **Einstellungen.** Neue Optionen in `N.defaults()` eintragen. Bestehende Profile erhalten den Standardwert, vorhandene Werte bleiben.
 - **Neuerungen.** [data/changelog.json](../data/changelog.json) ist die einzige Quelle. Der Build erzeugt daraus das Fenster im Spiel und `CHANGELOG.md`. `kind` entscheidet: `major` öffnet ein Fenster, `minor` und `bugfix` schreiben nur eine Chatzeile.
@@ -40,7 +52,7 @@
 
 ## Speicherstände
 
-`ForeverNexusDB` enthält die Kontoeinstellungen, die letzte eingerichtete und gesehene Version und je Charakter optional eigene Einstellungen. `ForeverNexusCharacter` enthält Favoriten, gelernte Rezepte, Spielstil und Ziele. Schema 2 übernimmt Stände aus Schema 1. Neuere Schemata werden nur gelesen und nie überschrieben.
+`ForeverNexusDB` enthält die Kontoeinstellungen, die letzte eingerichtete und gesehene Version je Charakter optional eigene Einstellungen sowie eigene Builds. `ForeverNexusCharacter` enthält Favoriten, gelernte Rezepte, Spielrichtung, Ziele, genutzten Build, Wunschliste und ausgeblendete Empfehlungen. Die Spezialisierung ist seit v0.3.0 die Nummer eines Talentbaums. Der frühere Platzhaltername wird verworfen. Schema 2 übernimmt Stände aus Schema 1. Neuere Schemata werden nur gelesen und nie überschrieben.
 
 ## Oberfläche und Designrecherche
 
@@ -54,7 +66,7 @@ Spielgrafiken werden nur über ihre Namen im Client angesprochen und nicht mitge
 
 ## Langfristiges Zielbild
 
-Die folgenden Abgrenzungen gelten als Entwurf für die späteren Fachmodule. Klassenassistent, Wirtschaft und charakterübergreifende Verwaltung gehören noch nicht zur Alpha.
+Die folgenden Abgrenzungen gelten als Entwurf für die späteren Fachmodule. Wirtschaft und charakterübergreifende Verwaltung gehören noch nicht zur Alpha.
 
 ## Verantwortlichkeiten im Spiel
 

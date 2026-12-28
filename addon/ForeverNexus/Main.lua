@@ -10,15 +10,18 @@ N.module("map",{since="0.2.0",start=function() N.map.start() N.map.refresh() end
 N.module("tooltips",{since="0.2.0"})
 N.module("compare",{since="0.1.0"})
 N.module("notify",{since="0.2.0"})
-N.module("classes",{planned=true})
-N.module("ratings",{planned=true})
-N.module("guides",{planned=true})
+local function reset() N.advisor.reset() N.gear.reset() end
+N.module("assistant",{since="0.3.0",start=reset})
+N.module("classes",{since="0.3.0",start=reset,stop=reset})
+N.module("ratings",{since="0.3.0",start=reset,stop=reset})
+N.module("guides",{since="0.3.0",start=reset,stop=reset})
 N.module("economy",{planned=true})
 N.module("characters",{planned=true})
 
 local function refresh()
     if not N.cfg then return end
     N.character()
+    N.talents.forget()
     U.refresh()
 end
 N.on("PLAYER_LOGIN",function()
@@ -40,6 +43,7 @@ N.on("ITEM_DATA_LOAD_RESULT",function(id,ok)
     if ok and B.kind=="i" and id==B.id and B.frame and B.frame:IsVisible() then B.show(true) end
 end)
 
+local pages={settings="settings",favorites="favorites",assistant="dashboard",assistent="dashboard",talents="talents",talente="talents",gear="gear",["ausrüstung"]="gear",guides="guides"}
 SLASH_FOREVERNEXUS1="/fn"
 SLASH_FOREVERNEXUS2="/forevernexus"
 SlashCmdList.FOREVERNEXUS=function(text)
@@ -49,7 +53,7 @@ SlashCmdList.FOREVERNEXUS=function(text)
         if N.combat() then print("Forever Nexus · "..N.L("combat")) return end
         U.setup.dismiss()
         N.safe(command=="setup" and U.setup.open or U.setup.news)
-    elseif command=="settings" or command=="favorites" then N.safe(U.toggle,command)
+    elseif pages[command] then N.safe(U.toggle,pages[command])
     elseif text~="" then
         N.safe(U.toggle,"search")
         B.type(text)

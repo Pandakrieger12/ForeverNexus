@@ -1,5 +1,5 @@
 local name, N = ...
-N.version = "0.2.0-alpha"
+N.version = "0.3.0-alpha"
 N.schema = 2
 N.icon = "Interface\\AddOns\\ForeverNexus\\Icon"
 N.media = "Interface\\AddOns\\ForeverNexus\\Media\\"
@@ -21,12 +21,13 @@ function N.defaults()
     return {language="auto", scale=1, minimap=true, extended=true, debug=false,
             angle=220, filters={}, x=0, y=0,
             theme="modern", accent="theme", font=12, alpha=1, compact=false, qualityText=false,
-            news="major", modules={}, integrations={}, waypoint="auto",
+            news="major", start="dashboard", modules={}, integrations={}, waypoint="auto",
             layers={focus=true, dungeon=true, vendor=false, trainer=false, flight=false, quest=false, boss=false, herb=false, ore=false}}
 end
 local choices = {
     language={auto=true}, theme={}, accent={theme=true},
-    news={major=true,all=true,off=true}, waypoint={auto=true,native=true}
+    news={major=true,all=true,off=true}, waypoint={auto=true,native=true},
+    start={dashboard=true,search=true}
 }
 N.valid = choices
 local ranges = {scale={.65,1.5}, font={10,16}, alpha={.5,1}}
@@ -83,6 +84,12 @@ local function migrateAccount(db)
         if type(c)~="table" then db.characters[key]=nil
         elseif c.settings then c.settings=fill(c.settings) end
     end
+    -- Own talent builds are shared by all characters.
+    local builds={}
+    for n,b in pairs(type(db.builds)=="table" and db.builds or {}) do
+        if type(n)=="number" and type(b)=="table" and type(b.class)=="number" and type(b.talents)=="string" and b.talents:find("^[%d%-]+$") and type(b.name)=="string" then builds[n]=b end
+    end
+    db.builds=builds
     if type(db.setup)~="string" then db.setup=nil end
     if type(db.lastVersion)~="string" then db.lastVersion=nil end
     db.schema = N.schema
@@ -101,6 +108,10 @@ local function migrateCharacter(db)
     db.favorites = favorites
     db.recipes = type(db.recipes)=="table" and db.recipes or {}
     db.play = type(db.play)=="table" and db.play or {}
+    -- Up to v0.2 the spec was a placeholder name of the client. Now it is the number of a talent tree.
+    if type(db.play.spec)~="number" then db.play.spec=nil end
+    if type(db.build)~="string" then db.build=nil end
+    for _,k in ipairs({"wish","hidden"}) do db[k]=type(db[k])=="table" and db[k] or {} end
     db.known = db.known==true or schema==1
     db.schema = N.schema
     return db
@@ -251,7 +262,7 @@ function N.notes(id, append)
     end
 end
 
--- "0.2.0-alpha" -> comparable number. Pre-release suffixes do not count.
+-- "0.3.0-alpha" -> comparable number. Pre-release suffixes do not count.
 function N.versionNumber(text)
     local a,b,c = tostring(text or ""):match("^(%d+)%.(%d+)%.(%d+)")
     return a and a*1000000+b*1000+c or 0

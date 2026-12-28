@@ -196,6 +196,7 @@ local function byDistance(rows)
 end
 
 local describe={}
+N.describe=describe
 function describe.i(add,id,r,rel)
     local api=C_Item or {}
     local name,link,quality,ilvl,level,kind,sub,_,_,_,sell,_,_,binding,_,set = call(api.GetItemInfo,id)
@@ -241,6 +242,7 @@ function describe.i(add,id,r,rel)
         end
         if not any then add.text(L("noGear"),"muted") end
     end
+    describe.rating(add,id)
     local farm=N.enabled("npcs") and N.farm(id) or {}
     if #farm>0 then
         add.head(L("farm"))
@@ -278,13 +280,21 @@ function describe.i(add,id,r,rel)
         end
     end
     add.section("q",L("rewardFrom"),rows)
+    -- Places named by WoWSims for items that no other source explains
+    rows={}
+    for _,k,i in N.links(rel.l) do rows[#rows+1]=function() add.link(k,i,L("rateUnknown"),L("source_l")) end end
+    add.section("l",L("listedAt"),rows,L("listedRule"))
+    if rel.how then
+        add.head(L("otherWays"))
+        for _,line in ipairs(N.ways(rel.how)) do add.text(line) end
+    end
     if rel.c then add.links("c",L("madeBy"),rel.c,function(_,i) return N.summary("r",i) end) end
     if rel.t then add.links("t",L("teaches"),rel.t,function(_,i) return N.recipeKnown(i) and L("known") or nil end) end
     if rel.u then add.links("u",L("usedFor"),rel.u,function(_,i) return N.summary("r",i) end) end
     if rel["for"] then add.links("for",L("neededFor"),rel["for"],questRight) end
     if rel.starts then add.links("starts",L("startsQuest"),rel.starts,questRight) end
     add.section("loot",L("contains"),lootRows(add,rel.loot))
-    if not (rel.d or rel.b or rel.v or rel.q or rel.c or rel.w) then add.head(L("sources")) add.text(L("noSource"),"muted") end
+    if not (rel.d or rel.b or rel.v or rel.q or rel.c or rel.w or rel.l or rel.how) then add.head(L("sources")) add.text(L("noSource"),"muted") end
     if sell or r[17] or r[18] then
         add.head(L("prices"))
         if (sell or r[17] or 0)>0 then add.field("sell",N.money(sell or r[17])) end
@@ -292,6 +302,35 @@ function describe.i(add,id,r,rel)
     end
     N.notes(id,add.text)
     if r[23]~="" then add.field("conflict",r[23]) end
+end
+
+-- "pvp;rep:510:6" -> readable lines
+function N.ways(text)
+    local out={}
+    for part in (text or ""):gmatch("[^;]+") do
+        local faction,standing=part:match("^rep:(%d+):(%d+)$")
+        if faction then out[#out+1]=N.term("faction",tonumber(faction)).."  ·  "..L("standing"..(tonumber(standing)-1))
+        else out[#out+1]=L("way_"..part) end
+    end
+    return out
+end
+-- Rating with the weights of the build in use
+function describe.rating(add,id)
+    local G=N.gear
+    if not N.enabled("ratings") or N.combat() then return end
+    local v=G.verdict(id)
+    if not v then return end
+    local wished=G.wished(id)
+    add.head(L("ratingTitle"))
+    if v.score then
+        add.field("ratingFor",v.context.build.name)
+        add.field("ratingScore",string.format("%.1f",v.score).."   ("..L("slot_"..v.slot)..", "..string.format(L("ratingGain"),v.gain)..")")
+        if v.parts[1] then add.text(N.ui.explainStats(v.parts),"muted","small") end
+        if not v.usable then add.text(L("ratingUnusable"),"accent","small") end
+    else add.text(L(v.context and "ratingUnfit" or "noValues"),"muted","small") end
+    if v.marks and v.marks.special then add.text(L("markSpecialLong"),"muted","small") end
+    if v.marks and v.marks.random then add.text(L("markRandomLong"),"muted","small") end
+    add.buttons({{label=L(wished and "wishRemove" or "wishAdd"),active=wished,run=function() G.wish(id) N.advisor.reset() end}})
 end
 
 -- NPCs -------------------------------------------------------------------
@@ -500,6 +539,7 @@ function describe.z(add,id,r,rel)
 end
 
 local evidence={n=11,o=5,q=11,r=10,d=6}
+local own={t=true,a=true,b=true,g=true}
 -- ctx: {open={}, filters={}} belongs to the visible page. Returns entries, title, icon file or glyph.
 function N.details(kind,id,ctx)
     ctx=ctx or {open={}}
@@ -528,7 +568,11 @@ function N.details(kind,id,ctx)
     describe[kind](add,id,row,N.rel(kind,id),ctx)
     add.head(L("data"))
     local e=evidence[kind] and row[evidence[kind]]
-    if e then add.text(L("evidence_"..e)) elseif kind=="i" then add.text(L(row[22]:find("f") and "evidence_client" or "evidence_match")) end
+    if e then add.text(L("evidence_"..e)) elseif kind=="i" then add.text(L(row[22]:find("f") and "evidence_client" or row[22]:find("s") and "evidence_sim" or "evidence_match")) end
+    if own[kind] or kind=="i" and (N.rel("i",id).l or N.rel("i",id).how or N.rel("i",id).st) then
+        add.text("WoWSims Forever (MIT)  ·  github.com/wowsims/forever","muted","small")
+        if own[kind] then return add.out,N.title(row),N.picture(kind,row) end
+    end
     add.text("ForeverDB (Fatedfr) "..N.pack("i").date.."  ·  WowAddons Community "..N.pack("i").pack,"muted","small")
     return add.out,N.title(row),kind=="i" and row[9] or nil
 end
@@ -542,10 +586,10 @@ function N.spellTip(id)
     if not call(GameTooltip.SetSpellByID,GameTooltip,id) then GameTooltip:SetText(N.term("spell",id)) end
     GameTooltip:Show()
 end
--- First known source as a single line, for tooltips.
-function N.sourceLine(id)
+-- First known source as a single line. first: relation to prefer
+function N.sourceLine(id,first)
     local rel=N.rel("i",id)
-    for _,key in ipairs({"d","v","b","q","c"}) do
+    for _,key in ipairs({first or "d","d","v","b","q","c"}) do
         local _,kind,i,rest=N.links(rel[key])()
         if kind then
             local name=N.peek(kind,i)
@@ -555,4 +599,9 @@ function N.sourceLine(id)
             return text..(n>1 and "  (+"..(n-1)..")" or "")
         end
     end
+    for _,kind,i in N.links(rel.l) do
+        local name=N.peek(kind,i)
+        if name then return N.title(name).."  ·  "..L("source_l") end
+    end
+    if rel.how then return N.ways(rel.how)[1] end
 end

@@ -7,7 +7,7 @@ import unittest
 import xml.etree.ElementTree as ET
 import zipfile
 
-from build import PACKS, ROOT, SECTIONS, VERSION, changelog, links, load, lua, main, read, spots
+from build import PACKS, ROOT, SECTIONS, VERSION, changelog, links, load, load_guides, lua, main, points, read, spots
 from import_data import KINDS, SCHEMAS, unique
 from import_world import test_item as is_test_item
 
@@ -86,6 +86,34 @@ class BuildTests(unittest.TestCase):
                 self.assertIn(cell.split(':')[6:7], (['o'], ['r'], ['d']), (i, cell))
             for cell in filter(None, rel.get('q', '').split(';')):
                 self.assertIn(cell.split(':')[3:4], (['o'], ['r'], ['d']), (i, cell))
+
+    def test_sources_are_counted(self):
+        """Items that only teach something have no source of their own."""
+        ways = {'d', 'b', 'v', 'q', 'c', 'w', 'l', 'how'}
+        self.assertEqual(self.meta['coverage']['items']['sourced'], sum(bool(ways & set(rel)) for _, rel in self.kinds['i'].values()))
+
+    def test_guides(self):
+        """load_guides() rejects builds that break the talent rules, unknown spells, items and sets."""
+        classes, kinds, tables = load_guides(DATA, self.kinds['i'])
+        self.assertEqual(len(kinds['t']), 467)
+        self.assertEqual({row[2] for row, _ in kinds['b'].values()}, set(tables['classes']))
+        for cls in tables['classes']:
+            builds = [row for row, _ in kinds['b'].values() if row[2] == cls]
+            self.assertEqual({row[5] for row in builds}, {'level', 'pve', 'pvp'}, cls)
+            self.assertIn('class', {row[2] for row, _ in kinds['g'].values() if row[3] == cls})
+        self.assertEqual({row[4] for row, _ in kinds['b'].values()}, {'tank', 'healer', 'dps'})
+        # Everything that no simulation supports says so
+        for i, (row, _) in kinds['b'].items():
+            self.assertTrue(row[6] == 'own' or row[5] == 'pve', i)
+        for row, _ in (*kinds['t'].values(), *kinds['a'].values(), *kinds['b'].values(), *kinds['g'].values()):
+            self.assertTrue(row[0] and row[1])
+
+    def test_talent_rules(self):
+        _, kinds, _ = load_guides(DATA, self.kinds['i'])
+        talents = {i: row for i, (row, _) in kinds['t'].items()}
+        for wrong in ('0000005', '9', '55555555555555555555', '3-0-0-1', '30323213132215001-05050136'):
+            with self.assertRaises(ValueError, msg=wrong):
+                points(dict(id=1, talents=wrong), [11, 12, 13], talents)
 
     def test_changelog(self):
         titles = {key for key, _ in SECTIONS}

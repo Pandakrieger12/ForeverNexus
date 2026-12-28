@@ -1,5 +1,80 @@
 [
  {
+  "version": "0.3.0-alpha",
+  "date": "2026-12-28",
+  "kind": "major",
+  "features": [
+   [
+    "Personal assistant with an ordered list of what helps your character next, a reason for every entry, goals and progress.",
+    "Persönlicher Spielassistent mit einer geordneten Liste, was deinem Charakter als Nächstes hilft, einer Begründung für jeden Eintrag, Zielen und Fortschritt."
+   ],
+   [
+    "Talent planner with the Forever trees of all classes. It reads your points, suggests your spec and names the next talent for every level.",
+    "Talentplaner mit den Forever-Talentbäumen aller Klassen. Er liest deine Punkte, schlägt deine Spezialisierung vor und nennt für jede Stufe das nächste Talent."
+   ],
+   [
+    "58 builds for levelling, dungeons and raids, and PvP. Create, save, import and export your own.",
+    "58 Builds zum Leveln, für Dungeons und Raids sowie für PvP. Eigene Builds lassen sich erstellen, speichern, importieren und exportieren."
+   ],
+   [
+    "Gear planner with a rating per slot, comparison with what you wear, alternatives, enchants, reference sets and a wish list.",
+    "Ausrüstungsplaner mit Bewertung je Platz, Vergleich mit der getragenen Ausrüstung, Alternativen, Verzauberungen, Vergleichssets und Wunschliste."
+   ],
+   [
+    "Guides for classes, roles, levelling, dungeons, professions and gold. Their lists follow your level, quests and skills.",
+    "Guides für Klassen, Rollen, Stufenaufstieg, Dungeons, Berufe und Gold. Die Listen richten sich nach deiner Stufe, deinen Quests und Fertigkeiten."
+   ],
+   [
+    "Class page with 467 talents and 400 abilities including level, price and trainers.",
+    "Klassenseite mit 467 Talenten und 400 Fähigkeiten samt Stufe, Preis und Lehrern."
+   ]
+  ],
+  "improvements": [
+   [
+    "3,945 more items, among them many dungeon and raid pieces, and 70 more recipes. 14,352 items now have a known source.",
+    "3.945 weitere Gegenstände, darunter viele aus Dungeons und Raids, und 70 weitere Rezepte. 14.352 Gegenstände haben nun eine bekannte Quelle."
+   ],
+   [
+    "Your play direction now uses the real talent trees instead of the client's placeholder names.",
+    "Deine Spielrichtung nutzt nun die echten Talentbäume statt der Platzhalternamen des Clients."
+   ]
+  ],
+  "important": [
+   [
+    "Forever Nexus never spends talent points for you. It only shows a recommendation.",
+    "Forever Nexus vergibt keine Talentpunkte für dich. Es zeigt nur eine Empfehlung."
+   ],
+   [
+    "Settings and favourites are kept. The assistant becomes the start page, you can switch it off.",
+    "Einstellungen und Favoriten bleiben erhalten. Der Assistent wird zur Startseite und lässt sich abschalten."
+   ]
+  ],
+  "limitations": [
+   [
+    "Gear ratings use values for level 60 raids. Below that they are a rough guide. Special effects of items are not counted.",
+    "Die Bewertung nutzt Werte für Raids mit Stufe 60. Darunter ist sie eine grobe Orientierung. Besondere Effekte von Gegenständen zählen nicht mit."
+   ],
+   [
+    "Levelling and PvP builds are our own suggestions and not yet tested in the game. Every build shows its origin.",
+    "Builds zum Leveln und für PvP sind eigene Vorschläge und noch nicht im Spiel erprobt. Jeder Build zeigt seine Herkunft."
+   ],
+   [
+    "Boss tactics are missing, because no checked source exists.",
+    "Bosstaktiken fehlen, weil keine geprüfte Quelle vorliegt."
+   ],
+   [
+    "Not yet accepted on a running game client.",
+    "Noch nicht auf einem laufenden Spielclient abgenommen."
+   ]
+  ],
+  "upcoming": [
+   [
+    "Phase 4: economy, professions and character management",
+    "Phase 4: Wirtschaft, Berufe und Charakterverwaltung"
+   ]
+  ]
+ },
+ {
   "version": "0.2.0-alpha",
   "date": "2026-12-28",
   "kind": "major",
@@ -79,12 +154,6 @@
    [
     "Dungeon mechanics are limited to observed abilities. Real entry requirements are not recorded yet.",
     "Dungeon-Mechaniken beschränken sich auf beobachtete Fähigkeiten. Echte Zugangsvoraussetzungen sind noch nicht erfasst."
-   ]
-  ],
-  "upcoming": [
-   [
-    "Classes and talents, equipment ratings and guides.",
-    "Klassen und Talente, Ausrüstungsbewertung und Guides."
    ]
   ]
  },

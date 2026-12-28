@@ -112,7 +112,7 @@ function text:size() return self.w or 0,(self.h and self.h>0) and self.h or self
 
 local frame=class(region)
 for method in ("SetClampedToScreen SetMovable SetToplevel RegisterForDrag EnableMouse EnableMouseWheel SetHighlightTexture "..
-    "StartMoving StopMovingOrSizing Raise SetAutoFocus SetMaxLetters SetTextInsets SetBackdrop UpdateScrollChildRect"):gmatch("%S+") do frame[method]=none end
+    "StartMoving StopMovingOrSizing Raise RegisterForClicks HighlightText SetAutoFocus SetMaxLetters SetTextInsets SetBackdrop UpdateScrollChildRect"):gmatch("%S+") do frame[method]=none end
 function frame:SetFrameStrata(v) self.strata=v end
 function frame:SetFrameLevel(v) self.level=v end
 function frame:GetFrameLevel() return self.level or (self.parent and self.parent:GetFrameLevel()+1 or 1) end
@@ -140,6 +140,8 @@ local tip=class(frame)
 function tip:SetOwner(o) self.lines={} self.owner=o end
 function tip:SetText(v) assert(type(v)=="string") self.lines={v} end
 function tip:AddLine(v) assert(type(v)=="string","tooltip line") self.lines=self.lines or {} self.lines[#self.lines+1]=v end
+function tip:SetSpellByID(id) self.lines={"spell "..id} return true end
+function tip:SetItemByID(id) self.lines={"item "..id} return true end
 function tip:NumLines() return #(self.lines or {}) end
 function tip:IsForbidden() return false end
 local kinds={Texture=texture,FontString=text,Frame=frame,Button=button,EditBox=edit,ScrollFrame=scroll,GameTooltip=tip}
@@ -210,7 +212,7 @@ function W.load(folder,ns)
     end
     W.event("ADDON_LOADED",folder)
 end
-W.installed={ForeverNexus_Data=true,ForeverNexus_World=true,ForeverNexus_Quests=true}
+W.installed={ForeverNexus_Data=true,ForeverNexus_World=true,ForeverNexus_Quests=true,ForeverNexus_Guides=true}
 W.loaded={}
 C_AddOns={LoadAddOn=function(f)
         if not W.installed[f] then return false,"MISSING" end
@@ -230,7 +232,8 @@ function UnitStat(_,i) return i,i*2 end
 function UnitArmor() return 100,1200 end
 function GetProfessions() return 4,nil,nil,6 end
 function GetProfessionInfo(n) return n==4 and "Schmiedekunst" or "Kochkunst",nil,123,nil,nil,nil,n==4 and 164 or 185 end
-function GetInventoryItemLink(_,i) if i==16 then return "item:25" end end
+W.gear={[16]="item:25"}
+function GetInventoryItemLink(_,i) return W.gear[i] end
 function GetBuildInfo() return "1.60.1","71619","",16001 end
 C_CreatureInfo={GetClassInfo=function(i) local n=({"Krieger","Paladin","Jäger","Schurke","Priester",[7]="Schamane",[8]="Magier",[9]="Hexenmeister",[11]="Druide"})[i] return n and {className=n} end,
     GetRaceInfo=function(i) local n=({"Mensch","Orc","Zwerg","Nachtelf","Untoter","Tauren","Gnom","Troll"})[i] return n and {raceName=n} end}
@@ -249,6 +252,8 @@ C_Item={
     IsItemDataCachedByID=function(i) return W.cached[i] end,IsEquippableItem=function() return true end,
     RequestLoadItemDataByID=function() W.requests=W.requests+1 end,
     GetItemStats=function(link) return {Strength=link=="item:25" and 3 or 8} end}
+C_Item.GetItemCount=function(i) return W.bags[i] or 0 end
+W.bags={}
 C_PlayerInfo={CanUseItem=function() return true end}
 C_TooltipInfo={GetItemByID=function(id) if W.cached[id] then return {lines={{type=0,leftText="42 - 78 Schaden",rightText="Tempo 1,90"}}} end end}
 ChatFrameUtil={InsertLink=function(l) W.link=l return true end}
@@ -259,6 +264,17 @@ W.recipes={}
 C_TradeSkillUI={GetRecipeInfo=function(i) if W.recipes[i]~=nil then return {learned=W.recipes[i]} end end,
     GetAllRecipeIDs=function() local t={} for i in pairs(W.recipes) do t[#t+1]=i end return t end,
     IsTradeSkillLinked=function() return false end,IsTradeSkillGuild=function() return false end,IsNPCCrafting=function() return false end}
+-- Talents as the client reports them: one node per talent. W.talents=nil means no answer.
+W.talents={} W.free=nil
+C_ClassTalents={GetActiveConfigID=function() return W.talents and 77 or nil end,
+    HasUnspentTalentPoints=function() if W.free==nil then return nil end return W.free>0,W.free,0 end}
+C_Traits={GetConfigInfo=function(c) return c==77 and {treeIDs={5}} or nil end,
+    GetTreeNodes=function() local t={} for id,r in pairs(ForeverNexusGuides.rows.t) do if r[3]==W.unit.class[3] then t[#t+1]=id end end return t end,
+    GetNodeInfo=function(_,id) return {ranksPurchased=W.talents[id] or 0,entryIDs={id}} end,
+    GetEntryInfo=function(_,id) return {definitionID=ForeverNexusGuides.rows.t[id][10]} end,GetDefinitionInfo=function() return {} end}
+W.spells={}
+C_SpellBook={IsSpellKnown=function(id) return W.spells[id]==true end}
+C_Spell={GetSpellDescription=function(id) return "Beschreibung "..id end,RequestLoadSpellData=function() end}
 Enum={TooltipDataType={Item=0}}
 TooltipDataProcessor={AddTooltipPostCall=function(kind,fn) assert(kind==0) W.tooltip=fn end}
 -- World map with the mixins the client exports to add-ons
