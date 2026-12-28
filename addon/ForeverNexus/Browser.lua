@@ -41,13 +41,17 @@ function B.labels()
     for k,b in pairs(B.filters) do
         local value=N.filters[k]
         local str=value and N.label(k,value) or (k=="sort" and L("name") or L(k))
-        b.label:SetText(str.."  ▾")
+        b.label:SetText(str.."  >")
         b.fill:SetColorTexture(unpack(value and U.active or U.soft))
     end
     for k,edit in pairs(B.ranges) do edit:SetText(tostring(N.filters[k] or "")) end
     B.required:SetText(L("player"))
     B.ilvl:SetText(L("ilvl"))
-    B.reverse.label:SetText(N.filters.reverse and "↓" or "↑")
+    local order=N.filters.sort
+    local desc=order and order~="name" and order~="id" or false
+    if N.filters.reverse then desc=not desc end
+    B.reverse.label:SetText(desc and "v" or "^")
+    B.reverse.hint=L(desc and "desc" or "asc")
     B.reset.label:SetText(L("reset"))
     B.link.label:SetText(L("link"))
     B.tip:SetText(L("tooltip"))
@@ -176,6 +180,7 @@ function B.create(root)
         B.labels()
         B.search()
     end)
+    U.hint(B.reverse,function(b) return b.hint end)
     B.reset=U.button(f,195,139,111,28,function()
         N.filters={}
         B.labels()

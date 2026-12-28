@@ -97,6 +97,7 @@ C_Item={GetItemInfo=info,IsItemDataCachedByID=function(i) return cached[i] end,
     RequestLoadItemDataByID=function() requests=requests+1 end,
     GetItemStats=function(link) return {Strength=link=="item:25" and 3 or 8} end}
 C_PlayerInfo={CanUseItem=function() return true end}
+C_TooltipInfo={GetItemByID=function() return {lines={{type=0,leftText="Damage",rightText="Speed"}}} end}
 local link
 ChatFrameUtil={InsertLink=function(l) link=l return true end}
 ForeverNexusDB={locale="deDE",filters={},scale=5}
@@ -148,6 +149,7 @@ assert(N.allowed(128,8) and not N.allowed(128,1) and not N.allowed(nil,1))
 assert(query("",{sort="id",reverse=true})[1]==N.db.order.id[total])
 slash("Donner") slash("19019") drain()
 assert(B.selected==19019 and B.body.text:find("Strength %+5") and B.body.text:find("%+78"))
+assert(B.body.text:find("Damage") and B.body.text:find("Speed"))
 B.itemIcon:fire("OnEnter") B.itemIcon:fire("OnLeave")
 B.link:fire("OnClick")
 assert(link=="item:19019")

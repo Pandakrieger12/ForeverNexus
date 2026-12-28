@@ -40,7 +40,36 @@ local function source(ref)
     end
 end
 local function stats(link)
-    return link and C_Item and call(C_Item.GetItemStats,link)
+    if not link or not C_Item or (InCombatLockdown and InCombatLockdown()) then return end
+    local raw = call(C_Item.GetItemStats,link)
+    if type(raw)~="table" then return end
+    local clean={}
+    for k,v in pairs(raw) do
+        if not N.secret(k) and not N.secret(v) and type(k)=="string" and type(v)=="number" then
+            clean[k]=v
+        end
+    end
+    return clean
+end
+
+-- Armour, weapon damage and effect text have no reliable common numeric schema.
+-- Preserve the client's localized descriptions without parsing or guessing stats.
+local function clientLines(id)
+    if not C_TooltipInfo or (InCombatLockdown and InCombatLockdown()) then return end
+    local data=call(C_TooltipInfo.GetItemByID,id)
+    if not data or N.secret(data.lines) or type(data.lines)~="table" then return end
+    local lines={}
+    for _,line in ipairs(data.lines) do
+        if not N.secret(line) and not N.secret(line.type) and
+            (line.type==0 or line.type==43 or line.type==44 or line.type==45 or line.type==46) then
+            local a,b=line.leftText,line.rightText
+            if not N.secret(a) and type(a)=="string" and a~="" then
+                if not N.secret(b) and type(b)=="string" and b~="" then a=a.."  ·  "..b end
+                lines[#lines+1]=a
+            end
+        end
+    end
+    if #lines>0 then return table.concat(lines,"\n") end
 end
 local function statList(t,other)
     local keys,lines = {},{}
@@ -76,6 +105,10 @@ function N.details(id)
     if (r[15] or 0)>0 then field("speed",string.format("%.2f s",r[15]/1000)) end
     if (set or r[16] or 0)>0 then field("Set","#"..(set or r[16])) end
     if current then add(statList(current)) end
+    if link and N.cfg.extended then
+        local text=call(clientLines,id)
+        if text then head(L("cache")) add(text) end
+    end
     head(L("limits"))
     field("level",level or r[4] or "?")
     field("class",allowed("class",r[10]))

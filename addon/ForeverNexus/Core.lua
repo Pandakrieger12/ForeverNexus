@@ -15,6 +15,20 @@ function N.defaults()
             angle=220, filters={}, items=true, x=0, y=0}
 end
 
+local function cleanFilters(input)
+    local f = {}
+    for _,k in ipairs({"quality","type","slot","class","weapon","armor","min","max","low","high"}) do
+        local v = input[k]
+        if type(v)=="number" and v>=0 and v<=999 and v==math.floor(v) then f[k]=v end
+    end
+    for key,values in pairs({sort={"name","id","level","ilvl","quality","sell"},
+        wearable={"possible","check"},craft={"yes","none"},source={"v","d","c","q"}}) do
+        for _,value in ipairs(values) do if input[key]==value then f[key]=value end end
+    end
+    f.reverse = input.reverse==true
+    return f
+end
+
 local function migrate(db, character)
     db = type(db) == "table" and db or {}
     if (tonumber(db.schema) or 0) > 1 then return nil end
@@ -26,14 +40,16 @@ local function migrate(db, character)
             if type(db[key]) ~= type(v) then db[key] = v end
         end
         db.scale = math.min(1.5,math.max(.65,db.scale))
+        db.filters = cleanFilters(db.filters)
+        if db.language~="deDE" and db.language~="enUS" then db.language="auto" end
     end
     db.schema = 1
     return db
 end
 
 function N.configure()
-    local account = migrate(ForeverNexusDB)
-    local character = migrate(ForeverNexusCharacter, true)
+    local account = migrate(type(ForeverNexusDB)=="table" and N.copy(ForeverNexusDB))
+    local character = migrate(type(ForeverNexusCharacter)=="table" and N.copy(ForeverNexusCharacter), true)
     N.readOnly = not account or not character
     N.cfg, N.char = account or migrate({}), character or migrate({},true)
     if not N.readOnly then

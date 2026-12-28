@@ -2,6 +2,7 @@
 import json
 from pathlib import Path
 import shutil
+import sys
 import zipfile
 
 from import_data import ROOT, FIELDS
@@ -89,11 +90,16 @@ def main():
     for f in ('NOTICE.md','LICENSE','README.md','CHANGELOG.md'):
         shutil.copyfile(ROOT/f,addon/f)
     shutil.copytree(ROOT/'licenses',addon/'licenses')
-    # Preferred source for the generated data is included for offline rebuilding.
+    # Include the editable data, keep external build programs out of AddOns.
     src = addon/'Source'
     shutil.copytree(ROOT/'data',src/'data')
-    for file in ('build.py','import_data.py'):
-        shutil.copyfile(ROOT/'tools'/file,src/file)
+    (src/'README.txt').write_text(
+        'Editable source for the generated Lua catalogue: data/items.jsonl and data/manifest.json.\n'
+        'Build and import scripts and complete project history (GPLv3):\n'
+        'https://github.com/Pandakrieger12/ForeverNexus/tree/main/tools\n'
+        'https://git.thac.dev/Pandakrieger12/ForeverNexus/-/tree/main/tools\n'
+        'For a tagged release, select v'+VERSION+'. Run python3 tools/build.py in the source checkout.\n',
+        newline='\n')
     out = ROOT/'dist'/f'ForeverNexus-v{VERSION}.zip'
     out.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(out,'w') as archive:
@@ -105,4 +111,9 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    if len(sys.argv)==3 and sys.argv[1]=='--data-only':
+        target=Path(sys.argv[2])
+        target.mkdir(parents=True,exist_ok=True)
+        generate(ROOT/'data',target)
+    else:
+        main()

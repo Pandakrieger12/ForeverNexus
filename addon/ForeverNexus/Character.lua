@@ -21,6 +21,14 @@ function N.character()
         local _, value = call(UnitStat,"player",i)
         if not N.secret(value) and type(value)=="number" then p.stats[i]=value end
     end
+    local _,armor = call(UnitArmor,"player")
+    if not N.secret(armor) and type(armor)=="number" then p.armor=armor end
+    if C_SkillInfo then
+        for i=1,call(C_SkillInfo.GetNumSkillLines) or 0 do
+            local line=call(C_SkillInfo.GetSkillLineInfo,i)
+            if line and not line.isHeader and line.skillID then p.skills[line.skillID]=line.rank end
+        end
+    end
     local prof = {call(GetProfessions)}
     for i=1,6 do
         if prof[i] then
@@ -38,7 +46,6 @@ end
 function N.allowed(mask, id)
     if not id or not mask or mask==0 then return nil end
     if mask == -1 then return true end
-    if mask < 0 and not bit then return nil end
     if id > 32 then return nil end
     return math.floor(mask / 2^(id-1)) % 2 == 1
 end

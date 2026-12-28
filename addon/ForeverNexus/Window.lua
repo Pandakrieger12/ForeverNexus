@@ -113,6 +113,7 @@ local function labels()
         b.label:SetText("  "..L(k=="items" and "active" or k)..suffix)
     end
     local stats={}
+    if p.armor then stats[1]=L("armor").." "..p.armor end
     for i=1,5 do
         if p.stats[i] then stats[#stats+1]=(_G["SPELL_STAT"..i.."_NAME"] or "#"..i).." "..p.stats[i] end
     end
