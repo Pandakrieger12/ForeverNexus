@@ -4,9 +4,9 @@
 
 | Plattform | Stand |
 | --- | --- |
-| [GitHub](https://github.com/Pandakrieger12/ForeverNexus) | Öffentliches Hauptrepository. Der [Workflow](../.github/workflows/build.yml) enthält Tests, ZIP und eine gesonderte Release-Stufe. Der [erste Lauf](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52381856532) wurde vor Jobbeginn kontoseitig blockiert. |
+| [GitHub](https://github.com/Pandakrieger12/ForeverNexus) | Öffentliches Hauptrepository. Der [Workflow](../.github/workflows/build.yml) enthält Tests, ZIP und eine gesonderte Release-Stufe. GitHub startet derzeit keine Jobs, weil das Konto wegen eines [Abrechnungsproblems gesperrt](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52396998686) ist. Die Prüfung läuft deshalb auf GitLab. |
 | [GitLab](https://git.thac.dev/Pandakrieger12/ForeverNexus) | Öffentliches Projekt auf der verbundenen Instanz. Automatischer Pull-Mirror mit anschließender [Pipeline](../.gitlab-ci.yml) eingerichtet und erfolgreich geprüft. Kein Überschreiben abweichender Zweige. Die Spiegelung erfolgt zeitversetzt. |
-| CurseForge | Projekt `1913800` · Die Upload-API hat am 28.12.2026 die Beta `v0.1.0-alpha` mit Datei-ID `10690016` angenommen. [Erfolgreicher Upload](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/jobs/2054). Die Moderationsentscheidung und die Sichtbarkeit in der App sind noch nicht bestätigt. `v0.2.0-alpha` ist zum Upload vorbereitet. |
+| CurseForge | Projekt `1913800` · Die Upload-API hat am 28.12.2026 die Beta `v0.2.0-alpha` mit Datei-ID `10691379` angenommen. [Erfolgreicher Upload](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/jobs/2060). Die Moderationsentscheidung und die Sichtbarkeit in der App sind noch nicht bestätigt. |
 
 ## GitHub- und GitLab-Releases
 
@@ -23,6 +23,7 @@ Die Veröffentlichung von v0.1.0-alpha und **v0.2.0-alpha als Beta** ist ausdrü
 | Version | Datei-ID | Stand |
 | --- | --- | --- |
 | v0.1.0-alpha | `10690016` | Am 28.12.2026 angenommen. Nicht erneut hochladen. |
+| v0.2.0-alpha | `10691379` | Am 28.12.2026 über den Tag `cf-beta-v0.2.0-alpha` angenommen. Nicht erneut hochladen. |
 
 CurseForge führt WoW Forever 1.60.1 unter der Versions-ID `17053`. Den Moderationsstand zeigt das [Autorenportal](https://authors.curseforge.com/) unter Files.
 
