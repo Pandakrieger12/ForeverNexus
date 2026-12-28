@@ -1,16 +1,22 @@
 ## Interface: 16001
 ## Title: Forever Nexus
-## Notes: Search Forever items and compare your equipment.
-## Notes-deDE: Forever-Gegenstände suchen und Ausrüstung vergleichen.
-## Version: 0.1.0-alpha
+## Notes: Search Forever items, NPCs, quests, dungeons and recipes with map links.
+## Notes-deDE: Forever-Gegenstände, NPCs, Quests, Dungeons und Rezepte mit Kartenbezug durchsuchen.
+## Version: 0.2.0-alpha
 ## Author: Forever Nexus contributors
 ## IconTexture: Interface\AddOns\ForeverNexus\Icon
 ## SavedVariables: ForeverNexusDB
 ## SavedVariablesPerCharacter: ForeverNexusCharacter
+## OptionalDeps: TomTom, Questie, Polestar, Auctionator
 Core.lua
 Locale.lua
+Changelog.lua
 Character.lua
-Catalogue.lua
-Details.lua
+Store.lua
+Progress.lua
+Compat.lua
+Map.lua
+Theme.lua
+Describe.lua
 UI.xml
 Main.lua

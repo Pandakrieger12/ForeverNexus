@@ -1,59 +1,71 @@
 # Forever Nexus
 
-**v0.1.0-alpha · World of Warcraft: Forever 1.60.1 · Interface 16001**
+**v0.2.0-alpha · World of Warcraft: Forever 1.60.1 · Interface 16001**
 
-Ein zweisprachiger Gegenstandskatalog mit Quellen, Favoriten und Ausrüstungsvergleich. Er funktioniert im Spiel ohne Internetzugriff durch das Add-on und ohne zusätzliche Bibliotheken. Die Alpha ist in Lua 5.1 automatisiert getestet. Ein Test im echten Forever-Client steht aus.
+Gegenstände, NPCs, Händler, Quests, Dungeons, Rezepte und die Weltkarte in einem Fenster, auf Deutsch und Englisch. Alles ist miteinander verknüpft und funktioniert ohne Internetzugriff und ohne zusätzliche Bibliotheken. Das ist eine Vorabversion: Sie ist mit einem simulierten Client automatisiert getestet, die [Abnahme im Spiel](docs/testbericht.md) steht aus.
 
 [GitHub](https://github.com/Pandakrieger12/ForeverNexus) · [GitLab-Mirror](https://git.thac.dev/Pandakrieger12/ForeverNexus) · [Fehler melden](https://github.com/Pandakrieger12/ForeverNexus/issues)
 
 ## Installation
 
-1. Den Client schließen. Die erstellte **ForeverNexus-v0.1.0-alpha.zip** entpacken. Wer den Quellcode heruntergeladen hat, erzeugt die Installationsdatei zuerst mit dem unten beschriebenen Build.
-2. Beide Ordner direkt nach `World of Warcraft/_forever_/Interface/AddOns/` kopieren. Die Dateien `ForeverNexus/ForeverNexus.toc` und `ForeverNexus_Data/ForeverNexus_Data.toc` müssen von dort aus erreichbar sein. Eine zusätzliche Ordnerebene verhindert das Laden.
-3. Beide Einträge in der Add-on-Liste aktivieren. Das Datenpaket lädt erst beim ersten Aufruf des Katalogs. Zum ersten Öffnen außerhalb des Kampfes die Minimap-Schaltfläche oder `/fn` verwenden.
+1. Den Client schließen und **ForeverNexus-v0.2.0-alpha.zip** entpacken. Aus dem Quellcode entsteht die ZIP erst durch den unten beschriebenen Build.
+2. Alle vier Ordner nach `World of Warcraft/_forever_/Interface/AddOns/` kopieren: `ForeverNexus`, `ForeverNexus_Data`, `ForeverNexus_World` und `ForeverNexus_Quests`. Eine zusätzliche Ordnerebene verhindert das Laden.
+3. Alle vier Einträge in der Add-on-Liste aktivieren. Beim ersten Login öffnet sich der Einrichtungsassistent. Die Schnelleinrichtung braucht zwei Klicks.
+
+Beim Update von v0.1.0-alpha bleiben Einstellungen, Filter und Favoriten erhalten. Statt des Assistenten erscheint einmalig die Übersicht der Neuerungen.
 
 ## Benutzung
 
 | Eingabe | Aktion |
 | --- | --- |
 | `/fn` oder `/forevernexus` | Fenster öffnen oder schließen |
-| `/fn Donnerzorn` oder `/fn Thunderfury` | Deutsche und englische Namen durchsuchen |
-| `/fn 19019` | Exakte ID im aktiven Filter suchen |
-| `/fn favorites` | Charakterbezogene Favoriten anzeigen |
-| `/fn settings` | Einstellungen öffnen, auch bei deaktiviertem Item-Modul |
+| `/fn Donnerzorn`, `/fn Thunderfury`, `/fn 19019` | Alle Kategorien nach Name oder ID durchsuchen |
+| `/fn favorites` · `/fn settings` | Favoriten · Einstellungen |
+| `/fn setup` · `/fn changelog` | Einrichtungsassistent · Neuerungen |
 
-Die beiden Zahlenfelder je Stufenbereich geben Minimum und Maximum einschließlich der Grenzen an. Treffer per Mausrad oder Seitentasten durchblättern. Bei unerwartet leeren Ergebnissen Suchtext leeren **und** Filter zurücksetzen. Über Einstellungen lassen sich die aktuellen Filter als Standard speichern. Favoriten überstehen ein Zurücksetzen der Einstellungen.
+- **Suche** durchsucht alles, jede andere Seite nur ihre Kategorie. Ohne Treffer führt eine Schaltfläche zur Suche in allen Kategorien.
+- **Verknüpfungen** in den Details sind anklickbar. Die Pfeile oben führen zurück und vor. Das Nadelsymbol setzt einen Wegpunkt.
+- **Karte** Pro Zone lassen sich Händler, Lehrer, Flugmeister, Dungeoneingänge, verfügbare Quests, seltene Gegner, Kräuter und Erze auf der Weltkarte des Spiels einblenden. Klick auf eine Markierung öffnet die Details, Umschalt-Klick setzt einen Wegpunkt.
+- **Beutechancen** stehen immer mit Funden und Proben. Ab 100 Proben gelten sie als gemessen, darunter als geschätzt. Fehlt eine Stichprobe, steht dort „unbekannt“.
+- **Referenz, unbestätigt** kennzeichnet Händler und Belohnungen, die in Forever noch niemand erfasst hat.
+- **Tragbar · Möglich** ist eine Vorauswahl nach Platz, Stufe, Klasse, Volk und Fertigkeit. **Vom Client bestätigt** nutzt nur bereits geladene Itemdaten.
+- **Rezepte** Einmal das Berufsfenster öffnen, danach kennt das Add-on die gelernten Rezepte dieses Charakters.
 
-- **Tragbar · Möglich** prüft Ausrüstungsplatz, Stufe und bekannte Klassen-, Volks- und Fertigkeitsvorgaben. Unbekannte Voraussetzungen bleiben möglich. **Client bestätigt** zeigt nur passende Einträge mit positivem Clientbefund aus dem lokalen Cache. Ein leerer Cache kann diese Auswahl stark verkleinern.
-- **Klasse** prüft die Klassenbeschränkung des Gegenstands. Waffenfertigkeiten und Rüstungskenntnisse sind dadurch nicht vollständig bestimmt.
-- **Herstellbar · Kein Eintrag** bedeutet, dass im geprüften Bestand kein Rezept vorliegt. Dropchancen sind Beobachtungen pro geöffneter Beutequelle. Der Grundpreis kann sich auf mehrere Exemplare beziehen.
-- Das Item-Icon zeigt bei verfügbarem Clientlink den nativen Tooltip. Für einen Chatlink zuerst ein Chat-Eingabefeld öffnen. Das Add-on sendet keine Nachricht.
-- Am freien Fensterkopf ziehen, um die Position zu speichern. Die Minimap-Schaltfläche lässt sich am Kartenrand verschieben. Die Fenstergröße passt sich an den verfügbaren Platz an.
+Design, Schriftgröße, Skalierung, Deckkraft und einzelne Funktionen lassen sich in den Einstellungen ohne Neuladen ändern, für das Konto oder nur für einen Charakter. TomTom, Polestar und Auctionator werden genutzt, falls vorhanden. Questie läuft parallel, bietet aber keine öffentliche Schnittstelle.
 
 ## Datenstand
 
-19.483 Einträge mit englischem Namen, davon 19.294 mit deutscher Übersetzung. Für 6.292 gibt es mindestens einen Quellen- oder Herstellungshinweis. 147 weisen Feldkonflikte auf. **Ein Eintrag in den Spieldaten garantiert keine aktuelle Erhältlichkeit.** Die angezeigten Clientinformationen können von den importierten Suchfeldern abweichen.
+| | Einträge | Mit deutschem Namen | In Forever beobachtet |
+| --- | ---: | ---: | ---: |
+| Gegenstände | 17.891 | 17.780 | Quelle bei 7.914 bestätigt |
+| NPCs | 10.729 | 9.890 | 7.413 |
+| Quests | 5.463 | 5.344 | 2.278 |
+| Rezepte | 2.169 | 2.169 | 2.124 |
+| Objekte | 1.306 | 1.225 | 882 |
+| Dungeons und Raids | 31 | 31 | gelistet, noch nicht beobachtet |
+
+Die Daten haben Lücken, und ein Eintrag garantiert keine Erhältlichkeit. [Umfang, Regeln und Vergleich mit v0.1.0](docs/import.md)
 
 ## Build und Tests
 
-Im Quellverzeichnis mit Python ab 3.11 ausführen. Für die Tests zusätzlich Lua und luac 5.1 unter den Namen `lua5.1` und `luac5.1` bereitstellen.
+Python ab 3.11 sowie `lua5.1` und `luac5.1` bereitstellen, dann im Quellverzeichnis:
 
 ```sh
-python3 tools/build.py
-tools/check.sh
+python3 tools/build.py   # Installation nach build/AddOns/, ZIP nach dist/
+tools/check.sh           # Build, Datenprüfung und Client-Simulation
 ```
 
-Der lokale Build braucht kein Netzwerk. Er schreibt die Installation nach `build/AddOns/` und die ZIP nach `dist/`. Nur für Aktualisierungen ist der [externe Datenimport](docs/import.md) nötig.
+Der Build braucht kein Netzwerk. Nur für neue Daten ist der [externe Import](docs/import.md) nötig.
 
 ## Dokumentation im Repository
 
 - [Funktionsumfang und langfristige Ziele](docs/anforderungen.md) · [Architektur](docs/architektur.md)
 - [Quellen und Rechte](docs/datenquellen.md) · [Datenumfang und Import](docs/import.md)
 - [Client- und API-Prüfplan](docs/client-pruefung.md) · [Testbericht und bekannte Grenzen](docs/testbericht.md)
-- [Plattformen und Veröffentlichung](docs/plattformen.md) · [Phase 2](docs/fortschritt.md) · [Changelog](CHANGELOG.md)
+- [Plattformen und Veröffentlichung](docs/plattformen.md) · [Fortschritt und Phase 3](docs/fortschritt.md) · [Changelog](CHANGELOG.md)
 
 ## English quick start
 
-Extract **both folders** into the Forever client's `Interface/AddOns/` directory. Enable both add-ons and type `/fn` outside combat. Search by English or German name, or exact item ID. Use `/fn settings` to change the language. This alpha has been tested with a simulated Lua client. In-game verification is pending.
+Extract **all four folders** into the Forever client's `Interface/AddOns/` directory, enable them and log in. The setup assistant opens once. Type `/fn` to search items, NPCs, quests, dungeons, recipes and zones by English or German name or ID. `/fn settings` changes language, theme and functions. This pre-release has been tested with a simulated client. In-game verification is pending.
 
 Original code under [GPL-3.0-only](LICENSE). See [NOTICE.md](NOTICE.md) for ForeverDB by Fatedfr, WowAddons, third-party notices and game content. Independent community project.

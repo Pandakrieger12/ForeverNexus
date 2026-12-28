@@ -2,25 +2,26 @@
 
 **Short description**
 
-Early alpha for WoW Forever. Search items in English and German, compare gear and track favourites. In-game verification is pending.
+Early alpha for WoW Forever. Linked database for items, NPCs, quests, dungeons and recipes with map markers. English and German. In-game verification is pending.
 
 ## Project description
 
-**Early alpha test build · v0.1.0-alpha · In-game verification is pending.**
+**Early alpha test build · v0.2.0-alpha · In-game verification is pending.**
 
-Choose the **Beta** channel in the CurseForge app to install this test build and receive future Beta updates. The first version has been tested with a simulated Lua client. Please report in-game issues with your Forever build, language and item ID.
+Choose the **Beta** channel in the CurseForge app to install this test build and receive future Beta updates. It has been tested with a simulated client. Please report in-game issues with your Forever build, language and the ID shown in the window.
 
-Looking for a piece of equipment, a quest reward or the materials for a craft? Forever Nexus puts a searchable item catalogue inside World of Warcraft Forever. Type `/fn` or click the minimap button.
+Where does this item drop, who sells it, and which quest comes next? Forever Nexus answers that inside World of Warcraft Forever. Type `/fn` or click the minimap button.
 
-- Browse 19,483 item records with English names and 19,294 German translations.
-- Search by name fragment or exact ID. Combine level, quality, slot, armour, weapon, class, source and crafting filters.
-- Compare an item with your equipment, see cached client details and insert an item link into an open chat input.
-- Check observed loot counts, vendor and quest references, and matched recipe ingredients when available.
-- Save favourites per character, switch UI languages and customise the window.
+- Search 17,891 items, 10,729 NPCs, 5,463 quests, 2,169 recipes and 31 dungeons and raids by English or German name or ID.
+- Follow links between items, vendors, bosses, quests and materials, with history and favourites.
+- See loot counts with their sample size. Unknown and unconfirmed information is marked as such.
+- Show vendors, trainers, flight masters, dungeon entrances, quests and gathering nodes on the game's world map and set waypoints. TomTom and Polestar are optional.
+- Check your quest status, missing requirements and known recipes, and compare items with your equipment.
+- Pick one of five themes, change accent colour, font size and scale, and switch off functions you do not need.
 
-The catalogue is local and loads on demand. No companion program, account registration, telemetry or extra library is required. Install both ForeverNexus and ForeverNexus_Data.
+The data is local and loads on demand. No companion program, account registration, telemetry or extra library is required. Install all four folders. Settings and favourites from v0.1 are kept.
 
-**Alpha limitations** · Game files can include unobtainable items. Drop percentages are estimates based on recorded openings. Missing sources and uncached items can limit results. Client verification is pending. Future navigation entries are disabled.
+**Alpha limitations** · Game files can include unobtainable items. Many drop chances, respawn times and quest positions have not been recorded yet. Boss pages list observed abilities, not full tactics. Client verification is pending.
 
 Target game version is World of Warcraft Forever 1.60.1, interface 16001. Original code is GPL-3.0-only. The catalogue uses the GPLv3 compilation by [ForeverDB by Fatedfr](https://github.com/foreverfraddons/forever-db). Filtered observations from [WowAddons](https://wowaddons.gg/data) and its community contributors remain under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). See [notices](https://github.com/Pandakrieger12/ForeverNexus/blob/main/NOTICE.md) for individual terms and changes.
 

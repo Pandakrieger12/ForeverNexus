@@ -1,242 +1,376 @@
 local _, N = ...
-local U,L=N.ui,N.L
-local pageSize=9
-local B={filters={},ranges={},rows={},offset=0,results={},text=""}
-U.browser=B
-local keys={"type","quality","slot","armor","weapon","class","source","craft","wearable","sort"}
-local options={
-    source={"v","d","q","c"},craft={"yes","none"},wearable={"possible","check"},
-    sort={"name","id","level","ilvl","quality","sell"}
+local U, T, L = N.ui, N.theme, N.L
+-- One list, one filter bar and one detail pane serve every category.
+local B = {rows={},filters={},ranges={},results={},offset=0,text=""}
+U.browser = B
+local W, H, LIST = 910, 605, 489
+local every = {"i","n","q","d","r","z","o"}
+local function sells(_,r,l) return l.sells~=nil or r[10]~=nil and r[10]:find("v",1,true)~=nil end
+U.pageOrder = {"search","items","npcs","vendors","quests","dungeons","recipes","map","favorites"}
+U.pages = {
+    search={kinds=every,filters={"mixed"},spans={},sorts={"name","id"},icon="search"},
+    items={kinds={"i"},filters={"type","quality","slot","armor","weapon","class","source","craft","wearable"},spans={"level","ilvl"},
+        sorts={"name","id","level","ilvl","quality","sell"},icon="item",module="items"},
+    npcs={kinds={"n"},filters={"zone","role","rank","ctype","side","evidence"},spans={"level"},sorts={"name","id","max","rank"},icon="npc",module="npcs"},
+    vendors={kinds={"n"},base=sells,filters={"zone","side","stock"},spans={"level"},sorts={"name","id"},icon="vendor",module="npcs"},
+    quests={kinds={"q"},filters={"qzone","qside","qclass","status","kindof","category","qevidence"},spans={"level"},
+        sorts={"name","id","level","min"},icon="quest",module="quests"},
+    dungeons={kinds={"d"},filters={"size","dslot","dquality"},spans={"level"},sort="min",sorts={"min","name"},icon="dungeon",module="dungeons"},
+    recipes={kinds={"r"},filters={"skill","known","taught"},spans={"rank"},sorts={"name","id","learn","skill"},icon="recipe",module="recipes"},
+    map={kinds={"z"},filters={"continent"},spans={"level"},sorts={"name","low"},icon="map",module="map"},
+    favorites={kinds=every,filters={"mixed"},spans={},sorts={"name"},icon="star"},
 }
-
-local function choices(key)
-    local result={}
-    if key~="sort" then result[1]=false end
-    if options[key] then
-        for _,id in ipairs(options[key]) do result[#result+1]=id end
-    elseif key=="class" then
-        for i=1,32 do
-            if N.call(C_CreatureInfo and C_CreatureInfo.GetClassInfo,i) then result[#result+1]=i end
-        end
-        if #result==1 and N.player.classID then result[2]=N.player.classID end
-    else
-        local seen={}
-        local column=({type=6,quality=3,slot=8,armor=7,weapon=7})[key]
-        for _,r in pairs(N.db.items) do
-            if (key~="weapon" or r[6]==2) and (key~="armor" or r[6]==4) and r[column] then
-                seen[r[column]]=true
-            end
-        end
-        for i=0,40 do if seen[i] then result[#result+1]=i end end
-        options[key]={}
-        for i=2,#result do options[key][i-1]=result[i] end
-    end
-    return result
+function U.available(page)
+    local p=U.pages[page]
+    return p and (not p.module or N.enabled(p.module)) and true or false
+end
+local function chosen()
+    N.filters[U.page]=N.filters[U.page] or {}
+    return N.filters[U.page]
 end
 
+local function sortName(order) return L(U.page=="dungeons" and order=="min" and "level" or order) end
+local function restart()
+    B.labels()
+    B.search()
+end
 function B.labels()
-    B.placeholder:SetText(L("search"))
+    local p,f=U.pages[U.page],chosen()
+    B.placeholder:SetText((U.page=="search" or U.page=="settings") and L("searchAll") or L("searchIn")..L(U.page))
     B.placeholder:SetShown(B.text=="")
-    B.clear.label:SetText(L("clear"))
-    for k,b in pairs(B.filters) do
-        local value=N.filters[k]
-        local str=value and N.label(k,value) or (k=="sort" and L("name") or L(k))
-        b.label:SetText(str.."  >")
-        b.fill:SetColorTexture(unpack(value and U.active or U.soft))
+    for i,b in ipairs(B.filters) do
+        local key=p.filters[i]
+        b.key=key
+        b:SetShown(key~=nil)
+        if key then
+            b.label:SetText(f[key]~=nil and N.label(key,f[key]) or L(N.filterName[key]))
+            U.state(b,f[key]~=nil)
+        end
     end
-    for k,edit in pairs(B.ranges) do edit:SetText(tostring(N.filters[k] or "")) end
-    B.required:SetText(L("player"))
-    B.ilvl:SetText(L("ilvl"))
-    local order=N.filters.sort
-    local desc=order and order~="name" and order~="id" or false
-    if N.filters.reverse then desc=not desc end
-    B.reverse.label:SetText(desc and "v" or "^")
-    B.reverse.hint=L(desc and "desc" or "asc")
+    for i,r in ipairs(B.ranges) do
+        local key=p.spans[i]
+        r.key=key
+        for _,part in ipairs({r.label,r.low,r.high}) do part:SetShown(key~=nil) end
+        if key then
+            local title=key=="rank" and "skill" or U.page=="items" and key=="level" and "min" or key
+            r.label:SetText(L(title))
+            r.low:SetText(tostring(f[key.."Min"] or ""))
+            r.high:SetText(tostring(f[key.."Max"] or ""))
+        end
+    end
+    local order=f.sort or p.sort or "name"
+    B.sort.label:SetText(sortName(order))
+    -- Item values are indexed from high to low, everything else ascending.
+    local down=U.page=="items" and order~="name" and order~="id"
+    if f.reverse then down=not down end
+    B.down=down
+    B.reverse.label:SetText(down and "v" or "^")
     B.reset.label:SetText(L("reset"))
-    B.link.label:SetText(L("link"))
-    B.tip:SetText(L("tooltip"))
 end
 
-function B.select(id,refresh)
-    B.selected=id
-    B.detail:SetShown(id~=nil)
-    if not id then N.currentLink=nil return end
-    local row=N.db.items[id]
-    local body,icon,quality=N.details(id)
-    B.title:SetText(N.title(row))
-    B.title:SetTextColor(U.color(quality))
-    B.itemIcon.item=id
-    B.image:SetTexture(icon and icon>0 and icon or 134400)
-    B.fav.label:SetText(L(N.char.favorites[id] and "remove" or "add"))
-    B.fav.fill:SetColorTexture(unpack(N.char.favorites[id] and U.active or U.soft))
-    B.body:SetText(body)
-    local h=B.body:GetStringHeight()+20
-    B.content:SetHeight(math.max(480,h))
-    B.scroll:UpdateScrollChildRect()
-    if not refresh then B.scroll:SetVerticalScroll(0) end
-    for _,button in ipairs(B.rows) do
-        button.fill:SetColorTexture(unpack(button.item==id and U.active or U.panel))
+-- Positions depend on how many filters the page offers.
+function B.layout()
+    local p=U.pages[U.page]
+    local y=6
+    for i=1,#p.filters do
+        B.filters[i]:ClearAllPoints()
+        B.filters[i]:SetPoint("TOPLEFT",B.frame,"TOPLEFT",6+((i-1)%3)*164,-(6+math.floor((i-1)/3)*33))
     end
-    if not refresh and not N.currentLink and C_Item and not (InCombatLockdown and InCombatLockdown()) then
-        N.call(C_Item.RequestLoadItemDataByID,id)
+    y=y+math.ceil(#p.filters/3)*33
+    for i,r in ipairs(B.ranges) do
+        local x=6+(i-1)*246
+        for n,part in ipairs({r.label,r.low,r.high}) do
+            part:ClearAllPoints()
+            part:SetPoint("TOPLEFT",B.frame,"TOPLEFT",x+({0,136,188})[n],-y)
+        end
     end
+    if #p.spans>0 then y=y+33 end
+    for i,part in ipairs({B.sort,B.reverse,B.reset,B.count}) do
+        part:ClearAllPoints()
+        part:SetPoint("TOPLEFT",B.frame,"TOPLEFT",({6,193,232,340})[i],-y)
+    end
+    y=y+36
+    local compact=N.cfg.compact
+    local high=compact and 26 or 43
+    local space=H-y-42
+    B.size=math.floor(space/high)
+    B.list:ClearAllPoints()
+    B.list:SetPoint("TOPLEFT",B.frame,"TOPLEFT",6,-y)
+    B.list:SetSize(LIST,space)
+    for i=1,B.size do
+        local b=B.row(i)
+        b:ClearAllPoints()
+        b:SetPoint("TOPLEFT",B.list,"TOPLEFT",0,-(i-1)*high)
+        b:SetSize(LIST,high-2)
+        local icon=compact and 20 or 35
+        for _,t in ipairs({b.image,b.glyph}) do
+            local size=t==b.glyph and icon*.75 or icon
+            t:ClearAllPoints()
+            t:SetPoint("CENTER",b,"LEFT",4+icon/2,0)
+            t:SetSize(size,size)
+        end
+        b.label:ClearAllPoints()
+        b.label:SetPoint("TOPLEFT",b,"TOPLEFT",icon+14,compact and 0 or -3)
+        b.label:SetSize(LIST-icon-24-(compact and 160 or 75),compact and 24 or 19)
+        b.sub:SetShown(not compact)
+        b.side:SetWidth(compact and 155 or 70)
+        b.side:SetHeight(high-2)
+    end
+    for i=B.size+1,#B.rows do B.rows[i].id=nil B.rows[i]:Hide() end
 end
 
+function B.row(i)
+    if B.rows[i] then return B.rows[i] end
+    local b=U.button(B.list,0,0,LIST,41,function(row) B.select(row.kind,row.id) end,"LEFT")
+    b.image=U.image(b,4,3,35)
+    b.glyph=U.glyph(b,4,3,26,"item","accent","soft")
+    b.sub=U.text(b,49,22,LIST-135,16,"small","muted","soft")
+    b.side=U.text(b,0,0,70,41,"small","title","soft","RIGHT")
+    b.side:ClearAllPoints()
+    b.side:SetPoint("TOPRIGHT",b,"TOPRIGHT",-10,0)
+    U.recordTip(b)
+    B.rows[i]=b
+    return b
+end
+
+local function side(kind,id,r)
+    local value
+    if kind=="i" then value=r[4] and r[4]>0 and r[4]
+    elseif kind=="n" then value=r[6]
+    elseif kind=="q" then value=r[3]
+    elseif kind=="r" then value=r[4] end
+    local mark=N.favorite(kind,id) and "* " or ""
+    if kind=="i" and N.cfg.qualityText and r[3] then return mark..N.label("quality",r[3]) end
+    return mark..(value or "")
+end
 function B.render()
     local count=#B.results
-    B.offset=math.min(math.max(0,B.offset),math.max(0,count-pageSize))
-    for index,b in ipairs(B.rows) do
-        local id=B.results[B.offset+index]
-        b.item=id
-        b:SetShown(id~=nil)
-        if id then
-            local r=N.db.items[id]
-            b.image:SetTexture(r[9] and r[9]>0 and r[9] or 134400)
+    B.offset=math.min(math.max(0,B.offset),math.max(0,count-B.size))
+    for i=1,B.size do
+        local b=B.rows[i]
+        local code=B.results[B.offset+i]
+        local kind,id
+        if code then kind,id=N.decode(code) end
+        local r=kind and N.row(kind,id)
+        b.kind,b.id=kind,r and id
+        b:SetShown(r~=nil)
+        if r then
+            local picture=kind=="i" and r[9] and r[9]>0
+            b.image:SetShown(picture and true or false)
+            b.glyph:SetShown(not picture)
+            if picture then b.image:SetTexture(r[9])
+            else
+                local done=kind=="q" and N.questState(id)=="done"
+                b.glyph:SetTexture(N.media..(done and "check" or r[7]==3 and kind=="n" and "boss" or N.kindIcon[kind]))
+            end
             b.label:SetText(N.title(r))
-            b.label:SetTextColor(U.color(r[3]))
-            b.sub:SetText("#"..id.."   ·   "..N.label("type",r[6]).."   ·   "..L("ilvl").." "..(r[5] or "?"))
-            b.level:SetText((N.char.favorites[id] and "|cffffce6b* |r" or "")..(r[4] or "–"))
-            b.fill:SetColorTexture(unpack(id==B.selected and U.active or U.panel))
+            if kind=="i" then b.label:SetTextColor(T.quality(r[3] or 1,"soft")) else T.role(b.label,"ink") end
+            b.sub:SetText(N.summary(kind,id) or "")
+            b.side:SetText(side(kind,id,r))
+            U.state(b,kind==B.kind and id==B.id)
         end
     end
-    B.count:SetText(count==0 and L("empty") or
-        string.format("%d–%d / %d %s",B.offset+1,math.min(count,B.offset+pageSize),count,L("found")))
+    local recent=B.recent and count>0
+    B.count:SetText(count==0 and B.recent and "" or count==0 and L( U.page=="favorites" and B.text=="" and "noFavorites" or "empty")
+        or recent and L("recent") or string.format("%d–%d / %d",B.offset+1,math.min(count,B.offset+B.size),count))
+    B.wide:SetShown(count==0 and B.text~="" and U.page~="search")
+    B.wide.label:SetText(L("everywhere"))
+    for _,b in ipairs(B.pager) do b:SetShown(count>B.size) end
+end
+
+-- Detail pane ------------------------------------------------------------
+local function home()
+    local list={{t="image",size=72},{t="title",text="Forever Nexus"},{t="text",text=L("homeIntro")}}
+    local buttons={}
+    for _,page in ipairs(U.pageOrder) do
+        if page~="search" and U.available(page) then buttons[#buttons+1]={label=L(page),run=function() U.show(page) end} end
+    end
+    list[#list+1]={t="head",text=L("homeAreas")}
+    list[#list+1]={t="buttons",list=buttons,refresh=false}
+    list[#list+1]={t="head",text=L("homeData")}
+    for _,v in ipairs({{"items","items"},{"npcs","npcs"},{"quests","quests"},{"recipes","recipes"},{"instances","dungeons"}}) do
+        local c=N.coverage and N.coverage[v[1]]
+        if c then list[#list+1]={t="field",label=L(v[2]),value=string.format(L("coverage"),c.count,c.german)} end
+    end
+    list[#list+1]={t="gap",size=6}
+    list[#list+1]={t="text",text=L("homeRule"),role="muted",font="small"}
+    return list
+end
+function B.show(keep)
+    local kind,id=B.kind,B.id
+    local r=kind and N.row(kind,id)
+    for _,part in ipairs({B.tile,B.title,B.fav,B.act,B.mapButton}) do part:SetShown(r~=nil) end
+    B.flow.scroll:ClearAllPoints()
+    B.flow.scroll:SetPoint("TOPLEFT",B.detail,"TOPLEFT",14,r and -112 or -16)
+    B.flow:place(379,r and 474 or 570)
+    N.currentLink=nil
+    if not r then B.flow:show(home,keep) return end
+    local picture=kind=="i" and r[9] and r[9]>0
+    B.tile.kind,B.tile.id=kind,id
+    B.image:SetShown(picture and true or false)
+    B.glyph:SetShown(not picture)
+    if picture then B.image:SetTexture(r[9]) else B.glyph:SetTexture(N.media..(N.kindIcon[kind])) end
+    B.title:SetText(N.title(r))
+    if kind=="i" then B.title:SetTextColor(T.quality(r[3] or 1,"panel")) else T.role(B.title,"title") end
+    local saved=N.favorite(kind,id)
+    B.fav.label:SetText(L(saved and "remove" or "add"))
+    U.state(B.fav,saved)
+    local placed=N.enabled("map") and N.place(kind,id)~=nil
+    B.act.label:SetText(L(kind=="i" and "link" or "waypoint"))
+    U.state(B.act,false,kind=="i" or placed)
+    B.mapButton.label:SetText(L("showMap"))
+    U.state(B.mapButton,false,placed or kind=="z" and N.enabled("map"))
+    if keep==nil then B.context={open={},filters=chosen()} end
+    B.context.filters=chosen()
+    B.flow:show(function() return (N.details(kind,id,B.context)) end,keep)
+end
+-- quiet: automatic choice after a search, does not create a history entry
+function B.select(kind,id,quiet)
+    local same=B.kind==kind and B.id==id
+    B.kind,B.id=kind,id
+    if not quiet then U.track() end
+    B.show(same and true or nil)
+    for i=1,B.size or 0 do local b=B.rows[i] U.state(b,b.id~=nil and b.kind==kind and b.id==id) end
+    if kind=="i" and not N.currentLink and C_Item and not N.combat() then N.call(C_Item.RequestLoadItemDataByID,id) end
 end
 
 function B.cancel()
     if B.frame then B.frame:SetScript("OnUpdate",nil) end
 end
-function B.search(delay)
+-- delay: typing pause. keep: leave the open record alone (back, forward and links).
+function B.search(delay,keep)
     B.cancel()
-    if not N.db or not N.cfg.items or not B.frame:IsVisible() then return end
-    local filters=N.copy(N.filters)
-    filters.favorites=U.page=="favorites"
-    local step=N.query(B.text,filters)
+    if not B.frame or not B.frame:IsVisible() or not U.pages[U.page] then return end
+    local page,filters=U.pages[U.page],N.copy(chosen())
+    B.recent=U.page=="search" and B.text:match("^%s*$")~=nil and filters.mixed==nil
+    if B.recent then
+        B.results,B.offset=U.recent(),0
+        B.render()
+        if not keep then B.select(nil,nil,true) end
+        return
+    end
+    local step, elapsed = nil, 0
     B.count:SetText(L("loading"))
-    local elapsed=0
     B.frame:SetScript("OnUpdate",function(_,dt)
         elapsed=elapsed+dt
         if elapsed<(delay or 0) then return end
+        -- The first call may load a data pack, so it waits until the message is visible.
+        if not step then
+            for _,kind in ipairs(page.kinds) do
+                if N.enabled(N.kindModule[kind]) and not N.pack(kind) then
+                    B.cancel()
+                    B.results={}
+                    B.render()
+                    B.flow:show(function() return {{t="text",text=L(N.combat() and "combat" or "missing")}} end)
+                    return
+                end
+            end
+            step=N.query(B.text,page,filters,U.page=="favorites")
+        end
         local ok,rows=pcall(step)
         if not ok then B.cancel() N.debug(rows,true) return end
-        if rows then
-            B.cancel()
-            B.results,B.offset=rows,0
-            B.render()
-            N.safe(B.select,rows[1])
+        if not rows then return end
+        B.cancel()
+        B.results,B.offset=rows,0
+        if keep and B.kind then
+            local code=N.code(B.kind,B.id)
+            for i,v in ipairs(rows) do if v==code then B.offset=math.max(0,i-3) break end end
+        end
+        B.render()
+        if not keep or not B.kind then
+            local kind,id
+            if rows[1] then kind,id=N.decode(rows[1]) end
+            B.select(kind,id,true)
         end
     end)
 end
 
-local function filter(parent,k,x,y,w)
-    local b=U.button(parent,x,y,w,28,function(anchor)
-        if not N.db then return end
-        U.menu(anchor,choices(k),function(id)
-            if id==false then return L("all") end
-            return N.label(k,id)
-        end,function(v)
-            N.filters[k]=v or nil
-            B.labels()
-            B.search()
-        end)
-    end)
-    U.hint(b,function()
-        if k=="wearable" then return L("rules") end
-        return L(k).." · "..N.label(k,N.filters[k])
-    end)
-    B.filters[k]=b
+function B.type(text)
+    B.text=text
+    B.entry:SetText(text)
+    B.placeholder:SetShown(text=="")
 end
-
 function B.create(root)
-    local f=U.box("Frame",root,193,78,910,605,U.ink)
+    local f=U.box("Frame",root,193,78,W,H)
     B.frame=f
-    B.entry=U.edit(root,209,21,465,37,false,function(text)
+    B.entry=U.edit(root,283,21,446,37,false,function(text)
         B.text=text
         B.placeholder:SetShown(text=="")
-        if U.page~="items" and U.page~="favorites" then U.show("items") end
-        B.search(.12)
+        if not U.pages[U.page] then U.show("search") end
+        B.search(.15)
     end)
-    B.placeholder=U.text(B.entry,9,0,440,37,"GameFontHighlight",U.muted)
-    B.clear=U.button(root,680,21,80,37,function()
-        B.text=""
-        B.entry:SetText("")
-        B.placeholder:Show()
+    B.placeholder=U.text(B.entry,9,0,420,37,"body","muted","soft")
+    B.clear=U.button(root,733,21,37,37,function()
+        B.type("")
         B.search()
-    end)
-    for i=1,9 do filter(f,keys[i],6+((i-1)%3)*165,6+math.floor((i-1)/3)*33,160) end
-    B.required=U.text(f,8,105,124,27,"GameFontHighlightSmall",U.muted)
-    B.ilvl=U.text(f,251,105,140,27,"GameFontHighlightSmall",U.muted)
-    for n,k in ipairs({"min","max","low","high"}) do
-        local edit=U.edit(f,({136,186,400,450})[n],105,45,27,true,function(value)
-            N.filters[k]=tonumber(value)
-            B.search(.12)
+    end,nil,"close")
+    U.hint(B.clear,function() return L("clear") end)
+    for i=1,9 do
+        local b=U.button(f,0,0,160,28,function(b)
+            local values=N.choices(b.key)
+            table.insert(values,1,false)
+            U.menu(b,values,function(v) return v==false and L("all") or N.label(b.key,v) end,function(v)
+                chosen()[b.key]=v or nil
+                restart()
+            end,chosen()[b.key] or false)
         end)
-        U.hint(edit,function() return (n%2==1 and "Min · " or "Max · ")..L(n<3 and "level" or "ilvl") end)
-        B.ranges[k]=edit
+        U.hint(b,function()
+            local key=N.filterName[b.key]
+            return L(key),key=="wearable" and L("rules") or nil
+        end)
+        B.filters[i]=b
     end
-    filter(f,"sort",6,139,145)
-    B.reverse=U.button(f,155,139,34,28,function()
-        N.filters.reverse=not N.filters.reverse
-        B.labels()
-        B.search()
+    for i=1,2 do
+        local r={label=U.text(f,0,0,132,28,"small","muted","bg")}
+        for name,suffix in pairs({low="Min",high="Max"}) do
+            local e=U.edit(f,0,0,48,28,true,function(value)
+                chosen()[r.key..suffix]=tonumber(value)
+                B.search(.15)
+            end)
+            U.hint(e,function() return suffix.." · "..r.label:GetText() end)
+            r[name]=e
+        end
+        B.ranges[i]=r
+    end
+    B.sort=U.button(f,0,0,183,28,function(b)
+        local p=U.pages[U.page]
+        U.menu(b,p.sorts,sortName,function(v) chosen().sort=v restart() end,chosen().sort or p.sort or "name")
     end)
-    U.hint(B.reverse,function(b) return b.hint end)
-    B.reset=U.button(f,195,139,111,28,function()
-        N.filters={}
-        B.labels()
-        B.search()
-    end)
-    B.count=U.text(f,310,139,186,28,"GameFontHighlightSmall",U.mint,"RIGHT")
-    local list=U.box("Frame",f,6,176,489,386)
-    list:EnableMouseWheel(true)
-    list:SetScript("OnMouseWheel",function(_,d) B.offset=B.offset-d*3 B.render() end)
-    for i=1,pageSize do
-        local b=U.button(list,0,(i-1)*43,489,41,function(row) B.select(row.item) end)
-        b.label:ClearAllPoints()
-        b.label:SetPoint("TOPLEFT",b,"TOPLEFT",49,-3)
-        b.label:SetSize(384,19)
-        b.label:SetJustifyH("LEFT")
-        b.image=U.image(b,4,3,35)
-        b.sub=U.text(b,49,22,384,16,"GameFontHighlightSmall",U.muted)
-        b.level=U.text(b,435,0,43,41,"GameFontNormal",U.gold,"RIGHT")
-        U.itemTip(b)
-        B.rows[i]=b
-        b:Hide()
+    U.hint(B.sort,function() return L("sort") end)
+    B.reverse=U.button(f,0,0,34,28,function() chosen().reverse=not chosen().reverse or nil restart() end)
+    U.hint(B.reverse,function() return L(B.down and "desc" or "asc") end)
+    B.reset=U.button(f,0,0,103,28,function() N.filters[U.page]={} restart() end)
+    B.count=U.text(f,0,0,154,28,"small","accent","bg","RIGHT")
+    B.list=U.box("Frame",f,6,176,LIST,386)
+    B.list:EnableMouseWheel(true)
+    B.list:SetScript("OnMouseWheel",function(_,d) B.offset=B.offset-d*3 B.render() end)
+    B.wide=U.button(B.list,120,20,250,34,function() U.show("search") end)
+    B.pager={}
+    for i,label in ipairs({"|<","<",">",">|"}) do
+        B.pager[i]=U.button(f,6+(i-1)*124,570,117,30,function()
+            local jump={-1e6,-B.size,B.size,1e6}
+            B.offset=B.offset+jump[i]
+            B.render()
+        end)
+        B.pager[i].label:SetText((label:gsub("|","||")))
     end
-    for i,delta in ipairs({-999999,-pageSize,pageSize,999999}) do
-        local b=U.button(f,6+(i-1)*124,570,117,30,function() B.offset=B.offset+delta B.render() end)
-        b.label:SetText(({"|<","<",">",">|"})[i])
-    end
-    B.detail=U.box("Frame",f,505,6,399,594,U.panel)
-    local detail=B.detail
-    B.itemIcon=U.box("Button",detail,14,14,52,52,U.line)
-    B.image=U.image(B.itemIcon,2,2,48)
-    U.itemTip(B.itemIcon)
-    B.title=U.text(detail,79,6,306,48,"GameFontNormalLarge",U.gold)
+    local d=U.box("Frame",f,505,6,405,594,"panel",{fade=true})
+    B.detail=d
+    local paper=d:CreateTexture(nil,"BORDER")
+    paper:SetAllPoints(d)
+    T.paper(paper)
+    B.tile=U.box("Button",d,14,12,50,50,"soft")
+    B.image=U.image(B.tile,2,2,46)
+    B.glyph=U.glyph(B.tile,9,9,32,"item","accent","soft")
+    U.recordTip(B.tile)
+    B.title=U.text(d,76,10,318,54,"title","title","panel")
     B.title:SetWordWrap(true)
-    B.tip=U.text(detail,80,52,300,18,"GameFontHighlightSmall",U.muted)
-    B.fav=U.button(detail,14,76,180,30,function()
-        N.toggleFavorite(B.selected)
-        if U.page=="favorites" then B.search() else B.render() B.select(B.selected,true) end
+    B.fav=U.button(d,14,72,118,29,function()
+        N.toggleFavorite(B.kind,B.id)
+        if U.page=="favorites" then B.search(nil,true) else B.render() end
+        B.show(true)
     end)
-    B.link=U.button(detail,200,76,184,30,N.link)
-    U.rect(detail,14,115,370,1,U.line)
-    B.scroll=U.box("ScrollFrame",detail,14,125,370,452)
-    B.content=CreateFrame("Frame",nil,B.scroll)
-    B.content:SetSize(348,480)
-    B.body=U.text(B.content,0,0,345,0,"GameFontHighlight",U.white)
-    B.body:SetJustifyV("TOP")
-    B.body:SetWordWrap(true)
-    B.body:SetSpacing(4)
-    B.scroll:SetScrollChild(B.content)
-    B.scroll:EnableMouseWheel(true)
-    local function scroll(_,d)
-        B.scroll:SetVerticalScroll(math.max(0,math.min(B.scroll:GetVerticalScrollRange(),B.scroll:GetVerticalScroll()-d*58)))
-    end
-    B.scroll:SetScript("OnMouseWheel",scroll)
-    for i,d in ipairs({1,-1}) do
-        local b=U.button(detail,364,i==1 and 125 or 551,25,26,function() scroll(nil,d*3) end)
-        b.label:SetText(i==1 and "+" or "–")
-    end
-    B.detail:Hide()
+    B.act=U.button(d,137,72,140,29,function() if B.kind=="i" then N.link() else N.map.go(B.kind,B.id) end end)
+    B.mapButton=U.button(d,282,72,109,29,function() N.map.show(B.kind,B.id) end)
+    B.flow=U.flow(d,14,112,379,474,"panel")
 end

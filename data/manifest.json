@@ -1,41 +1,235 @@
 {
+  "schema": 2,
   "date": "2026-12-28",
   "revision": "24018f707fae36b0",
   "pack": "2026-12-28",
   "api": "# WoW Forever's API, client 1.60.1 (71619), as Blizzard documents it (wow-ui-source, branch forever), by wowaddons.gg.",
   "databaseSHA256": "8bac00cfa95aec55645c027597f34342e8f3e771297902a5e2dc6793c333ebb6",
   "packSHA256": "ea7cc0c1cc613fe60b0acc26db076ad34d2034fddc164639a53efca44c221511",
-  "fields": [
-    "en",
-    "de",
-    "quality",
-    "level",
-    "ilvl",
-    "type",
-    "subtype",
-    "slot",
-    "icon",
-    "classes",
-    "races",
-    "skill",
-    "rank",
-    "bind",
-    "speed",
-    "set",
-    "sell",
-    "buy",
-    "quantity",
-    "faction",
-    "reputation",
-    "flags",
-    "conflicts"
-  ],
-  "count": 19483,
-  "german": 19294,
-  "vendors": 1462,
-  "drops": 2226,
-  "quests": 801,
-  "crafts": 1969,
-  "conflicts": 147,
-  "clientSparse": 19093
+  "fields": {
+    "items": [
+      "en",
+      "de",
+      "quality",
+      "level",
+      "ilvl",
+      "type",
+      "subtype",
+      "slot",
+      "icon",
+      "classes",
+      "races",
+      "skill",
+      "rank",
+      "bind",
+      "speed",
+      "set",
+      "sell",
+      "buy",
+      "quantity",
+      "faction",
+      "reputation",
+      "flags",
+      "conflicts",
+      "stack",
+      "unique",
+      "container"
+    ],
+    "npcs": [
+      "en",
+      "de",
+      "title",
+      "titleDe",
+      "min",
+      "max",
+      "rank",
+      "type",
+      "side",
+      "roles",
+      "evidence",
+      "respawn",
+      "health",
+      "reputation"
+    ],
+    "objects": [
+      "en",
+      "de",
+      "kind",
+      "skill",
+      "evidence",
+      "respawn"
+    ],
+    "quests": [
+      "en",
+      "de",
+      "level",
+      "min",
+      "side",
+      "races",
+      "classes",
+      "zone",
+      "sort",
+      "flags",
+      "evidence",
+      "xp",
+      "money",
+      "skill",
+      "rank",
+      "faction",
+      "reputation",
+      "text",
+      "textDe"
+    ],
+    "recipes": [
+      "en",
+      "de",
+      "skill",
+      "learn",
+      "yellow",
+      "green",
+      "grey",
+      "item",
+      "count",
+      "evidence"
+    ],
+    "instances": [
+      "en",
+      "de",
+      "raid",
+      "min",
+      "max",
+      "evidence"
+    ],
+    "zones": [
+      "en",
+      "de",
+      "parent",
+      "type",
+      "low",
+      "high"
+    ]
+  },
+  "coverage": {
+    "items": {
+      "count": 17891,
+      "german": 17780,
+      "with": {
+        "b": 596,
+        "c": 2156,
+        "d": 3133,
+        "for": 2682,
+        "loot": 55,
+        "q": 2516,
+        "starts": 380,
+        "t": 1645,
+        "u": 536,
+        "v": 2243,
+        "w": 765
+      },
+      "sourced": 10350,
+      "confirmed": 7914,
+      "conflicts": 5,
+      "clientSparse": 17501
+    },
+    "npcs": {
+      "count": 10729,
+      "german": 9890,
+      "observed": 7413,
+      "with": {
+        "boss": 247,
+        "cast": 324,
+        "ends": 1920,
+        "for": 1288,
+        "in": 734,
+        "loot": 3590,
+        "pos": 9536,
+        "sells": 1157,
+        "starts": 1955,
+        "teaches": 221
+      }
+    },
+    "objects": {
+      "count": 1306,
+      "german": 1225,
+      "observed": 882,
+      "with": {
+        "ends": 179,
+        "for": 214,
+        "loot": 506,
+        "pos": 1179,
+        "starts": 322
+      }
+    },
+    "quests": {
+      "count": 5463,
+      "german": 5344,
+      "observed": 2278,
+      "with": {
+        "all": 123,
+        "any": 2749,
+        "end": 5439,
+        "exclusive": 712,
+        "in": 350,
+        "kill": 870,
+        "need": 2335,
+        "next": 2345,
+        "pos": 1123,
+        "rep": 3241,
+        "reward": 1788,
+        "start": 5429,
+        "use": 161
+      }
+    },
+    "recipes": {
+      "count": 2169,
+      "german": 2169,
+      "observed": 2124,
+      "with": {
+        "books": 1637,
+        "mats": 2169,
+        "trainers": 468
+      }
+    },
+    "instances": {
+      "count": 31,
+      "german": 31,
+      "observed": 0,
+      "with": {
+        "bosses": 31,
+        "pos": 31,
+        "quests": 31,
+        "rares": 17
+      }
+    },
+    "zones": {
+      "count": 56,
+      "german": 56,
+      "with": {}
+    }
+  },
+  "report": {
+    "conflicts resolved: attribute from the Forever client": 11,
+    "conflicts resolved: price from the Forever client": 136,
+    "items: test or placeholder": 1592,
+    "links: pruned": 59,
+    "links: pruned bosses": 9,
+    "links: unknown target": 303,
+    "loot: inconsistent sample": 3,
+    "npcs: Classic sources only": 13,
+    "npcs: no position or relation": 4319,
+    "npcs: unnamed or test": 58,
+    "positions: off map": 15,
+    "quests: Classic sources only": 15,
+    "quests: unavailable or test": 208,
+    "quests: unknown to the Forever client": 673,
+    "recipes: materials differ between sources": 45,
+    "recipes: unknown material": 9,
+    "recipes: unknown product": 86,
+    "relations: boss loot list": 1630,
+    "relations: loot": 22423,
+    "relations: reward o": 963,
+    "relations: reward r": 2228,
+    "relations: vendor o": 10922,
+    "relations: vendor r": 4984
+  }
 }

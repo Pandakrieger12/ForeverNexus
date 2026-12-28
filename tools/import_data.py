@@ -9,10 +9,14 @@ import sqlite3
 import tempfile
 import zipfile
 
+from import_world import INSTANCE, NPC, OBJECT, QUEST, RECIPE, ZONE, World, label, test_item
+
 ROOT = Path(__file__).resolve().parents[1]
-FIELDS = 'en de quality level ilvl type subtype slot icon classes races skill rank bind speed set sell buy quantity faction reputation flags conflicts'.split()
+FIELDS = ('en de quality level ilvl type subtype slot icon classes races skill rank bind speed set sell buy quantity '
+          'faction reputation flags conflicts stack unique container').split()
 CHECKS = ('quality', 'required_level', 'item_level', 'class', 'subclass', 'inventory_type', 'icon')
-CODES = dict(v='vendors', d='drops', q='quests', c='crafts', x='conflicts', f='clientSparse')
+KINDS = dict(i='items', n='npcs', o='objects', q='quests', r='recipes', d='instances', z='zones')
+SCHEMAS = dict(i=FIELDS, n=NPC, o=OBJECT, q=QUEST, r=RECIPE, d=INSTANCE, z=ZONE)
 
 
 def unique(pairs):
@@ -41,37 +45,7 @@ def read_pack(pack, tmp):
     return db, day, api
 
 
-def observations(db):
-    result = collections.defaultdict(list)
-    names = {t: dict(db.execute('select id,name_en from '+t+'s where name_en is not null'))
-             for t in ('npc','object','quest')}
-    for r in db.execute('select * from loot'):
-        if r['type'] not in ('npc', 'object') or not 0 < r['drops'] <= r['opened']:
-            raise ValueError('bad loot record')
-        result[r['item']].append(['d', r['id'], r['type'], r['drops'], r['opened'], r['profession'], names[r['type']].get(r['id'])])
-    for r in db.execute('select * from vendors'):
-        result[r['item']].append(['v', r['npc'], r['limited'], names['npc'].get(r['npc'])])
-    for r in db.execute('select * from quest_rewards'):
-        result[r['item']].append(['q', r['quest'], r['count'], r['choice'], names['quest'].get(r['quest'])])
-    return result
-
-
-def recipes(db, source, result):
-    # Only export Fatedfr relations that also match the Forever pack.
-    reagents = collections.defaultdict(dict)
-    for spell, item, count in db.execute('select spell,item,count from recipe_reagents'):
-        reagents[spell][str(item)] = count
-    for spell, skill, item in db.execute('select spell,profession,item from recipes where item>0'):
-        rec = source['recipe'].get(str(spell), {})
-        if rec.get('m') == item and rec.get('s') == skill:
-            parts = rec.get('re', {})
-            verified = parts if parts and parts == reagents[spell] else {}
-            result[item].append(['c', spell, skill, sorted([int(k), v] for k, v in verified.items())])
-
-
-def normalize(source, db):
-    refs = observations(db)
-    recipes(db, source, refs)
+def normalize(source, db, report):
     pack = {r['id']: r for r in db.execute('select * from items')}
     de = source['loc']['deDE']['item']
     rows = {}
@@ -87,6 +61,9 @@ def normalize(source, db):
         if not info and (not other['name_en'] or base[0].casefold() != other['name_en'].casefold()
                          or base[4] != other['class']):
             continue
+        if test_item(base[0]):
+            report['items: test or placeholder'] += 1
+            continue
         issues = []
         if other:
             for index, col in enumerate(CHECKS, 1):
@@ -95,10 +72,17 @@ def normalize(source, db):
             for name, val, col in [('en',base[0],'name_en'), ('de',de.get(key),'name_de')]:
                 if val and other[col] and val.casefold() != other[col].casefold():
                     issues.append(name)
-        # Reject unconfirmed mixed-version fields instead of falling back to Classic.
+        # Records without ItemSparse take the Forever client's number instead of a Classic one.
         values = base[1:8]
         if not info:
-            values = [None if FIELDS[n+2] in issues else v for n, v in enumerate(values)]
+            for n, col in enumerate(CHECKS):
+                if FIELDS[n+2] in issues:
+                    values[n] = other[col]
+                    issues.remove(FIELDS[n+2])
+                    report['conflicts resolved: attribute from the Forever client'] += 1
+        german = de.get(key) or (other and other['name_de'])
+        if german and german == base[0] and not de.get(key):
+            german = None
         extra = info or [None]*13
         price = source['iprice'].get(key)
         costs = [None]*3
@@ -106,20 +90,45 @@ def normalize(source, db):
             for n, col in enumerate(('buy_price','sell_price')):
                 if price[n] == other[col] and price[n] and price[n] > 0:
                     costs[n] = price[n]
+                elif not info and other[col] and other[col] > 0:
+                    # Without ItemSparse the first source falls back to Classic. The pack value is Forever's own.
+                    costs[n] = other[col]
+                    report['conflicts resolved: price from the Forever client'] += price[n] != 0
                 elif price[n] and other[col] and price[n] != other[col]:
                     issues.append(('buy','sell')[n])
             if costs[0]:
                 costs[2] = price[2] if len(price)>2 else 1
-        links = sorted(refs.get(i, []), key=lambda r: (r[0], -r[4] if r[0]=='d' else r[1], r[1], str(r)))
-        flags = ''.join(sorted({r[0] for r in links})) + ('f' if info else '') + ('x' if issues else '')
-        row = [base[0], de.get(key), *values, base[8] if info else None,
+        flags = ('f' if info else '') + ('x' if issues else '')
+        row = [label(base[0]), label(german), *values, base[8] if info else None,
                base[11] if info else None, base[9] if info else None, base[10] if info else None,
                extra[0], extra[4], extra[5], costs[1], costs[0], costs[2],
-               base[12] if info else None, base[13] if info else None, flags, ', '.join(issues)]
+               base[12] if info else None, base[13] if info else None, flags, ', '.join(issues),
+               extra[1], extra[2], extra[3]]
         if len(row) != len(FIELDS):
             raise ValueError('schema mismatch')
-        rows[i] = [row, links]
+        rows[i] = [row, {}]
     return rows
+
+
+def coverage(kinds):
+    result = {}
+    for kind, title in KINDS.items():
+        rows = kinds[kind].values()
+        german = SCHEMAS[kind].index('de')
+        entry = dict(count=len(rows), german=sum(bool(r[german]) for r, _ in rows))
+        if 'evidence' in SCHEMAS[kind]:
+            col = SCHEMAS[kind].index('evidence')
+            entry['observed'] = sum(r[col] == 'o' for r, _ in rows)
+        relations = collections.Counter(name for _, rel in rows for name in rel)
+        entry['with'] = dict(sorted(relations.items()))
+        result[title] = entry
+    sources = set('dbvqcwt')
+    items = kinds['i'].values()
+    result['items'].update(
+        sourced=sum(bool(sources & set(rel)) for _, rel in items),
+        confirmed=sum(bool({'d', 'b', 'c'} & set(rel)) or ':o' in rel.get('v', '')+rel.get('q', '') for _, rel in items),
+        conflicts=sum('x' in r[21] for r, _ in items), clientSparse=sum('f' in r[21] for r, _ in items))
+    return result
 
 
 def main():
@@ -136,18 +145,24 @@ def main():
         db, day, api = read_pack(args.pack, Path(tmp)/'pack.sqlite')
         if 'Forever' not in api:
             raise ValueError('wrong game')
-        rows = normalize(source, db)
+        report = collections.Counter()
+        items = normalize(source, db, report)
+        world = World(source, db, items)
+        kinds, names = world.build()
+        report += world.report
         db.close()
     out = args.out
     out.mkdir(exist_ok=True, parents=True)
-    with (out/'items.jsonl').open('w', encoding='utf8', newline='\n') as f:
-        for i in sorted(rows):
-            print(json.dumps([i, *rows[i]], ensure_ascii=False, separators=(',',':')), file=f)
-    meta = dict(date=source['meta']['build'], revision=source['meta']['hash'], pack=day, api=api,
-                databaseSHA256=digest(args.database), packSHA256=digest(args.pack), fields=FIELDS,
-                count=len(rows), german=sum(bool(r[1]) for r,_ in rows.values()),
-                **{v:sum(k in r[21] for r,_ in rows.values()) for k,v in CODES.items()})
-    print(meta)
+    for kind, title in KINDS.items():
+        with (out/(title+'.jsonl')).open('w', encoding='utf8', newline='\n') as f:
+            for i in sorted(kinds[kind]):
+                print(json.dumps([i, *kinds[kind][i]], ensure_ascii=False, separators=(',',':')), file=f)
+    names['set'] = {k: [v['n'], source['loc']['deDE']['tset'].get(k)] for k, v in source['iset'].items() if v.get('n')}
+    (out/'names.json').write_text(json.dumps(names, ensure_ascii=False, indent=0)+'\n', encoding='utf8')
+    meta = dict(schema=2, date=source['meta']['build'], revision=source['meta']['hash'], pack=day, api=api,
+                databaseSHA256=digest(args.database), packSHA256=digest(args.pack), fields={KINDS[k]: v for k, v in SCHEMAS.items()},
+                coverage=coverage(kinds), report=dict(sorted(report.items())))
+    print(json.dumps(meta['coverage'], indent=1), json.dumps(meta['report'], indent=1))
     (out/'manifest.json').write_text(json.dumps(meta, indent=2)+'\n', encoding='utf8')
 
 

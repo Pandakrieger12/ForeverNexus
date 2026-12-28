@@ -8,10 +8,11 @@ N.slots = {
 }
 
 function N.character()
-    if InCombatLockdown and InCombatLockdown() then return end
+    if N.combat() then return end
     local p = {gear={},skills={},stats={},professions={}}
     p.name, p.realm = call(UnitName,"player"), call(GetRealmName)
     p.faction, p.level = call(UnitFactionGroup,"player"), call(UnitLevel,"player")
+    p.side = p.faction=="Alliance" and 1 or p.faction=="Horde" and 2 or nil
     p.class, p.token, p.classID = call(UnitClass,"player")
     p.race, p.raceToken, p.raceID = call(UnitRace,"player")
     for slot=1,19 do
@@ -39,8 +40,29 @@ function N.character()
             end
         end
     end
+    p.spec = N.detectSpec()
     N.player = p
     N.debug("Character refreshed")
+end
+
+-- Only reports what the client itself names as the active specialisation.
+function N.detectSpec()
+    local api = C_SpecializationInfo or {}
+    local index = call(api.GetSpecialization or GetSpecialization)
+    if type(index)~="number" then return end
+    local id, title, _, icon, role = call(api.GetSpecializationInfo or GetSpecializationInfo,index)
+    if type(title)=="string" and title~="" then return {id=id,name=title,icon=icon,role=role} end
+end
+
+-- Names of the specialisations the client offers this character. Empty when it offers none.
+function N.specs()
+    local api, out = C_SpecializationInfo or {}, {}
+    local count = call(GetNumSpecializations) or call(api.GetNumSpecializationsForClassID,N.player.classID)
+    for i=1,type(count)=="number" and count or 0 do
+        local _,title = call(api.GetSpecializationInfo or GetSpecializationInfo,i)
+        if type(title)=="string" and title~="" then out[#out+1]=title end
+    end
+    return out
 end
 
 function N.allowed(mask, id)

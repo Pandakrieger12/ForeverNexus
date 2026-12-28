@@ -1,0 +1,114 @@
+[
+ {
+  "version": "0.2.0-alpha",
+  "date": "2026-12-28",
+  "kind": "major",
+  "features": [
+   [
+    "Databases for NPCs, vendors, quests, dungeons, raids, recipes and zones, linked with each other and with items.",
+    "Datenbanken für NPCs, Händler, Quests, Dungeons, Raids, Rezepte und Zonen, untereinander und mit Gegenständen verknüpft."
+   ],
+   [
+    "Global search over all categories with history, back and forward, and favourites for every kind of record.",
+    "Globale Suche über alle Kategorien mit Verlauf, Zurück und Vor sowie Favoriten für jede Art von Eintrag."
+   ],
+   [
+    "Markers and waypoints on the game's own world map. TomTom and Polestar are used if you have them.",
+    "Markierungen und Wegpunkte auf der Weltkarte des Spiels. TomTom und Polestar werden genutzt, falls vorhanden."
+   ],
+   [
+    "Five themes with accent colour, font size, scale and opacity, changed live without reloading.",
+    "Fünf Themes mit Akzentfarbe, Schriftgröße, Skalierung und Deckkraft, live und ohne Neuladen änderbar."
+   ],
+   [
+    "Setup assistant, separate setup for new characters and this overview after updates.",
+    "Einrichtungsassistent, eigene Einrichtung für neue Charaktere und diese Übersicht nach Updates."
+   ],
+   [
+    "Quest chains with your progress and the reason why a quest is not available yet.",
+    "Questreihen mit deinem Fortschritt und dem Grund, warum eine Quest noch nicht verfügbar ist."
+   ],
+   [
+    "Farm suggestions from sources with enough samples and a known position.",
+    "Farm-Empfehlungen aus Quellen mit ausreichender Stichprobe und bekannter Position."
+   ]
+  ],
+  "improvements": [
+   [
+    "Loot chances show their sample size and whether they are measured, estimated or unknown.",
+    "Beutechancen zeigen ihre Stichprobe und ob sie gemessen, geschätzt oder unbekannt sind."
+   ],
+   [
+    "More item sources, German names and vendor details such as limited stock and special currencies.",
+    "Mehr Bezugsquellen, deutsche Namen und Händlerangaben wie begrenzter Vorrat und besondere Währungen."
+   ],
+   [
+    "Functions can be switched off individually. Data packs load only when they are needed.",
+    "Funktionen lassen sich einzeln abschalten. Datenpakete laden erst bei Bedarf."
+   ]
+  ],
+  "fixes": [
+   [
+    "Test and placeholder items were removed from the database.",
+    "Test- und Platzhalter-Gegenstände wurden aus der Datenbank entfernt."
+   ],
+   [
+    "Most conflicting sell prices are resolved with the Forever client's values.",
+    "Die meisten widersprüchlichen Verkaufspreise sind mit den Werten des Forever-Clients geklärt."
+   ]
+  ],
+  "important": [
+   [
+    "The add-on now consists of four folders. Install all of them.",
+    "Das Add-on besteht jetzt aus vier Ordnern. Alle vier installieren."
+   ],
+   [
+    "Settings and favourites from 0.1 are kept and converted.",
+    "Einstellungen und Favoriten aus 0.1 bleiben erhalten und werden umgewandelt."
+   ]
+  ],
+  "limitations": [
+   [
+    "Pre-release: the full acceptance test in the game is still pending.",
+    "Vorabversion: Die vollständige Abnahme im Spiel steht noch aus."
+   ],
+   [
+    "Drop chances, respawn times and objectives are missing where nobody has recorded them yet.",
+    "Dropchancen, Wiederkehrzeiten und Ziele fehlen, wo sie noch niemand erfasst hat."
+   ],
+   [
+    "Dungeon mechanics are limited to observed abilities. Real entry requirements are not recorded yet.",
+    "Dungeon-Mechaniken beschränken sich auf beobachtete Fähigkeiten. Echte Zugangsvoraussetzungen sind noch nicht erfasst."
+   ]
+  ],
+  "upcoming": [
+   [
+    "Classes and talents, equipment ratings and guides.",
+    "Klassen und Talente, Ausrüstungsbewertung und Guides."
+   ]
+  ]
+ },
+ {
+  "version": "0.1.0-alpha",
+  "date": "2026-12-28",
+  "kind": "major",
+  "features": [
+   [
+    "First Forever item catalogue with German and English search, combinable filters and indexed sorting.",
+    "Erster Forever-Itemkatalog mit deutscher und englischer Suche, kombinierbaren Filtern und schneller Sortierung."
+   ],
+   [
+    "Character-aware detail view with equipment comparison, native tooltip and chat links.",
+    "Charakterbezogene Detailansicht mit Ausrüstungsvergleich, Spieltooltip und Chatlinks."
+   ],
+   [
+    "Account settings, per-character favourites, minimap launcher and optional debug log.",
+    "Kontoeinstellungen, Favoriten je Charakter, Minimap-Symbol und optionales Debug-Protokoll."
+   ],
+   [
+    "Reproducible offline data import, segmented Lua build and installable ZIP.",
+    "Reproduzierbarer Offline-Datenimport, aufgeteilter Lua-Build und installierbares ZIP."
+   ]
+  ]
+ }
+]

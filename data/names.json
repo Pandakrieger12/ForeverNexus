@@ -1,0 +1,4648 @@
+{
+"skill": {
+"39": [
+"Subtlety",
+"Feingefühl"
+],
+"40": [
+"Poisons",
+"Gifte"
+],
+"129": [
+"First Aid",
+"Erste Hilfe"
+],
+"139": [
+null,
+"Sprache: Dämonisch"
+],
+"141": [
+null,
+"Sprache: Alte Sprache"
+],
+"142": [
+null,
+"Überlebenskunst"
+],
+"148": [
+"Horse Riding",
+"Pferdreiten"
+],
+"149": [
+"Wolf Riding",
+"Wolfreiten"
+],
+"164": [
+"Blacksmithing",
+"Schmiedekunst"
+],
+"165": [
+"Leatherworking",
+"Lederverarbeitung"
+],
+"171": [
+"Alchemy",
+"Alchimie"
+],
+"182": [
+"Herbalism",
+"Kräuterkunde"
+],
+"185": [
+"Cooking",
+"Kochkunst"
+],
+"186": [
+"Mining",
+"Bergbau"
+],
+"197": [
+"Tailoring",
+"Schneiderei"
+],
+"202": [
+"Engineering",
+"Ingenieurskunst"
+],
+"333": [
+"Enchanting",
+"Verzauberkunst"
+],
+"356": [
+"Fishing",
+"Angeln"
+],
+"393": [
+"Skinning",
+"Kürschnerei"
+],
+"762": [
+"Riding",
+"Reiten"
+],
+"2851": [
+null,
+"Runenschnitzen"
+],
+"2938": [
+"Blacksmithing",
+"Schmiedekunst"
+],
+"2941": [
+"Engineering",
+"Ingenieurskunst"
+],
+"2942": [
+"First Aid",
+"Erste Hilfe"
+],
+"3012": [
+null,
+"Verständnis"
+]
+},
+"faction": {
+"21": [
+"Booty Bay",
+null
+],
+"46": [
+"Blacksmithing - Armorsmithing",
+"Schmiedekunst - Rüstungsschmiedekunst"
+],
+"47": [
+"Ironforge",
+null
+],
+"54": [
+"Gnomeregan Exiles",
+"Gnomeregangnome"
+],
+"59": [
+"Thorium Brotherhood",
+"Thoriumbruderschaft"
+],
+"67": [
+"Horde",
+null
+],
+"68": [
+"Undercity",
+null
+],
+"69": [
+"Darnassus",
+null
+],
+"70": [
+"Syndicate",
+"Syndikat"
+],
+"72": [
+"Stormwind",
+null
+],
+"76": [
+"Orgrimmar",
+null
+],
+"81": [
+"Thunder Bluff",
+null
+],
+"83": [
+"Leatherworking - Elemental",
+"Lederverarbeitung - Elementar"
+],
+"86": [
+"Leatherworking - Dragonscale",
+"Lederverarbeitung - Drachen"
+],
+"87": [
+"Bloodsail Buccaneers",
+"Blutsegelbukaniere"
+],
+"92": [
+"Gelkis Clan Centaur",
+"Gelkisklan"
+],
+"93": [
+"Magram Clan Centaur",
+"Magramklan"
+],
+"169": [
+"Steamwheedle Cartel",
+"Steamwheedle-Kartell"
+],
+"270": [
+"Zandalar Tribe",
+"Stamm der Zandalar"
+],
+"289": [
+"Blacksmithing - Weaponsmithing",
+"Schmiedekunst - Waffenschmiedekunst"
+],
+"349": [
+"Ravenholdt",
+null
+],
+"369": [
+"Gadgetzan",
+null
+],
+"469": [
+"Alliance",
+"Allianz"
+],
+"470": [
+"Ratchet",
+null
+],
+"471": [
+"Wildhammer Clan",
+"Wildhammerklan"
+],
+"509": [
+"The League of Arathor",
+"Der Bund von Arathor"
+],
+"510": [
+"The Defilers",
+"Die Entweihten"
+],
+"529": [
+"Argent Dawn",
+"Argentumdämmerung"
+],
+"530": [
+"Darkspear Trolls",
+"Darkspear"
+],
+"549": [
+"Leatherworking - Tribal",
+"Lederverarbeitung - Stamm"
+],
+"550": [
+"Engineering - Goblin",
+"Ingenieurskunst - Goblin"
+],
+"551": [
+"Engineering - Gnome",
+"Ingenieurskunst - Gnom"
+],
+"569": [
+"Blacksmithing - Hammersmithing",
+"Schmiedekunst - Hammerschmiedekunst"
+],
+"570": [
+"Blacksmithing - Axesmithing",
+"Schmiedekunst - Axtschmiedekunst"
+],
+"571": [
+"Blacksmithing - Swordsmithing",
+"Schmiedekunst - Schwertschmiedekunst"
+],
+"574": [
+"Caer Darrow",
+null
+],
+"576": [
+"Timbermaw Hold",
+"Holzschlundfeste"
+],
+"577": [
+"Everlook",
+null
+],
+"589": [
+"Wintersaber Trainers",
+"Wintersäblerausbilder"
+],
+"609": [
+"Cenarion Circle",
+"Zirkel des Cenarius"
+],
+"629": [
+"Shatterspear Trolls",
+"Shatterspear"
+],
+"630": [
+"Ravasaur Trainers",
+"Ravasaurusausbilder"
+],
+"709": [
+"Battleground Neutral",
+"Schlachtfeld, neutral"
+],
+"729": [
+"Frostwolf Clan",
+"Frostwolfklan"
+],
+"730": [
+"Stormpike Guard",
+"Stormpikegarde"
+],
+"749": [
+"Hydraxian Waterlords",
+"Hydraxianer"
+],
+"789": [
+"Moro'gai",
+null
+],
+"809": [
+"Shen'dralar",
+null
+],
+"889": [
+"Warsong Outriders",
+"Warsongvorhut"
+],
+"890": [
+"Silverwing Sentinels",
+"Schildwachen der Silverwing"
+],
+"891": [
+"Alliance Forces",
+"Streitkräfte der Allianz"
+],
+"892": [
+"Horde Forces",
+"Streitkräfte der Horde"
+],
+"909": [
+"Darkmoon Faire",
+"Dunkelmond-Jahrmarkt"
+],
+"910": [
+"Brood of Nozdormu",
+"Brut Nozdormus"
+],
+"2586": [
+"Azeroth Commerce Authority",
+"Handelskommission von Azeroth"
+],
+"2587": [
+"Durotar Supply and Logistics",
+"Versorgung und Logistik Durotar"
+],
+"2641": [
+"Emerald Wardens",
+"Smaragdwärter"
+],
+"2719": [
+"Cenarion Scouts",
+"Cenarische Späher"
+],
+"2740": [
+"Kirin Tor",
+null
+],
+"2747": [
+"Barkskin Burrow",
+"Bau der Baumrindenfurbolgs"
+],
+"2758": [
+"Nightclaw Druids",
+"Druiden der Nachtklaue"
+],
+"2765": [
+"Guardians of Hyjal",
+"Wächter des Hyjal"
+],
+"2778": [
+"Windshapers",
+"Windformer"
+],
+"2779": [
+"High Order",
+"Der Hohe Orden"
+],
+"2782": [
+"Bolder'ok Clan",
+"Klan der Bolder'ok"
+],
+"2787": [
+"Earthen Ring",
+"Der Irdene Ring"
+],
+"2798": [
+"Darkspear Raiders",
+"Darkspear-Räuber"
+],
+"2799": [
+"Theramore Expeditionary Force",
+"Expeditionskorps von Theramore"
+],
+"2800": [
+"PvP Rank Points",
+"PvP-Rangpunkte"
+],
+"2801": [
+"Neutral Both But Alliance Can Attack",
+"Neutral für beide, aber Allianz kann angreifen"
+],
+"2802": [
+"Legacy Track",
+"Vermächtnisstrecke"
+],
+"2807": [
+"DNT Test Reputation",
+null
+],
+"2819": [
+"The Watchers",
+"Die Behüter"
+],
+"2826": [
+"Brotherhood of the Horse",
+"Bruderschaft des Pferds"
+],
+"2827": [
+"Powderfuse",
+null
+]
+},
+"sort": {
+"1": [
+"Epic",
+"Episch"
+],
+"22": [
+"Seasonal",
+"Saisonbedingt"
+],
+"24": [
+"Herbalism",
+"Kräuterkunde"
+],
+"61": [
+"Warlock",
+"Hexenmeister"
+],
+"81": [
+"Warrior",
+"Krieger"
+],
+"82": [
+"Shaman",
+"Schamane"
+],
+"101": [
+"Fishing",
+"Angeln"
+],
+"121": [
+"Blacksmithing",
+"Schmiedekunst"
+],
+"141": [
+"Paladin",
+"Paladin"
+],
+"161": [
+"Mage",
+"Magier"
+],
+"162": [
+"Rogue",
+"Schurke"
+],
+"181": [
+"Alchemy",
+"Alchimie"
+],
+"182": [
+"Leatherworking",
+"Lederverarbeitung"
+],
+"201": [
+"Engineering",
+"Ingenieurskunst"
+],
+"221": [
+"Treasure Map",
+"Schatzkarte"
+],
+"261": [
+"Hunter",
+"Jäger"
+],
+"262": [
+"Priest",
+"Priester"
+],
+"263": [
+"Druid",
+"Druide"
+],
+"264": [
+"Tailoring",
+"Schneiderei"
+],
+"284": [
+"Special",
+"Spezial"
+],
+"304": [
+"Cooking",
+"Kochkunst"
+],
+"324": [
+"First Aid",
+"Erste Hilfe"
+],
+"344": [
+"Legendary",
+"Legendär"
+],
+"364": [
+"Darkmoon Faire",
+"Dunkelmond-Jahrmarkt"
+],
+"365": [
+"Ahn'Qiraj War",
+"Krieg von Ahn'Qiraj"
+],
+"366": [
+"Lunar Festival",
+"Mondfest"
+],
+"367": [
+"Reputation",
+"Ruf"
+],
+"368": [
+"Scourge Invasion",
+"Invasion der Geißel"
+],
+"369": [
+"Midsummer",
+"Sonnenwendfest"
+],
+"641": [
+"Nightmare Incursions",
+"Alptraumeinfälle"
+],
+"666": [
+"Make Camp",
+"Lager aufschlagen"
+],
+"676": [
+"Night Elf",
+"Nachtelf"
+]
+},
+"spell": {
+"7": [
+"Suicide",
+null
+],
+"113": [
+"Chains of Ice",
+"Eisketten"
+],
+"676": [
+"Disarm",
+"Entwaffnen"
+],
+"744": [
+"Poison",
+null
+],
+"745": [
+"Web",
+"Gespinst"
+],
+"959": [
+"Healing Wave",
+"Welle der Heilung"
+],
+"1006": [
+"Inner Fire",
+"Inneres Feuer"
+],
+"1020": [
+"Divine Shield",
+"Gottesschild"
+],
+"1090": [
+"Sleep",
+"Schlaf"
+],
+"2601": [
+"Fire Shield III",
+"Feuerschild III"
+],
+"3106": [
+"Aura of Rot",
+null
+],
+"3248": [
+"Improved Blocking",
+null
+],
+"3256": [
+"Plague Cloud",
+null
+],
+"3335": [
+"Dark Sludge",
+null
+],
+"3358": [
+"Leech Poison",
+null
+],
+"3385": [
+"Boar Charge",
+null
+],
+"3391": [
+"Thrash",
+null
+],
+"3427": [
+"Infected Wound",
+null
+],
+"3589": [
+"Deafening Screech",
+null
+],
+"3604": [
+"Tendon Rip",
+null
+],
+"3639": [
+"Improved Blocking",
+null
+],
+"4962": [
+"Encasing Webs",
+null
+],
+"4971": [
+"Healing Ward",
+null
+],
+"4974": [
+"Wither Touch",
+null
+],
+"5137": [
+"Call of the Grave",
+null
+],
+"5262": [
+"Fanatic Blade",
+"Fanatische Klinge"
+],
+"5532": [
+"Cleave",
+null
+],
+"5568": [
+"Trample",
+null
+],
+"5589": [
+"Hammer of Justice",
+"Hammer der Gerechtigkeit"
+],
+"5708": [
+"Swoop",
+null
+],
+"6016": [
+"Pierce Armor",
+null
+],
+"6063": [
+"Heal",
+"Heilen"
+],
+"6064": [
+"Heal",
+"Heilen"
+],
+"6066": [
+"Power Word: Shield",
+"Machtwort: Schild"
+],
+"6077": [
+"Renew",
+"Erneuerung"
+],
+"6146": [
+"Slow",
+"Verlangsamen"
+],
+"6253": [
+"Backhand",
+null
+],
+"6268": [
+"Rushing Charge",
+null
+],
+"6434": [
+"Slice and Dice",
+null
+],
+"6524": [
+"Ground Tremor",
+null
+],
+"6533": [
+"Net",
+"Netz"
+],
+"6595": [
+"Shred",
+null
+],
+"6660": [
+"Shoot",
+null
+],
+"6668": [
+"Red Firework",
+"Rotes Feuerwerk"
+],
+"6713": [
+"Disarm",
+null
+],
+"6726": [
+"Silence",
+null
+],
+"6728": [
+"Enveloping Winds",
+null
+],
+"6742": [
+"Bloodlust",
+null
+],
+"6917": [
+"Venom Spit",
+null
+],
+"6920": [
+"Hide",
+null
+],
+"6984": [
+"Frost Shot",
+null
+],
+"7068": [
+"Veil of Shadow",
+null
+],
+"7144": [
+"Stone Slumber",
+null
+],
+"7159": [
+"Backstab",
+null
+],
+"7164": [
+"Defensive Stance",
+null
+],
+"7165": [
+"Battle Stance",
+null
+],
+"7289": [
+"Shrink",
+null
+],
+"7713": [
+"Wailing Dead",
+null
+],
+"7741": [
+"Summoned Demon",
+null
+],
+"7896": [
+"Exploding Shot",
+null
+],
+"7964": [
+"Smoke Bomb",
+null
+],
+"8046": [
+"Earth Shock",
+"Erdschock"
+],
+"8053": [
+"Flame Shock",
+"Flammenschock"
+],
+"8140": [
+"Befuddlement",
+null
+],
+"8148": [
+"Thorns Aura",
+null
+],
+"8242": [
+"Shield Slam",
+null
+],
+"8245": [
+"Corrosive Acid",
+null
+],
+"8258": [
+"Devotion Aura",
+null
+],
+"8259": [
+"Whirling Barrage",
+null
+],
+"8262": [
+"Elemental Protection Totem",
+null
+],
+"8264": [
+"Lava Spout Totem",
+null
+],
+"8267": [
+"Cursed Blood",
+null
+],
+"8268": [
+"Cursed Blood",
+null
+],
+"8269": [
+"Enrage",
+null
+],
+"8270": [
+"Summon Earth Rumbler",
+null
+],
+"8272": [
+"Mind Tremor",
+null
+],
+"8274": [
+"Summon Tamed Battleboar",
+null
+],
+"8275": [
+"Poisoned Shot",
+null
+],
+"8276": [
+"Summon Tamed Hyena",
+null
+],
+"8281": [
+"Sonic Burst",
+null
+],
+"8282": [
+"Curse of Blood",
+null
+],
+"8285": [
+"Rampage",
+null
+],
+"8286": [
+"Summon Boar Spirit",
+null
+],
+"8292": [
+"Chain Bolt",
+null
+],
+"8361": [
+"Purity",
+null
+],
+"8362": [
+"Renew",
+null
+],
+"8376": [
+"Earthgrab Totem",
+null
+],
+"8379": [
+"Disarm",
+null
+],
+"8380": [
+"Sunder Armor",
+"Rüstung zerreißen"
+],
+"8398": [
+"Frostbolt Volley",
+null
+],
+"8399": [
+"Sleep",
+null
+],
+"8422": [
+"Flamestrike",
+"Flammenstoß"
+],
+"8435": [
+"Forked Lightning",
+null
+],
+"8439": [
+"Arcane Explosion",
+"Arkane Explosion"
+],
+"8599": [
+"Enrage",
+null
+],
+"8699": [
+"Unholy Frenzy",
+null
+],
+"8715": [
+"Terrifying Howl",
+null
+],
+"8814": [
+"Flame Spike",
+null
+],
+"8858": [
+"Bomb",
+null
+],
+"8986": [
+"Summon Illusionary Phantasm",
+null
+],
+"8990": [
+"Retribution Aura",
+null
+],
+"8994": [
+"Banish",
+null
+],
+"8995": [
+"Shoot",
+null
+],
+"8996": [
+"Shoot",
+null
+],
+"8997": [
+"Shoot",
+null
+],
+"9008": [
+"Shoot",
+null
+],
+"9053": [
+"Fireball",
+null
+],
+"9080": [
+"Hamstring",
+null
+],
+"9081": [
+"Shadow Bolt Volley",
+null
+],
+"9128": [
+"Battle Shout",
+null
+],
+"9232": [
+"Scarlet Resurrection",
+null
+],
+"9256": [
+"Deep Sleep",
+null
+],
+"9481": [
+"Holy Smite",
+null
+],
+"9532": [
+"Lightning Bolt",
+null
+],
+"9591": [
+"Acid Spit",
+null
+],
+"9613": [
+"Shadow Bolt",
+null
+],
+"9672": [
+"Frostbolt",
+null
+],
+"9734": [
+"Holy Smite",
+null
+],
+"10101": [
+"Knock Away",
+null
+],
+"10833": [
+"Arcane Blast",
+null
+],
+"10887": [
+"Crowd Pummel",
+null
+],
+"10966": [
+"Uppercut",
+null
+],
+"11428": [
+"Knockdown",
+null
+],
+"11443": [
+"Cripple",
+null
+],
+"11639": [
+"Shadow Word: Pain",
+null
+],
+"11640": [
+"Renew",
+null
+],
+"11641": [
+"Hex",
+null
+],
+"11876": [
+"War Stomp",
+null
+],
+"11898": [
+"Blood Leech",
+null
+],
+"11899": [
+"Healing Ward",
+null
+],
+"11939": [
+"Summon Imp",
+null
+],
+"11962": [
+"Immolate",
+null
+],
+"11970": [
+"Fire Nova",
+null
+],
+"11972": [
+"Shield Bash",
+null
+],
+"11975": [
+"Arcane Explosion",
+null
+],
+"11976": [
+"Strike",
+null
+],
+"11977": [
+"Rend",
+null
+],
+"11978": [
+"Kick",
+null
+],
+"11986": [
+"Healing Wave",
+null
+],
+"12020": [
+"Call of the Grave",
+null
+],
+"12021": [
+"Fixate",
+null
+],
+"12024": [
+"Net",
+"Netz"
+],
+"12039": [
+"Heal",
+null
+],
+"12040": [
+"Shadow Shield",
+null
+],
+"12057": [
+"Strike",
+null
+],
+"12096": [
+"Fear",
+null
+],
+"12097": [
+"Pierce Armor",
+null
+],
+"12098": [
+"Sleep",
+null
+],
+"12167": [
+"Lightning Bolt",
+null
+],
+"12279": [
+"Curse of Blood",
+null
+],
+"12420": [
+"Summon Skeletal Servant",
+null
+],
+"12466": [
+"Fireball",
+null
+],
+"12468": [
+"Flamestrike",
+null
+],
+"12470": [
+"Fire Nova",
+null
+],
+"12471": [
+"Shadow Bolt",
+null
+],
+"12492": [
+"Healing Wave",
+null
+],
+"12528": [
+"Silence",
+null
+],
+"12540": [
+"Gouge",
+null
+],
+"12542": [
+"Fear",
+null
+],
+"12544": [
+"Frost Armor",
+"Frostrüstung"
+],
+"12555": [
+"Pummel",
+null
+],
+"12557": [
+"Cone of Cold",
+null
+],
+"12612": [
+"Stomp",
+null
+],
+"12627": [
+"Disease Cloud",
+"Krankheitswolke"
+],
+"12674": [
+"Frost Nova",
+null
+],
+"12675": [
+"Frostbolt",
+null
+],
+"12734": [
+"Ground Smash",
+null
+],
+"12739": [
+"Shadow Bolt",
+null
+],
+"12746": [
+"Summon Voidwalker",
+null
+],
+"12882": [
+"Wing Flap",
+null
+],
+"12884": [
+"Acid Breath",
+null
+],
+"12887": [
+"Sweeping Slam",
+null
+],
+"12889": [
+"Curse of Tongues",
+null
+],
+"12891": [
+"Acid Breath",
+null
+],
+"13005": [
+"Hammer of Justice",
+null
+],
+"13323": [
+"Polymorph",
+null
+],
+"13443": [
+"Rend",
+null
+],
+"13444": [
+"Sunder Armor",
+null
+],
+"13446": [
+"Strike",
+null
+],
+"13585": [
+"Lightning Shield",
+null
+],
+"13730": [
+"Demoralizing Shout",
+null
+],
+"13736": [
+"Whirlwind",
+"Wirbelwind"
+],
+"13737": [
+"Mortal Strike",
+null
+],
+"13738": [
+"Rend",
+null
+],
+"13747": [
+"Slow",
+null
+],
+"13748": [
+"Arcane Bolt",
+null
+],
+"13787": [
+"Demon Armor",
+null
+],
+"13874": [
+"Divine Shield",
+null
+],
+"13901": [
+"Arcane Bolt",
+null
+],
+"14030": [
+"Hooked Net",
+null
+],
+"14032": [
+"Shadow Word: Pain",
+null
+],
+"14099": [
+"Mighty Blow",
+null
+],
+"14100": [
+"Terrifying Roar",
+null
+],
+"14112": [
+"Flaying Vine",
+null
+],
+"14145": [
+"Fire Blast",
+null
+],
+"14515": [
+"Dominate Mind",
+null
+],
+"14516": [
+"Strike",
+null
+],
+"14517": [
+"Crusader Strike",
+null
+],
+"14518": [
+"Crusader Strike",
+null
+],
+"14873": [
+"Sinister Strike",
+null
+],
+"14887": [
+"Shadow Bolt Volley",
+null
+],
+"14907": [
+"Frost Nova",
+null
+],
+"15043": [
+"Frostbolt",
+null
+],
+"15062": [
+"Shield Wall",
+null
+],
+"15063": [
+"Frost Nova",
+null
+],
+"15090": [
+"Dispel Magic",
+null
+],
+"15096": [
+"Flame Shock",
+null
+],
+"15122": [
+"Counterspell",
+null
+],
+"15123": [
+"Resist Fire",
+null
+],
+"15125": [
+"Scarshield Portal",
+null
+],
+"15128": [
+"Mark of Flames",
+null
+],
+"15230": [
+"Arcane Bolt",
+null
+],
+"15232": [
+"Shadow Bolt",
+null
+],
+"15238": [
+"Holy Smite",
+null
+],
+"15242": [
+"Fireball",
+null
+],
+"15244": [
+"Cone of Cold",
+null
+],
+"15253": [
+"Arcane Explosion",
+null
+],
+"15285": [
+"Fireball Volley",
+null
+],
+"15305": [
+"Chain Lightning",
+null
+],
+"15471": [
+"Enveloping Web",
+null
+],
+"15474": [
+"Web Explosion",
+"Gespinstexplosion"
+],
+"15493": [
+"Holy Light",
+null
+],
+"15496": [
+"Cleave",
+null
+],
+"15499": [
+"Frost Shock",
+null
+],
+"15504": [
+"Drink Healing Potion",
+null
+],
+"15530": [
+"Frostbolt",
+null
+],
+"15532": [
+"Frost Nova",
+null
+],
+"15548": [
+"Thunderclap",
+null
+],
+"15550": [
+"Trample",
+null
+],
+"15570": [
+"Immolate",
+null
+],
+"15572": [
+"Sunder Armor",
+null
+],
+"15580": [
+"Strike",
+null
+],
+"15582": [
+"Backstab",
+null
+],
+"15584": [
+"Cleave",
+null
+],
+"15586": [
+"Heal",
+null
+],
+"15588": [
+"Thunderclap",
+null
+],
+"15605": [
+"Shock",
+null
+],
+"15609": [
+"Hooked Net",
+null
+],
+"15613": [
+"Cleave",
+null
+],
+"15614": [
+"Kick",
+null
+],
+"15615": [
+"Pummel",
+null
+],
+"15618": [
+"Snap Kick",
+null
+],
+"15623": [
+"Cleave",
+null
+],
+"15654": [
+"Shadow Word: Pain",
+null
+],
+"15655": [
+"Shield Slam",
+null
+],
+"15659": [
+"Chain Lightning",
+null
+],
+"15663": [
+"Cleave",
+null
+],
+"15708": [
+"Mortal Strike",
+null
+],
+"15729": [
+"Remove Curse",
+null
+],
+"15734": [
+"Summon",
+null
+],
+"15743": [
+"Flamecrack",
+null
+],
+"15744": [
+"Blast Wave",
+null
+],
+"15749": [
+"Shield Charge",
+null
+],
+"15754": [
+"Cleave",
+null
+],
+"15785": [
+"Mana Burn",
+null
+],
+"15792": [
+"Summon Blackhand Veteran",
+null
+],
+"15793": [
+"Maul",
+null
+],
+"15794": [
+"Summon Blackhand Dreadweaver",
+null
+],
+"15795": [
+"Throw",
+null
+],
+"15797": [
+"Lightning Breath",
+null
+],
+"15799": [
+"Chain Heal",
+null
+],
+"15800": [
+"Mana Burn",
+null
+],
+"15801": [
+"Lightning Bolt",
+null
+],
+"15802": [
+"Shrink",
+null
+],
+"15847": [
+"Tail Sweep",
+null
+],
+"15867": [
+"Flame Buffet Totem",
+null
+],
+"15869": [
+"Superior Healing Ward",
+null
+],
+"15971": [
+"Demoralizing Roar",
+null
+],
+"15979": [
+"Arcane Bolt",
+null
+],
+"15981": [
+"Rejuvenation",
+null
+],
+"15982": [
+"Healing Wave",
+null
+],
+"16000": [
+"Throw",
+null
+],
+"16001": [
+"Impale",
+null
+],
+"16006": [
+"Chain Lightning",
+null
+],
+"16037": [
+"Mind Probe",
+null
+],
+"16045": [
+"Encage",
+null
+],
+"16046": [
+"Blast Wave",
+null
+],
+"16071": [
+"Curse of the Firebrand",
+null
+],
+"16075": [
+"Throw Axe",
+null
+],
+"16079": [
+"Fire Nova",
+null
+],
+"16097": [
+"Hex",
+null
+],
+"16098": [
+"Curse of Blood",
+null
+],
+"16102": [
+"Flamestrike",
+null
+],
+"16103": [
+"Summon Spire Spiderling",
+null
+],
+"16104": [
+"Crystallize",
+null
+],
+"16128": [
+"Infected Bite",
+null
+],
+"16144": [
+"Fire Blast",
+null
+],
+"16145": [
+"Sunder Armor",
+null
+],
+"16168": [
+"Flame Buffet",
+null
+],
+"16169": [
+"Arcing Smash",
+null
+],
+"16170": [
+"Bloodlust",
+null
+],
+"16171": [
+"Empower Will",
+null
+],
+"16172": [
+"Head Crack",
+null
+],
+"16244": [
+"Demoralizing Shout",
+null
+],
+"16247": [
+"Curse of Thorns",
+"Dornenfluch"
+],
+"16249": [
+"Frostbolt",
+null
+],
+"16250": [
+"Fireball Volley",
+null
+],
+"16324": [
+"Summon Broken Cadaver",
+null
+],
+"16328": [
+"Summon Rend Blackhand",
+null
+],
+"16333": [
+"Debilitating Touch",
+null
+],
+"16336": [
+"Haunting Phantoms",
+null
+],
+"16337": [
+"Chromatic Chaos",
+null
+],
+"16350": [
+"Freeze",
+null
+],
+"16359": [
+"Corrosive Acid Breath",
+null
+],
+"16380": [
+"Greater Invisibility",
+null
+],
+"16390": [
+"Flame Breath",
+null
+],
+"16418": [
+"Crypt Scarabs",
+null
+],
+"16419": [
+"Flamestrike",
+null
+],
+"16429": [
+"Piercing Shadow",
+null
+],
+"16430": [
+"Soul Tap",
+null
+],
+"16431": [
+"Bone Armor",
+null
+],
+"16448": [
+"Black Rot",
+null
+],
+"16458": [
+"Ghoul Plague",
+null
+],
+"16460": [
+"Festering Bites",
+null
+],
+"16467": [
+"Kirtonos Transform",
+null
+],
+"16468": [
+"Mother's Milk",
+null
+],
+"16496": [
+"Shoot",
+null
+],
+"16497": [
+"Stun Bomb",
+null
+],
+"16508": [
+"Intimidating Roar",
+null
+],
+"16509": [
+"Rend",
+null
+],
+"16536": [
+"Flame Buffet",
+null
+],
+"16553": [
+"Ravenous Claw",
+null
+],
+"16565": [
+"Banshee Wail",
+null
+],
+"16583": [
+"Shadow Shock",
+null
+],
+"16592": [
+"Shadowform",
+null
+],
+"16609": [
+"Warchief's Blessing",
+null
+],
+"16635": [
+"Fire Nova",
+null
+],
+"16636": [
+"Berserker Charge",
+null
+],
+"16637": [
+"Mend Dragon",
+null
+],
+"16727": [
+"War Stomp",
+null
+],
+"16771": [
+"Warosh Tickle",
+null
+],
+"16785": [
+"Flamebreak",
+null
+],
+"16788": [
+"Fireball",
+null
+],
+"16789": [
+"Rage",
+null
+],
+"16790": [
+"Knockdown",
+null
+],
+"16791": [
+"Furious Anger",
+null
+],
+"16793": [
+"Draining Blow",
+null
+],
+"16795": [
+"Crypt Scarabs",
+null
+],
+"16801": [
+"Warosh's Transform",
+null
+],
+"16805": [
+"Conflagration",
+"Großbrand"
+],
+"16866": [
+"Venom Spit",
+null
+],
+"16867": [
+"Banshee Curse",
+null
+],
+"16868": [
+"Banshee Wail",
+null
+],
+"16869": [
+"Ice Tomb",
+null
+],
+"16997": [
+"Gargoyle Strike",
+null
+],
+"17105": [
+"Banshee Curse",
+null
+],
+"17138": [
+"Flash Heal",
+null
+],
+"17139": [
+"Power Word: Shield",
+null
+],
+"17142": [
+"Holy Fire",
+null
+],
+"17143": [
+"Holy Strike",
+null
+],
+"17145": [
+"Blast Wave",
+null
+],
+"17146": [
+"Shadow Word: Pain",
+null
+],
+"17150": [
+"Arcane Might",
+null
+],
+"17151": [
+"Shadow Barrier",
+null
+],
+"17162": [
+"Summon Water Elemental",
+null
+],
+"17165": [
+"Mind Flay",
+null
+],
+"17194": [
+"Mind Blast",
+null
+],
+"17195": [
+"Scorch",
+null
+],
+"17228": [
+"Shadow Bolt Volley",
+null
+],
+"17234": [
+"Shadow Shock",
+null
+],
+"17235": [
+"Raise Undead Scarab",
+null
+],
+"17238": [
+"Drain Life",
+null
+],
+"17243": [
+"Drain Mana",
+null
+],
+"17279": [
+"Summon Crimson Rifleman",
+null
+],
+"17289": [
+"Shadow Shock",
+null
+],
+"17294": [
+"Flame Breath",
+null
+],
+"17307": [
+"Knockout",
+null
+],
+"17393": [
+"Shadow Bolt",
+null
+],
+"17399": [
+"Shadow Shock",
+null
+],
+"17434": [
+"Shadow Bolt",
+null
+],
+"17435": [
+"Shadow Bolt",
+null
+],
+"17439": [
+"Shadow Shock",
+null
+],
+"17467": [
+"Unholy Aura",
+"Unheilige Aura"
+],
+"17470": [
+"Ravenous Claw",
+null
+],
+"17503": [
+"Frostbolt",
+null
+],
+"17547": [
+"Mortal Strike",
+null
+],
+"17613": [
+"Dark Mending",
+null
+],
+"17615": [
+"Mana Burn",
+null
+],
+"17616": [
+"Corpse Explosion",
+null
+],
+"17618": [
+"Summon Risen Lackey",
+null
+],
+"17620": [
+"Drain Life",
+null
+],
+"17630": [
+"Mana Burn",
+null
+],
+"17631": [
+"Wail of Souls",
+null
+],
+"17633": [
+"Arcane Focus",
+null
+],
+"17651": [
+"Image Projection",
+null
+],
+"17689": [
+"Disease Burst",
+null
+],
+"17695": [
+"Defiling Aura",
+"Entweihende Aura"
+],
+"17715": [
+"Consuming Shadows",
+"Verzehrende Schatten"
+],
+"17743": [
+"Peon Sleeping",
+null
+],
+"17745": [
+"Diseased Spit",
+null
+],
+"17773": [
+"Summon Illusions",
+null
+],
+"17820": [
+"Veil of Shadow",
+null
+],
+"17831": [
+"Call of the Grave",
+null
+],
+"17843": [
+"Flash Heal",
+null
+],
+"17950": [
+"Shadow Portal",
+null
+],
+"17963": [
+"Sundering Cleave",
+null
+],
+"18070": [
+"Earthborer Acid",
+null
+],
+"18072": [
+"Uppercut",
+null
+],
+"18099": [
+"Chill Nova",
+null
+],
+"18100": [
+"Frost Armor",
+"Frostrüstung"
+],
+"18103": [
+"Backhand",
+null
+],
+"18144": [
+"Swoop",
+null
+],
+"18149": [
+"Volatile Infection",
+"Flüchtige Infektion"
+],
+"18151": [
+"Noxious Catalyst",
+null
+],
+"18266": [
+"Curse of Agony",
+null
+],
+"18267": [
+"Curse of Weakness",
+null
+],
+"18327": [
+"Silence",
+null
+],
+"18368": [
+"Strike",
+null
+],
+"18376": [
+"Corruption",
+null
+],
+"18392": [
+"Fireball",
+null
+],
+"18399": [
+"Flamestrike",
+null
+],
+"18435": [
+"Flame Breath",
+"Flammenatem"
+],
+"18500": [
+"Wing Buffet",
+null
+],
+"18663": [
+"Shadow Shock",
+null
+],
+"18670": [
+"Knock Away",
+null
+],
+"18671": [
+"Curse of Agony",
+null
+],
+"18702": [
+"Curse of the Darkmaster",
+null
+],
+"18763": [
+"Freeze",
+null
+],
+"18765": [
+"Sweeping Strikes",
+null
+],
+"18958": [
+"Flame Lash",
+null
+],
+"19633": [
+"Knock Away",
+null
+],
+"19645": [
+"Anti-Magic Shield",
+null
+],
+"19983": [
+"Cleave",
+null
+],
+"20203": [
+"Fire Nova",
+null
+],
+"20477": [
+"Summon Player",
+null
+],
+"20791": [
+"Shadow Bolt",
+null
+],
+"20793": [
+"Fireball",
+null
+],
+"20798": [
+"Demon Skin",
+null
+],
+"20800": [
+"Immolate",
+null
+],
+"20823": [
+"Fireball",
+null
+],
+"20825": [
+"Shadow Bolt",
+null
+],
+"20828": [
+"Cone of Cold",
+null
+],
+"21727": [
+"Summon Player",
+null
+],
+"22187": [
+"Power Word: Shield",
+null
+],
+"22191": [
+"Heated Ground",
+"Erhitztes Erdreich"
+],
+"22271": [
+"Arcane Explosion",
+null
+],
+"22686": [
+"Bellowing Roar",
+"Dröhnendes Gebrüll"
+],
+"22888": [
+"Rallying Cry of the Dragonslayer",
+null
+],
+"23262": [
+"Demoralize",
+null
+],
+"24313": [
+"Shade Visual",
+null
+],
+"24600": [
+"Web Spin",
+null
+],
+"27177": [
+"Defile",
+null
+],
+"27249": [
+"Summon Spectral Assassin",
+null
+],
+"27286": [
+"Shadow Wrath",
+null
+],
+"27338": [
+"Shadow Staff",
+null
+],
+"27382": [
+"Shadow Bolt Volley",
+"Schattenblitzsalve"
+],
+"27532": [
+"Rejuvenation",
+null
+],
+"27543": [
+"Bear Form",
+null
+],
+"27545": [
+"Cat Form",
+null
+],
+"27546": [
+"Faerie Dragon Form",
+null
+],
+"27551": [
+"Demoralizing Roar",
+null
+],
+"27554": [
+"Swipe",
+null
+],
+"27555": [
+"Shred",
+null
+],
+"27557": [
+"Ferocious Bite",
+null
+],
+"27564": [
+"Reflection",
+null
+],
+"27567": [
+"Chain Lightning",
+null
+],
+"27687": [
+"Summon Bone Minions",
+null
+],
+"27688": [
+"Bone Shield",
+null
+],
+"27689": [
+"Bloodlust",
+null
+],
+"27695": [
+"Summon Bone Mages",
+null
+],
+"27737": [
+"Moonfire",
+null
+],
+"1244482": [
+"Improvised Weapon",
+null
+],
+"1244951": [
+"Restore",
+null
+],
+"1244981": [
+"Lightning Bolt",
+null
+],
+"1246362": [
+"Nightmare Detonation",
+null
+],
+"1246456": [
+"Crimson Wrest",
+null
+],
+"1247087": [
+"Fear",
+null
+],
+"1266011": [
+"Life Drain",
+null
+],
+"1291515": [
+"Germinate",
+"Keimen"
+],
+"1297517": [
+"Breath",
+null
+],
+"1298428": [
+"Blast Nova",
+null
+],
+"1298437": [
+"Ignite Weapon",
+"Waffe entzünden"
+],
+"1301635": [
+"Anti-Magic Shield",
+null
+],
+"1302838": [
+"Maggot Slime",
+null
+],
+"1309823": [
+"Deafening Shriek",
+null
+],
+"1322054": [
+"Summon Skeletal Servant",
+null
+],
+"1323651": [
+"Moonfire",
+null
+],
+"1323656": [
+"Poisoned Shot",
+null
+],
+"1323676": [
+"Slam",
+null
+],
+"1323802": [
+"Fear",
+null
+],
+"1326990": [
+"Mind Blast",
+null
+],
+"1334570": [
+"Ghoul Plague",
+null
+]
+},
+"set": {
+"1": [
+"The Gladiator",
+"Der Gladiator"
+],
+"41": [
+"Dal'Rend's Arms",
+"Dal'Rends Waffen"
+],
+"65": [
+"Spider's Kiss",
+"Kuss der Spinne"
+],
+"81": [
+"The Postmaster",
+"Der Postmeister"
+],
+"121": [
+"Cadaverous Garb",
+"Leichenhaftes Gewand"
+],
+"122": [
+"Necropile Raiment",
+"Roben des Totenbeschwörers"
+],
+"123": [
+"Bloodmail Regalia",
+"Ornat des Blutpanzers"
+],
+"124": [
+"Deathbone Guardian",
+"Wächter der Totengebeine"
+],
+"141": [
+"Volcanic Armor",
+"Vulkanrüstung"
+],
+"142": [
+"Stormshroud Armor",
+"Sturmschleier"
+],
+"143": [
+"Devilsaur Armor",
+"Teufelsaurierrüstung"
+],
+"144": [
+"Ironfeather Armor",
+"Eisenfederrüstung"
+],
+"161": [
+"Defias Leather",
+"Defiasleder"
+],
+"162": [
+"Embrace of the Viper",
+"Umarmung der Viper"
+],
+"163": [
+"Chain of the Scarlet Crusade",
+"Kettenrüstung des Scharlachroten Kreuzzugs"
+],
+"181": [
+"Magister's Regalia",
+"Ornat des Magisters"
+],
+"182": [
+"Vestments of the Devout",
+"Gewänder des Gläubigen"
+],
+"183": [
+"Dreadmist Raiment",
+"Nebel der Furcht"
+],
+"184": [
+"Shadowcraft Armor",
+"Rüstung der Schattenkunst"
+],
+"185": [
+"Wildheart Raiment",
+"Herz der Wildnis"
+],
+"186": [
+"Beaststalker Armor",
+"Rüstung des Bestienjägers"
+],
+"187": [
+"The Elements",
+"Die Elemente"
+],
+"188": [
+"Lightforge Armor",
+"Esse des Lichts"
+],
+"189": [
+"Battlegear of Valor",
+"Schlachtrüstung der Ehre"
+],
+"201": [
+"Arcanist Regalia",
+"Ornat des Arkanisten"
+],
+"202": [
+"Vestments of Prophecy",
+"Gewänder der Prophezeiung"
+],
+"203": [
+"Felheart Raiment",
+"Teufelsherzroben"
+],
+"204": [
+"Nightslayer Armor",
+"Der Nachtmeuchler"
+],
+"205": [
+"Cenarion Raiment",
+"Gewänder des Cenarius"
+],
+"206": [
+"Giantstalker Armor",
+"Rüstung des Riesenjägers"
+],
+"207": [
+"The Earthfury",
+"Die Wut der Erde"
+],
+"208": [
+"Lawbringer Armor",
+"Rüstung der Gerechtigkeit"
+],
+"209": [
+"Battlegear of Might",
+"Schlachtrüstung der Macht"
+],
+"210": [
+"Netherwind Regalia",
+"Ornat des Netherwinds"
+],
+"211": [
+"Vestments of Transcendence",
+"Gewänder der Erhabenheit"
+],
+"212": [
+"Nemesis Raiment",
+"Roben der Nemesis"
+],
+"213": [
+"Bloodfang Armor",
+"Blutfangrüstung"
+],
+"214": [
+"Stormrage Raiment",
+"Gewänder des Stormrage"
+],
+"215": [
+"Dragonstalker Armor",
+"Rüstung des Drachenjägers"
+],
+"216": [
+"The Ten Storms",
+"Die zehn Stürme"
+],
+"217": [
+"Judgement Armor",
+"Rüstung des Richturteils"
+],
+"218": [
+"Battlegear of Wrath",
+"Schlachtrüstung des Zorns"
+],
+"221": [
+"Garb of Thero-shan",
+"Thero-shan's Gewand"
+],
+"241": [
+"Scale of the Gods",
+"Schuppe der Götter"
+],
+"261": [
+"Spirit of Eskhandar",
+"Seele des Eskhandar"
+],
+"281": [
+"Champion's Battlegear",
+"Schlachtrüstung des Feldherren"
+],
+"282": [
+"Lieutenant Commander's Battlegear",
+"Schlachtrüstung des Feldkommandanten"
+],
+"301": [
+"Champion's Earthshaker",
+"Erderschütterer des Feldherren"
+],
+"321": [
+"Imperial Plate",
+"Stolz des Imperiums"
+],
+"341": [
+"Champion's Regalia",
+"Ornat des Feldherren"
+],
+"342": [
+"Champion's Raiment",
+"Gewandung des Feldherren"
+],
+"343": [
+"Lieutenant Commander's Regalia",
+"Ornat des Feldkommandanten"
+],
+"344": [
+"Lieutenant Commander's Raiment",
+"Gewandung des Feldkommandanten"
+],
+"345": [
+"Champion's Threads",
+"Roben des Feldherren"
+],
+"346": [
+"Lieutenant Commander's Threads",
+"Roben des Feldkommandanten"
+],
+"347": [
+"Champion's Vestments",
+"Gewänder des Feldherren"
+],
+"348": [
+"Lieutenant Commander's Vestments",
+"Gewänder des Feldkommandanten"
+],
+"361": [
+"Champion's Pursuit",
+"Lohn des Feldherren"
+],
+"362": [
+"Lieutenant Commander's Pursuit",
+"Lohn des Feldkommandanten"
+],
+"381": [
+"Lieutenant Commander's Sanctuary",
+"Zierat des Feldkommandanten"
+],
+"382": [
+"Champion's Sanctuary",
+"Zierat des Feldherren"
+],
+"383": [
+"Warlord's Battlegear",
+"Schlachtrüstung des Kriegsfürsten"
+],
+"384": [
+"Field Marshal's Battlegear",
+"Schlachtrüstung des Feldmarschalls"
+],
+"386": [
+"Warlord's Earthshaker",
+"Erderschütterer des Kriegsfürsten"
+],
+"387": [
+"Warlord's Regalia",
+"Ornat des Kriegsfürsten"
+],
+"388": [
+"Field Marshal's Regalia",
+"Ornat des Feldmarschalls"
+],
+"389": [
+"Field Marshal's Raiment",
+"Gewandung des Feldmarschalls"
+],
+"390": [
+"Warlord's Raiment",
+"Gewandung des Kriegsfürsten"
+],
+"391": [
+"Warlord's Threads",
+"Roben des Kriegsfürsten"
+],
+"392": [
+"Field Marshal's Threads",
+"Roben des Feldmarschalls"
+],
+"393": [
+"Warlord's Vestments",
+"Gewänder des Kriegsfürsten"
+],
+"394": [
+"Field Marshal's Vestments",
+"Gewänder des Feldmarschalls"
+],
+"395": [
+"Field Marshal's Pursuit",
+"Lohn des Feldmarschalls"
+],
+"396": [
+"Warlord's Pursuit",
+"Lohn des Kriegsfürsten"
+],
+"397": [
+"Field Marshal's Sanctuary",
+"Zierat des Feldmarschalls"
+],
+"398": [
+"Warlord's Sanctuary",
+"Zierat des Kriegsfürsten"
+],
+"401": [
+"Lieutenant Commander's Aegis",
+"Aegis des Feldkommandanten"
+],
+"402": [
+"Field Marshal's Aegis",
+"Aegis des Feldmarschalls"
+],
+"421": [
+"Bloodvine Garb",
+"Blutrebengewand"
+],
+"441": [
+"Primal Batskin",
+"Urzeitliche Fledermaushaut"
+],
+"442": [
+"Blood Tiger Harness",
+"Harnisch des Bluttigers"
+],
+"443": [
+"Bloodsoul Embrace",
+"Umarmung der Blutseele"
+],
+"444": [
+"The Darksoul",
+"Die dunkle Seele"
+],
+"461": [
+"The Twin Blades of Hakkari",
+"Die Zwillingsklingen von Hakkari"
+],
+"462": [
+"Zanzil's Concentration",
+"Zanzils Konzentration"
+],
+"463": [
+"Primal Blessing",
+"Ursegen"
+],
+"464": [
+"Overlord's Resolution",
+"Erlass des Oberherren"
+],
+"465": [
+"Prayer of the Primal",
+"Gebet der Uralten"
+],
+"466": [
+"Major Mojo Infusion",
+"Kraft des Mojo"
+],
+"467": [
+"The Highlander's Resolution",
+"Unbeugsamkeit des Highlander"
+],
+"468": [
+"The Highlander's Resolve",
+"Entschlossenheit des Highlander"
+],
+"469": [
+"The Highlander's Determination",
+"Inbrunst des Highlander"
+],
+"470": [
+"The Highlander's Fortitude",
+"Seelenkraft des Highlander"
+],
+"471": [
+"The Highlander's Purpose",
+"Schicksalsmacht des Highlander"
+],
+"472": [
+"The Highlander's Will",
+"Feuriger Wille des Highlander"
+],
+"473": [
+"The Highlander's Intent",
+"Brennender Eifer des Highlander"
+],
+"474": [
+"Vindicator's Battlegear",
+"Schlachtrüstung des Vollstreckers"
+],
+"475": [
+"Freethinker's Armor",
+"Rüstung des Freidenkers"
+],
+"476": [
+"Augur's Regalia",
+"Ornat des Weissagers"
+],
+"477": [
+"Predator's Armor",
+"Rüstung des Raubtiers"
+],
+"478": [
+"Madcap's Outfit",
+"Rüstzeug des Wildfangs"
+],
+"479": [
+"Haruspex's Garb",
+"Gewand des Haruspex"
+],
+"480": [
+"Confessor's Raiment",
+"Gewandung des Glaubenshüters"
+],
+"481": [
+"Demoniac's Threads",
+"Roben des Besessenen"
+],
+"482": [
+"Illusionist's Attire",
+"Roben des Illusionisten"
+],
+"483": [
+"The Defiler's Determination",
+"Inbrunst der Entweihten"
+],
+"484": [
+"The Defiler's Fortitude",
+"Seelenkraft der Entweihten"
+],
+"485": [
+"The Defiler's Intent",
+"Brennender Eifer der Entweihten"
+],
+"486": [
+"The Defiler's Purpose",
+"Schicksalsmacht der Entweihten"
+],
+"487": [
+"The Defiler's Resolution",
+"Unbeugsamkeit der Entweihten"
+],
+"488": [
+"The Defiler's Will",
+"Feuriger Wille der Entweihten"
+],
+"489": [
+"Black Dragon Mail",
+"Schwarzer Drachenschuppenpanzer"
+],
+"490": [
+"Green Dragon Mail",
+"Grüner Drachenschuppenpanzer"
+],
+"491": [
+"Blue Dragon Mail",
+"Blauer Drachenschuppenpanzer"
+],
+"492": [
+"Twilight Trappings",
+"Twilightzierat"
+],
+"493": [
+"Genesis Raiment",
+"Gewandung der Genesis"
+],
+"494": [
+"Symbols of Unending Life",
+"Symbole des endlosen Lebens"
+],
+"495": [
+"Battlegear of Unyielding Strength",
+"Schlachtrüstung der unnachgiebigen Stärke"
+],
+"496": [
+"Conqueror's Battlegear",
+"Schlachtrüstung des Eroberers"
+],
+"497": [
+"Deathdealer's Embrace",
+"Umarmung des Todesboten"
+],
+"498": [
+"Emblems of Veiled Shadows",
+"Embleme der Schattenschleier"
+],
+"499": [
+"Doomcaller's Attire",
+"Roben des Verdammnisrufers"
+],
+"500": [
+"Implements of Unspoken Names",
+"Ritualroben der ungesagten Namen"
+],
+"501": [
+"Stormcaller's Garb",
+"Gewand des Sturmrufers"
+],
+"502": [
+"Gift of the Gathering Storm",
+"Gabe der aufziehenden Stürme"
+],
+"503": [
+"Enigma Vestments",
+"Gewänder des Mysteriums"
+],
+"504": [
+"Trappings of Vaulted Secrets",
+"Zierat der behüteten Geheimnisse"
+],
+"505": [
+"Avenger's Battlegear",
+"Schlachtrüstung des Rächers"
+],
+"506": [
+"Battlegear of Eternal Justice",
+"Schlachtrüstung der ewigen Gerechtigkeit"
+],
+"507": [
+"Garments of the Oracle",
+"Gewänder des Orakels"
+],
+"508": [
+"Finery of Infinite Wisdom",
+"Pracht der unendlichen Weisheit"
+],
+"509": [
+"Striker's Garb",
+"Gewand des Hetzers"
+],
+"510": [
+"Trappings of the Unseen Path",
+"Zierat des unsichtbaren Pfads"
+],
+"511": [
+"Battlegear of Heroism",
+"Schlachtrüstung des Heldentums"
+],
+"512": [
+"Darkmantle Armor",
+"Rüstung der Finsternis"
+],
+"513": [
+"Feralheart Raiment",
+"Ungezähmtes Herz"
+],
+"514": [
+"Vestments of the Virtuous",
+"Gewänder des Tugendhaften"
+],
+"515": [
+"Beastmaster Armor",
+"Rüstung der Tierherrschaft"
+],
+"516": [
+"Soulforge Armor",
+"Rüstung der Seelenschmiede"
+],
+"517": [
+"Sorcerer's Regalia",
+"Ornat der Zauberkünste"
+],
+"518": [
+"Deathmist Raiment",
+"Roben des Todesnebels"
+],
+"519": [
+"The Five Thunders",
+"Die fünf Donner"
+],
+"520": [
+"Ironweave Battlesuit",
+"Eisengewebte Kampfrüstung"
+],
+"521": [
+"Dreamwalker Raiment",
+"Gewandung des Traumwandlers"
+],
+"522": [
+"Champion's Vestments",
+"Gewänder des Feldherrn"
+],
+"523": [
+"Dreadnaught's Battlegear",
+"Schlachtrüstung des Schreckenspanzers"
+],
+"524": [
+"Bonescythe Armor",
+"Rüstung der Knochensense"
+],
+"525": [
+"Vestments of Faith",
+"Gewänder des Glaubens"
+],
+"526": [
+"Frostfire Regalia",
+"Frostfeuerornat"
+],
+"527": [
+"The Earthshatterer",
+"Der Erdspalter"
+],
+"528": [
+"Redemption Armor",
+"Rüstung der Erlösung"
+],
+"529": [
+"Plagueheart Raiment",
+"Roben des verseuchten Herzens"
+],
+"530": [
+"Cryptstalker Armor",
+"Rüstung des Gruftpirschers"
+],
+"533": [
+"Battlegear of Undead Slaying",
+"Kampfrüstung des Untotenschlachtens"
+],
+"534": [
+"Undead Slayer's Armor",
+"Rüstung des Untotenschlächters"
+],
+"535": [
+"Garb of the Undead Slayer",
+"Gewand des Untotenschlächters"
+],
+"536": [
+"Regalia of Undead Cleansing",
+"Ornat der Untotenbekämpfung"
+],
+"537": [
+"Champion's Battlearmor",
+"Sturmrüstung des Feldherren"
+],
+"538": [
+"Champion's Stormcaller",
+"Sturmornat des Feldherren"
+],
+"539": [
+"Champion's Refuge",
+"Haingewand des Feldherren"
+],
+"540": [
+"Champion's Investiture",
+"Würdengewand des Feldherren"
+],
+"541": [
+"Champion's Dreadgear",
+"Schreckensrüstung des Feldherren"
+],
+"542": [
+"Champion's Arcanum",
+"Arkanum des Feldherren"
+],
+"543": [
+"Champion's Pursuance",
+"Jagdrüstung des Feldherren"
+],
+"544": [
+"Lieutenant Commander's Redoubt",
+"Zeremonienrüstung des Feldkommandanten"
+],
+"545": [
+"Lieutenant Commander's Battlearmor",
+"Sturmrüstung des Feldkommandanten"
+],
+"546": [
+"Champion's Regalia",
+"Ornat des Feldherrn"
+],
+"547": [
+"Lieutenant Commander's Dreadgear",
+"Schreckensrüstung des Feldkommandanten"
+],
+"548": [
+"Lieutenant Commander's Guard",
+"Gewänder des Feldkommandanten"
+],
+"549": [
+"Champion's Raiment",
+"Gewandung des Feldherrn"
+],
+"550": [
+"Lieutenant Commander's Pursuance",
+"Jagdrüstung des Feldkommandanten"
+],
+"551": [
+"Lieutenant Commander's Refuge",
+"Haingewand des Feldkommandanten"
+],
+"1570": [
+"Twilight Invoker's Vestments",
+"Gewänder des Twilight-Herbeirufers"
+],
+"1571": [
+"Judgement Redoubt",
+"Bollwerk des Richturteils"
+],
+"1576": [
+"Battleplate of Might",
+"Kampfplatte der Macht"
+],
+"1577": [
+"Blackfathom Avenger's Mail",
+"Kettenrüstung des Blackfathom-Rächers"
+],
+"1578": [
+"Blackfathom Slayer's Leather",
+"Lederrüstung des Blackfathom-Schlächters"
+],
+"1579": [
+"Blackfathom Elementalist's Hide",
+"Lederrüstung des Blackfathom-Elementaristen"
+],
+"1584": [
+"Irradiated Garments",
+"Bestrahlte Gewänder"
+],
+"1585": [
+"Insulated Leathers",
+"Isolierte Lederrüstung"
+],
+"1586": [
+"Insulated Sorceror's Leathers",
+"Isolierte Lederrüstung des Zauberers"
+],
+"1587": [
+"Hyperconductive Wizard's Attire",
+"Hyperleitende Zaubererkleidung"
+],
+"1588": [
+"Hyperconductive Mender's Meditation",
+"Hyperleitende Heilermeditation"
+],
+"1589": [
+"H.A.Z.A.R.D. Suit",
+"Schutzanzug"
+],
+"1590": [
+"Electromantic Devastator's Mail",
+"Elektromantische Kettenrüstung des Verwüsters"
+],
+"1591": [
+"Electromantic Stormbringer's Chain",
+"Elektromantischer Kettenpanzer des Sturmbringers"
+],
+"1592": [
+"Shockforged Warplate",
+"Schockgeschmiedete Kriegsplatte"
+],
+"1593": [
+"Felheart of the Wicked",
+"Teufelsherz des Tückischen"
+],
+"1618": [
+"Blood Guard's Plate",
+"Plattenrüstung des Blutgardisten"
+],
+"1619": [
+"Knight-Lieutenant's Plate",
+"Plattenrüstung des Hauptmanns"
+],
+"1620": [
+"Knight-Lieutenant's Imbued Plate",
+"Magieerfüllte Plattenrüstung des Hauptmanns"
+],
+"1621": [
+"Knight-Lieutenant's Lamellar Plate",
+"Lamellenrüstung des Hauptmanns"
+],
+"1622": [
+"Blood Guard's Mail",
+"Panzerrüstung des Blutgardisten"
+],
+"1623": [
+"Blood Guard's Pulsing Mail",
+"Pulsierende Panzerrüstung des Blutgardisten"
+],
+"1624": [
+"Blood Guard's Inscribed Mail",
+"Gravierte Panzerrüstung des Blutgardisten"
+],
+"1625": [
+"Blood Guard's Chain",
+"Kettenrüstung des Blutgardisten"
+],
+"1626": [
+"Knight-Lieutenant's Chain",
+"Kettenrüstung des Hauptmanns"
+],
+"1627": [
+"Blood Guard's Leather",
+"Lederrüstung des Blutgardisten"
+],
+"1628": [
+"Knight-Lieutenant's Leather",
+"Lederrüstung des Hauptmanns"
+],
+"1629": [
+"Blood Guard's Restored Leather",
+"Wiederhergestellte Lederrüstung des Blutgardisten"
+],
+"1630": [
+"Knight-Lieutenant's Restored Leather",
+"Wiederhergestellte Lederrüstung des Hauptmanns"
+],
+"1631": [
+"Blood Guard's Crackling Leather",
+"Knisternde Lederrüstung des Blutgardisten"
+],
+"1632": [
+"Knight-Lieutenant's Crackling Leather",
+"Knisternde Lederrüstung des Hauptmanns"
+],
+"1633": [
+"Blood Guard's Dreadweave",
+"Schreckenszwirnrüstung des Blutgardisten"
+],
+"1634": [
+"Knight-Lieutenant's Dreadweave",
+"Schreckenszwirnrüstung des Hauptmanns"
+],
+"1635": [
+"Blood Guard's Satin",
+"Satinrüstung des Blutgardisten"
+],
+"1636": [
+"Knight Lieutenant's Satin",
+"Satinrüstung des Hauptmanns"
+],
+"1637": [
+"Nightmare Prophet's Garb",
+"Tracht des Alptraumpropheten"
+],
+"1638": [
+"Benevolent Prophet's Vestments",
+"Gewänder des wohlwollenden Propheten"
+],
+"1639": [
+"Malevolent Prophet's Vestments",
+"Gewänder des böswilligen Propheten"
+],
+"1640": [
+"Coagulate Bloodguard's Leathers",
+"Geronnene Lederrüstung des Blutgardisten"
+],
+"1641": [
+"Blood Corrupted Leathers",
+"Blutverderbte Lederrüstung"
+],
+"1642": [
+"Lost Worshipper's Armor",
+"Rüstung des verlorenen Anbeters"
+],
+"1643": [
+"Exiled Prophet's Raiment",
+"Gewandung des verbannten Propheten"
+],
+"1644": [
+"Corrupted Spiritweaver's Mail",
+"Kettenrüstung des verderbten Geisterwebers"
+],
+"1645": [
+"Ostracized Berserker's Battlemail",
+"Kampfpanzer des geächteten Berserkers"
+],
+"1646": [
+"Shunned Devotee's Chainmail",
+"Kettenpanzer des gemiedenen Verehrers"
+],
+"1647": [
+"Dread Hunter's Chain",
+"Kettenrüstung des Schreckenjägers"
+],
+"1648": [
+"Obsessed Prophet's Plate",
+"Plattenrüstung des besessenen Propheten"
+],
+"1649": [
+"Wailing Berserker's Plate Armor",
+"Plattenrüstung des klagenden Berserkers"
+],
+"1650": [
+"Banished Martyr's Full Plate",
+"Vollplattierung des verbannten Märtyrers"
+],
+"1651": [
+"Serpent's Ascension",
+"Aufstieg der Schlange"
+],
+"1652": [
+"Emerald Dream Plate",
+"Plattenrüstung des Smaragdgrünen Traums"
+],
+"1653": [
+"Emerald Encrusted Battleplate",
+"Smaragdbesetzte Kampfplatte"
+],
+"1654": [
+"Emerald Scalemail",
+"Smaragdschuppenrüstung"
+],
+"1655": [
+"Emerald Laden Chain",
+"Smaragdbeladene Kettenrüstung"
+],
+"1656": [
+"Emerald Chainmail",
+"Smaragdkettenpanzer"
+],
+"1657": [
+"Emerald Leathers",
+"Smaragdlederrüstung"
+],
+"1658": [
+"Emerald Dreamkeeper Garb",
+"Tracht des Smaragdtraumhüters"
+],
+"1659": [
+"Emerald Watcher Vestments",
+"Gewänder des Smaragdwächters"
+],
+"1660": [
+"Emerald Enchanted Vestments",
+"Smaragdverzauberte Gewänder"
+],
+"1661": [
+"Emerald Woven Garb",
+"Smaragdgewebte Tracht"
+],
+"1662": [
+"Lawbringer Radiance",
+"Strahlen der Gerechtigkeit"
+],
+"1663": [
+"Nightslayer Battlearmor",
+"Sturmrüstung des Nachtmeuchlers"
+],
+"1664": [
+"Cenarion Eclipse",
+"Eklipse des Cenarius"
+],
+"1665": [
+"Knight-Lieutenant's Mail",
+"Panzerrüstung des Hauptmanns"
+],
+"1666": [
+"Wildheart Raiment",
+"Herz der Wildnis"
+],
+"1667": [
+"Feralheart Raiment",
+"Ungezähmtes Herz"
+],
+"1668": [
+"Beaststalker Armor",
+"Rüstung des Bestienjägers"
+],
+"1669": [
+"Beastmaster Armor",
+"Rüstung der Tierherrschaft"
+],
+"1670": [
+"Magister's Regalia",
+"Ornat des Magisters"
+],
+"1671": [
+"Sorcerer's Regalia",
+"Ornat der Zauberkünste"
+],
+"1672": [
+"Lightforge Armor",
+"Esse des Lichts"
+],
+"1673": [
+"Soulforge Armor",
+"Rüstung der Seelenschmiede"
+],
+"1674": [
+"Vestments of the Devout",
+"Gewänder des Gläubigen"
+],
+"1675": [
+"Vestments of the Virtuous",
+"Gewänder des Tugendhaften"
+],
+"1676": [
+"Darkmantle Armor",
+"Rüstung der Finsternis"
+],
+"1677": [
+"Shadowcraft Armor",
+"Rüstung der Schattenkunst"
+],
+"1678": [
+"The Elements",
+"Die Elemente"
+],
+"1679": [
+"The Five Thunders",
+"Die fünf Donner"
+],
+"1680": [
+"Dreadmist Raiment",
+"Nebel der Furcht"
+],
+"1681": [
+"Deathmist Raiment",
+"Roben des Todesnebels"
+],
+"1682": [
+"Battlegear of Valor",
+"Schlachtrüstung der Ehre"
+],
+"1698": [
+"Cenarion Eclipse",
+"Eklipse des Cenarius"
+],
+"1699": [
+"Cenarion Cunning",
+"Gerissenheit des Cenarius"
+],
+"1700": [
+"Cenarion Bounty",
+"Fülle des Cenarius"
+],
+"1701": [
+"Cenarion Rage",
+"Wut des Cenarius"
+],
+"1702": [
+"Giantstalker Pursuit",
+"Lohn des Riesenjägers"
+],
+"1703": [
+"Giantstalker Prowess",
+"Tapferkeit des Riesenjägers"
+],
+"1704": [
+"Arcanist Insight",
+"Einsicht des Arkanisten"
+],
+"1705": [
+"Arcanist Moment",
+"Augenblick des Arkanisten"
+],
+"1706": [
+"Lawbringer Mercy",
+"Gnade der Gerechtigkeit"
+],
+"1707": [
+"Lawbringer Radiance",
+"Strahlen der Gerechtigkeit"
+],
+"1708": [
+"Lawbringer Will",
+"Wille der Gerechtigkeit"
+],
+"1709": [
+"Dawn Prophecy",
+"Prophezeiung der Morgendämmerung"
+],
+"1710": [
+"Twilight Prophecy",
+"Prophezeiung des Zwielichts"
+],
+"1711": [
+"Nightslayer Thrill",
+"Rausch des Nachtmeuchlers"
+],
+"1712": [
+"Nightslayer Battlearmor",
+"Sturmrüstung des Nachtmeuchlers"
+],
+"1713": [
+"Earthfury Relief",
+"Erleichterung der Erdenwut"
+],
+"1714": [
+"Earthfury Eruption",
+"Ausbruch der Erdenwut"
+],
+"1715": [
+"Earthfury Impact",
+"Einschlag der Erdenwut"
+],
+"1716": [
+"Earthfury Resolve",
+"Entschlossenheit der Erdenwut"
+],
+"1717": [
+"Corrupted Felheart",
+"Verderbtes Teufelsherz"
+],
+"1718": [
+"Wicked Felheart",
+"Sündhaftes Teufelsherz"
+],
+"1719": [
+"Immoveable Might",
+"Unbewegliche Macht"
+],
+"1720": [
+"Unstoppable Might",
+"Unaufhaltbare Macht"
+],
+"1721": [
+"Warlord's Battlegear",
+"Schlachtrüstung des Kriegsfürsten"
+],
+"1722": [
+"Warlord's Sanctuary",
+"Zierrat des Kriegsfürsten"
+],
+"1723": [
+"Warlord's Wildhide",
+"Wildfell des Kriegsfürsten"
+],
+"1724": [
+"Warlord's Refuge",
+"Haingewand des Kriegsfürsten"
+],
+"1725": [
+"Warlord's Pursuit",
+"Lohn des Kriegsfürsten"
+],
+"1726": [
+"Warlord's Prowess",
+"Tapferkeit des Kriegsfürsten"
+],
+"1727": [
+"Warlord's Regalia",
+"Ornat des Kriegsfürsten"
+],
+"1728": [
+"Warlord's Raiment",
+"Gewandung des Kriegsfürsten"
+],
+"1729": [
+"Warlord's Investiture",
+"Würdengewand des Kriegsfürsten"
+],
+"1730": [
+"Warlord's Vestments",
+"Gewänder des Kriegsfürsten"
+],
+"1731": [
+"Warlord's Earthshaker",
+"Erderschütterer des Kriegsfürsten"
+],
+"1732": [
+"Warlord's Thunderfist",
+"Donnerfaust des Kriegsfürsten"
+],
+"1733": [
+"Warlord's Wartide",
+"Kriegsrausch des Kriegsfürsten"
+],
+"1734": [
+"Warlord's Threads",
+"Roben des Kriegsfürsten"
+],
+"1735": [
+"Field Marshal's Wildhide",
+"Wildfell des Feldmarschalls"
+],
+"1736": [
+"Field Marshal's Refuge",
+"Haingewand des Feldmarschalls"
+],
+"1737": [
+"Field Marshal's Sanctuary",
+"Zierrat des Feldmarschalls"
+],
+"1738": [
+"Field Marshal's Prowess",
+"Tapferkeit des Feldmarschalls"
+],
+"1739": [
+"Field Marshal's Pursuit",
+"Lohn des Feldmarschalls"
+],
+"1740": [
+"Field Marshal's Regalia",
+"Ornat des Feldmarschalls"
+],
+"1741": [
+"Field Marshal's Raiment",
+"Gewandung des Feldmarschalls"
+],
+"1742": [
+"Field Marshal's Investiture",
+"Würdengewand des Feldmarschalls"
+],
+"1743": [
+"Field Marshal's Vestments",
+"Gewänder des Feldmarschalls"
+],
+"1744": [
+"Field Marshal's Vindication",
+"Rechtschaffenheit des Feldmarschalls"
+],
+"1745": [
+"Field Marshal's Redemption",
+"Erlösung des Feldmarschalls"
+],
+"1746": [
+"Field Marshal's Threads",
+"Roben des Feldmarschalls"
+],
+"1747": [
+"Field Marshal's Battlegear",
+"Schlachtrüstung des Feldmarschalls"
+],
+"1748": [
+"Champion's Wildhide",
+"Wildfell des Feldherren"
+],
+"1749": [
+"Champion's Refuge",
+"Haingewand des Feldherren"
+],
+"1750": [
+"Champion's Sanctuary",
+"Zierrat des Feldherren"
+],
+"1751": [
+"Champion's Prowess",
+"Tapferkeit des Feldherren"
+],
+"1752": [
+"Champion's Pursuit",
+"Lohn des Feldherren"
+],
+"1753": [
+"Champion's Regalia",
+"Ornat des Feldherren"
+],
+"1754": [
+"Champion's Raiment",
+"Gewandung des Feldherren"
+],
+"1755": [
+"Champion's Investiture",
+"Würdengewand des Feldherren"
+],
+"1756": [
+"Champion's Vestments",
+"Gewänder des Feldherren"
+],
+"1757": [
+"Champion's Thunderfist",
+"Donnerfaust des Feldherren"
+],
+"1758": [
+"Champion's Wartide",
+"Kriegsrausch des Feldherren"
+],
+"1759": [
+"Champion's Earthshaker",
+"Erderschütterer des Feldherren"
+],
+"1760": [
+"Champion's Threads",
+"Roben des Feldherren"
+],
+"1761": [
+"Champion's Battlegear",
+"Schlachtrüstung des Feldherren"
+],
+"1762": [
+"Lieutenant Commander's Wildhide",
+"Wildfell des Feldkommandanten"
+],
+"1763": [
+"Lieutenant Commander's Refuge",
+"Haingewand des Feldkommandanten"
+],
+"1764": [
+"Lieutenant Commander's Sanctuary",
+"Zierrat des Feldkommandanten"
+],
+"1765": [
+"Lieutenant Commander's Prowess",
+"Tapferkeit des Feldkommandanten"
+],
+"1766": [
+"Lieutenant Commander's Pursuit",
+"Lohn des Feldkommandanten"
+],
+"1767": [
+"Lieutenant Commander's Regalia",
+"Ornat des Feldkommandanten"
+],
+"1768": [
+"Lieutenant Commander's Raiment",
+"Gewandung des Feldkommandanten"
+],
+"1769": [
+"Lieutenant Commander's Investiture",
+"Würdengewand des Feldkommandanten"
+],
+"1770": [
+"Lieutenant Commander's Vestments",
+"Gewänder des Feldkommandanten"
+],
+"1774": [
+"Lieutenant Commander's Threads",
+"Roben des Feldkommandanten"
+],
+"1775": [
+"Lieutenant Commander's Battlegear",
+"Schlachtrüstung des Feldkommandanten"
+],
+"1776": [
+"Lieutenant Commander's Redemption",
+"Erlösung des Feldkommandanten"
+],
+"1777": [
+"Lieutenant Commander's Vindication",
+"Rechtschaffenheit des Feldkommandanten"
+],
+"1778": [
+"Battlegear of Heroism",
+"Schlachtrüstung des Heldentums"
+],
+"1779": [
+"Core Hound's Call",
+"Ruf des Kernhunds"
+],
+"1780": [
+"Shard of the Gods",
+"Scherbe der Götter"
+],
+"1781": [
+"Spirit of Eskhandar",
+"Seele des Eskhandar"
+],
+"1782": [
+"The Postmaster",
+"Der Postmeister"
+],
+"1783": [
+"Spider's Kiss",
+"Kuss der Spinne"
+],
+"1784": [
+"Dal'Rend's Arms",
+"Dal'Rends Waffen"
+],
+"1785": [
+"Ironweave Battlesuit",
+"Eisengewebte Kampfrüstung"
+],
+"1786": [
+"Deathbone Guardian",
+"Wächter der Totengebeine"
+],
+"1787": [
+"Necropile Raiment",
+"Roben des Totenbeschwörers"
+],
+"1788": [
+"Bloodmail Regalia",
+"Ornat des Blutpanzers"
+],
+"1789": [
+"Volcanic Armor",
+"Vulkanrüstung"
+],
+"1790": [
+"Blue Dragon Mail",
+"Blauer Drachenschuppenpanzer"
+],
+"1791": [
+"Green Dragon Mail",
+"Grüner Drachenschuppenpanzer"
+],
+"1792": [
+"Black Dragon Mail",
+"Schwarzer Drachenschuppenpanzer"
+],
+"1793": [
+"Devilsaur Armor",
+"Teufelsaurierrüstung"
+],
+"1795": [
+"Zanzil's Concentration",
+"Zanzils Konzentration"
+],
+"1796": [
+"Prayer of the Primal",
+"Gebet der Uralten"
+],
+"1797": [
+"Major Mojo Infusion",
+"Kraft des Mojo"
+],
+"1798": [
+"Primal Blessing",
+"Ursegen"
+],
+"1799": [
+"Overlord's Resolution",
+"Erlass des Oberherren"
+],
+"1800": [
+"The Twin Blades of Hakkari",
+"Die Zwillingsklingen von Hakkari"
+],
+"1801": [
+"Eclipse of Stormrage",
+"Eklipse des Stormrage"
+],
+"1802": [
+"Bounty of Stormrage",
+"Beute des Stormrage"
+],
+"1803": [
+"Cunning of Stormrage",
+"Gerissenheit des Stormrage"
+],
+"1804": [
+"Fury of Stormrage",
+"Furor des Stormrage"
+],
+"1805": [
+"Dragonstalker's Pursuit",
+"Streben des Drachenjägers"
+],
+"1806": [
+"Dragonstalker's Prowess",
+"Tüchtigkeit des Drachenjägers"
+],
+"1807": [
+"Netherwind Insight",
+"Einsicht des Netherwinds"
+],
+"1808": [
+"Netherwind Moment",
+"Moment des Netherwinds"
+],
+"1809": [
+"Merciful Judgement",
+"Gnädiges Richturteil"
+],
+"1810": [
+"Radiant Judgement",
+"Strahlendes Richturteil"
+],
+"1811": [
+"Wilfull Judgement",
+"Eigenwilliges Richturteil"
+],
+"1812": [
+"Dawn of Transcendence",
+"Morgendämmerung der Erhabenheit"
+],
+"1813": [
+"Twilight of Transcendence",
+"Zwielicht der Erhabenheit"
+],
+"1814": [
+"Bloodfang Thrill",
+"Blutfangnervenkitzel"
+],
+"1815": [
+"Bloodfang Battlearmor",
+"Blutfangkampfrüstung"
+],
+"1816": [
+"Relief of the Ten Storms",
+"Linderung der zehn Stürme"
+],
+"1817": [
+"Eruption of the Ten Storms",
+"Ausbruch der zehn Stürme"
+],
+"1818": [
+"Impact of the Ten Storms",
+"Einfluss der zehn Stürme"
+],
+"1819": [
+"Resolve of the Ten Storms",
+"Entschlossenheit der zehn Stürme"
+],
+"1820": [
+"Corrupted Nemesis",
+"Verderbte Nemesis"
+],
+"1821": [
+"Wicked Nemesis",
+"Niederträchtige Nemesis"
+],
+"1822": [
+"Immoveable Wrath",
+"Unbeweglicher Zorn"
+],
+"1823": [
+"Unstoppable Wrath",
+"Unaufhaltsamer Zorn"
+],
+"1824": [
+"Haruspex's Garb",
+"Gewand des Haruspex"
+],
+"1825": [
+"Predator's Armor",
+"Rüstung des Raubtiers"
+],
+"1826": [
+"Illusionist's Attire",
+"Roben des Illusionisten"
+],
+"1827": [
+"Freethinker's Armor",
+"Rüstung des Freidenkers"
+],
+"1828": [
+"Confessor's Raiment",
+"Gewandung des Glaubenshüters"
+],
+"1829": [
+"Madcap's Outfit",
+"Rüstzeug des Wildfangs"
+],
+"1830": [
+"Augur's Regalia",
+"Ornat des Weissagers"
+],
+"1831": [
+"Demoniac's Threads",
+"Roben des Besessenen"
+],
+"1832": [
+"Vindicator's Battlegear",
+"Schlachtrüstung des Vollstreckers"
+],
+"1835": [
+"Genesis Bounty",
+"Gabe der Genesis"
+],
+"1836": [
+"Genesis Eclipse",
+"Eklipse der Genesis"
+],
+"1837": [
+"Genesis Fury",
+"Zorn der Genesis"
+],
+"1838": [
+"Genesis Cunning",
+"Gerissenheit der Genesis"
+],
+"1839": [
+"Striker's Pursuit",
+"Streben des Hetzers"
+],
+"1840": [
+"Striker's Prowess",
+"Leistungsfähigkeit des Hetzers"
+],
+"1841": [
+"Enigma Insight",
+"Eingebung des Mysteriums"
+],
+"1842": [
+"Enigma Moment",
+"Moment des Mysteriums"
+],
+"1843": [
+"Avenger's Mercy",
+"Gnade des Rächers"
+],
+"1844": [
+"Avenger's Will",
+"Wille des Rächers"
+],
+"1845": [
+"Avenger's Radiance",
+"Strahlen des Rächers"
+],
+"1846": [
+"Dawn of the Oracle",
+"Dämmerung des Orakels"
+],
+"1847": [
+"Twilight of the Oracle",
+"Zwilicht des Orakels"
+],
+"1848": [
+"Deathdealer's Thrill",
+"Rausch des Todesboten"
+],
+"1849": [
+"Deathdealer's Battlearmor",
+"Sturmrüstung des Todesboten"
+],
+"1850": [
+"Stormcaller's Relief",
+"Linderung des Sturmrufers"
+],
+"1851": [
+"Stormcaller's Eruption",
+"Eruption des Sturmrufers"
+],
+"1852": [
+"Stormcaller's Resolve",
+"Entschlossenheit des Sturmrufers"
+],
+"1853": [
+"Stormcaller's Impact",
+"Einschlag des Sturmrufers"
+],
+"1854": [
+"Doomcaller's Corruption",
+"Verderbnis des Verdammnisrufers"
+],
+"1855": [
+"Doomcaller's Malevolence",
+"Böswilligkeit des Verdammnisrufers"
+],
+"1856": [
+"Conqueror's Advance",
+"Vorstoß des Eroberers"
+],
+"1857": [
+"Conqueror's Bulwark",
+"Bollwerk des Eroberers"
+],
+"1858": [
+"Symbols of Unending Life",
+"Symbole des endlosen Lebens"
+],
+"1859": [
+"Trappings of the Unseen Path",
+"Zierat des unsichtbaren Pfads"
+],
+"1860": [
+"Trappings of Vaulted Secrets",
+"Zierat der behüteten Geheimnisse"
+],
+"1861": [
+"Battlegear of Eternal Justice",
+"Schlachtrüstung der ewigen Gerechtigkeit"
+],
+"1862": [
+"Finery of Infinite Wisdom",
+"Pracht der unendlichen Weisheit"
+],
+"1863": [
+"Emblems of Veiled Shadows",
+"Embleme der Schattenschleier"
+],
+"1864": [
+"Gift of the Gathering Storm",
+"Gabe der aufziehenden Stürme"
+],
+"1865": [
+"Implements of Unspoken Names",
+"Ritualroben der ungesagten Namen"
+],
+"1866": [
+"Battlegear of Unyielding Strength",
+"Schlachtrüstung der unnachgiebigen Stärke"
+],
+"1881": [
+"Kharon's Decree",
+"Kharons Erlass"
+],
+"1882": [
+"Dreadnaught's Battlegear",
+"Schlachtrüstung des Schreckenspanzers"
+],
+"1883": [
+"Dreadnaught's Warplate",
+"Kriegsplatte des Schreckenspanzers"
+],
+"1884": [
+"Plagueheart Stitchings",
+"Nähte des verseuchten Herzens"
+],
+"1885": [
+"Plagueheart Raiment",
+"Roben des verseuchten Herzens"
+],
+"1886": [
+"The Earthshatterer's Resolve",
+"Entschluss des Erdspalters"
+],
+"1887": [
+"The Earthshatterer",
+"Der Erdspalter"
+],
+"1888": [
+"The Earthshatterer's Rage",
+"Zorn des Erdspalters"
+],
+"1889": [
+"The Earthshatterer's Storm",
+"Sturm des Erdspalters"
+],
+"1890": [
+"Bonescythe Leathers",
+"Lederrüstung der Knochensense"
+],
+"1891": [
+"Bonescythe Armor",
+"Rüstung der Knochensense"
+],
+"1892": [
+"Vestments of Faith",
+"Gewänder des Glaubens"
+],
+"1893": [
+"Raiments of Faith",
+"Gewandung des Glaubens"
+],
+"1894": [
+"Redemption Bulwark",
+"Bollwerk der Erlösung"
+],
+"1895": [
+"Redemption Armor",
+"Rüstung der Erlösung"
+],
+"1896": [
+"Redemption Warplate",
+"Kriegsplatte der Erlösung"
+],
+"1897": [
+"Frostfire Vestments",
+"Frostfeuergewänder"
+],
+"1898": [
+"Frostfire Regalia",
+"Frostfeuerornat"
+],
+"1899": [
+"Cryptstalker Armor",
+"Rüstung des Gruftpirschers"
+],
+"1900": [
+"Cryptstalker Prowess",
+"Tapferkeit des Gruftpirschers"
+],
+"1901": [
+"Dreamwalker Guardian",
+"Traumwandlerwächter"
+],
+"1902": [
+"Dreamwalker Raiment",
+"Gewandung des Traumwandlers"
+],
+"1903": [
+"Dreamwalker Ferocity",
+"Wildheit des Traumwandlers"
+],
+"1904": [
+"Dreamwalker Eclipse",
+"Sonnenfinsternis des Traumwandlers"
+],
+"1905": [
+"Undead Slayer's Armor",
+"Rüstung des Untotenschlächters"
+],
+"1906": [
+"Garb of the Undead Slayer",
+"Gewand des Untotenschlächters"
+],
+"1907": [
+"Battlegear of Undead Slaying",
+"Schlachtrüstung des Untotenschlachtens"
+],
+"1908": [
+"Regalia of Undead Cleansing",
+"Ornat der Untotenbekämpfung"
+],
+"1909": [
+"Battlegear of Undead Warding",
+"Schlachtrüstung des Untotenschutzes"
+],
+"1910": [
+"Battlegear of Undead Purification",
+"Schlachtrüstung der Untotenläuterung"
+],
+"1911": [
+"Garb of the Undead Cleansing",
+"Gewand der Untotenbekämpfung"
+],
+"1912": [
+"Garb of the Undead Warder",
+"Gewand des Untotenschützers"
+],
+"1913": [
+"Garb of the Undead Purifier",
+"Gewand des Untotenläuterers"
+],
+"1914": [
+"Undead Cleanser's Armor",
+"Rüstung des Untotenbekämpfers"
+],
+"1915": [
+"Undead Purifier's Armor",
+"Rüstung des Untotenläuterers"
+],
+"1916": [
+"Undead Warder's Armor",
+"Rüstung des Untotenschützers"
+],
+"1917": [
+"Regalia of Undead Purification",
+"Ornat der Untotenläuterung"
+],
+"1918": [
+"Regalia of Undead Warding",
+"Ornat des Untotenschutzes"
+],
+"1932": [
+"Lightbreaker's Warplate",
+"Kriegsplatte des Lichtbrechers"
+],
+"1933": [
+"Lightbreaker's Battlegear",
+"Schlachtrüstung des Lichtbrechers"
+],
+"1934": [
+"Duskwraith Armor",
+"Rüstung des Dämmergeistes"
+],
+"1935": [
+"Duskwraith Leathers",
+"Leder des Dämmergeistes"
+],
+"1936": [
+"Dawnstalker Prowess",
+"Tapferkeit des Dämmerpirschers"
+],
+"1937": [
+"Dawnstalker Armor",
+"Rüstung des Dämmerpirschers"
+],
+"1938": [
+"Raiments of Revelation",
+"Kleider der Offenbarung"
+],
+"1939": [
+"Vestments of Revelation",
+"Gewänder der Offenbarung"
+],
+"1940": [
+"Inquisition Warplate",
+"Kriegsplatte der Inquisition"
+],
+"1941": [
+"Inquisition Armor",
+"Rüstung der Inquisition"
+],
+"1942": [
+"Inquisition Bulwark",
+"Bollwerk der Inquisition"
+],
+"1943": [
+"Fireleaf Regalia",
+"Feuerlaubornat"
+],
+"1944": [
+"Fireleaf Vestments",
+"Feuerlaubgewänder"
+],
+"1945": [
+"Waywatcher Ferocity",
+"Wildheit des Wegbehüters"
+],
+"1946": [
+"Waywatcher Eclipse",
+"Finsternis des Wegbehüters"
+],
+"1947": [
+"Waywatcher Raiment",
+"Kleider des Wegbehüters"
+],
+"1948": [
+"Waywatcher Guardian",
+"Schutz des Wegbehüters"
+],
+"1949": [
+"The Soulcrusher's Resolve",
+"Entschlossenheit des Seelenbrechers"
+],
+"1950": [
+"The Soulcrusher",
+"Der Seelenbrecher"
+],
+"1951": [
+"The Soulcrusher's Rage",
+"Zorn des Seelenbrechers"
+],
+"1952": [
+"The Soulcrusher's Storm",
+"Sturm des Seelenbrechers"
+],
+"1953": [
+"Heretic Stitchings",
+"Nähte des Häretikers"
+],
+"1954": [
+"Heretic Raiment",
+"Kleider des Häretikers"
+],
+"1955": [
+"Fallen Regality",
+"Gefallene Königswürde"
+],
+"1956": [
+"Tools of the Nathrezim",
+"Werkzeuge der Nathrezim"
+],
+"1959": [
+"Hack and Smash",
+"Hacken und Schmettern"
+],
+"1963": [
+"Inquisition Shockplate",
+"Schockplatte der Inquisition"
+],
+"1968": [
+"Blessed Plate",
+"Gesegnete Plattenrüstung"
+],
+"1969": [
+"Goliaths' Adaptive Garments",
+"Goliaths adaptive Gewänder"
+],
+"1972": [
+"Stormcloth Regalia",
+"Sturmstoffornat"
+],
+"2071": [
+"Teachings of the Furbolgs",
+"Lehren der Furbolgs"
+],
+"2072": [
+"Champion's Investiture",
+"Würdengewand des Feldherrn"
+],
+"2073": [
+"Warlord's Investiture",
+"Würdengewand des Kriegsfürsten"
+],
+"2074": [
+"Field Marshal's Investiture",
+"Würdengewand des Feldmarschalls"
+],
+"2075": [
+"Lieutenant Commander's Investiture",
+"Würdengewand des Feldkommandanten"
+],
+"2076": [
+"Warlord's Refuge",
+"Zuflucht des Kriegsfürsten"
+],
+"2077": [
+"Field Marshal's Refuge",
+"Zuflucht des Feldmarschalls"
+],
+"2078": [
+"Field Marshal's Wildhide",
+"Wildfell des Feldmarschalls"
+],
+"2079": [
+"Warlord's Wildhide",
+"Wildfell des Kriegsfürsten"
+],
+"2080": [
+"Champion's Wildhide",
+"Wildfell des Feldherrn"
+],
+"2081": [
+"Lieutenant Commander's Wildhide",
+"Wildfell des Feldkommandanten"
+],
+"2082": [
+"Champion's Aegis",
+"Aegis des Feldherrn"
+],
+"2083": [
+"Warlord's Aegis",
+"Aegis des Kriegsfürsten"
+],
+"2084": [
+"Champion's Vindication",
+"Rechtschaffenheit des Champions"
+],
+"2085": [
+"Warlord's Vindication",
+"Rechtschaffenheit des Kriegsfürsten"
+],
+"2086": [
+"Lieutenant Commander's Vindication",
+"Rechtschaffenheit des Feldkommandanten"
+],
+"2087": [
+"Field Marshal's Vindication",
+"Rechtschaffenheit des Feldmarschalls"
+],
+"2088": [
+"Lieutenant Commander's Earthshaker",
+"Erderschütterer des Feldkommandanten"
+],
+"2089": [
+"Field Marshal's Earthshaker",
+"Erderschütterer des Feldmarschalls"
+],
+"2090": [
+"Champion's Wartide",
+"Kriegsrausch des Feldherrn"
+],
+"2091": [
+"Warlord's Wartide",
+"Kriegsrausch des Kriegsfürsten"
+],
+"2092": [
+"Lieutenant Commander's Wartide",
+"Kriegsrausch des Feldkommandanten"
+],
+"2093": [
+"Field Marshal's Wartide",
+"Kriegsrausch des Feldmarschalls"
+],
+"2094": [
+"Champion's Thunderfist",
+"Donnerfaust des Feldherrn"
+],
+"2095": [
+"Warlord's Thunderfist",
+"Donnerfaust des Kriegsfürsten"
+],
+"2096": [
+"Lieutenant Commander's Thunderfist",
+"Donnerfaust des Feldkommandanten"
+],
+"2097": [
+"Field Marshal's Thunderfist",
+"Donnerfaust des Feldmarschalls"
+],
+"2098": [
+"Manaflare Regalia",
+"Manaflammenornat"
+],
+"2099": [
+"Grimstitch Armor",
+"Grimmstichrüstung"
+],
+"2100": [
+"Demonheart Raiment",
+"Dämonenherzgewandung"
+],
+"2101": [
+"Wildstalker Armor",
+"Rüstung des Wildpirschers"
+],
+"2102": [
+"Battlegear of Glory",
+"Schlachtrüstung des Ruhms"
+],
+"2103": [
+"Battleplate of Glory",
+"Kampfplatte des Ruhms"
+],
+"2104": [
+"Vestments of Conviction",
+"Gewänder der Überzeugung"
+],
+"2105": [
+"Raiments of Conviction",
+"Gewandung der Überzeugung"
+],
+"2106": [
+"Justice Battlegear",
+"Schlachtrüstung der Gerechtigkeit"
+],
+"2107": [
+"Justice Armor",
+"Rüstung der Gerechtigkeit"
+],
+"2108": [
+"Justice Battleplate",
+"Kampfplatte der Gerechtigkeit"
+],
+"2109": [
+"The Spiritcaller",
+"Der Geistrufer"
+],
+"2110": [
+"The Spiritcaller's Rage",
+"Wut des Geistrufers"
+],
+"2111": [
+"The Spiritcaller's Storm",
+"Sturm des Geistrufers"
+],
+"2112": [
+"Grovekeeper Raiment",
+"Gewandung des Hainhüters"
+],
+"2113": [
+"Grovekeeper Rage",
+"Wut des Hainhüters"
+],
+"2114": [
+"Grovekeeper Eclipse",
+"Finsternis des Hainhüters"
+],
+"2115": [
+"Grovekeeper Ferocity",
+"Wildheit des Hainhüters"
+],
+"2130": [
+"Rider of the Plaguelands",
+"Reiter der Pestländer"
+],
+"2131": [
+"Partners in Crime",
+"Komplizen"
+],
+"2132": [
+"Blessing of Kalimdor",
+"Segen von Kalimdor"
+],
+"2133": [
+"Rotmender's Raiment",
+"Gewandung des Fäulnisheilers"
+],
+"2134": [
+"Violet Sorcerer's Vestments",
+"Gewänder des purpurnen Zauberers"
+],
+"2135": [
+"Krol'dok Battlegear",
+"Schlachtrüstung von Krol'Dok"
+],
+"2136": [
+"Defias Enforcer's Garb",
+"Gewänder des Vollstreckers der Defias"
+],
+"2138": [
+"Arcanist Regalia",
+"Ornat des Arkanisten"
+],
+"2139": [
+"Felheart Raiment",
+"Teufelsherzroben"
+],
+"2140": [
+"Vestments of Prophecy",
+"Gewänder der Prophezeiung"
+],
+"2141": [
+"Nightslayer Armor",
+"Rüstung des Nachtmeuchlers"
+],
+"2142": [
+"Cenarion Raiment",
+"Gewänder des Cenarius"
+],
+"2143": [
+"The Earthfury",
+"Die Erdenwut"
+],
+"2144": [
+"Giantstalker Armor",
+"Rüstung des Riesenjägers"
+],
+"2145": [
+"Lawbringer Armor",
+"Rüstung des Rechtbringers"
+],
+"2146": [
+"Battlegear of Might",
+"Schlachtrüstung der Macht"
+]
+}
+}

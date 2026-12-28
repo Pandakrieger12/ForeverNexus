@@ -1,20 +1,60 @@
-# Architektur der Alpha
+# Architektur
 
-[Zur Übersicht](../README.md) · v0.1.0-alpha · 28.12.2026
+[Zur Übersicht](../README.md) · v0.2.0-alpha · 28.12.2026
 
-## Implementierte Bausteine
+## Aufbau
 
-- [ForeverNexus](../addon/ForeverNexus/) lädt zuerst den Kern. Die Lua-Dateien teilen den privaten Namensraum des Add-ons. Der Ereignisverteiler behandelt registrierte Funktionen getrennt. Das Debugprotokoll hält höchstens 40 Einträge im Arbeitsspeicher.
-- [Core.lua](../addon/ForeverNexus/Core.lua) verwaltet Fachmodule, Konfiguration und Migration. Das Modul Items kann deaktiviert werden. Einstellungen und Status bleiben zugänglich. Zusätzliche interne Quellenanbieter können über `N.provider` einen Hinweis pro ID ergänzen. Die Alpha hat keine Abhängigkeit von Drittanbieter-Add-ons.
-- Die accountweite Variable `ForeverNexusDB` enthält Fensterposition relativ zum UI-Elternrahmen, Skalierung, Minimap-Position, Sprache, Optionen und Standardfilter. `ForeverNexusCharacter` enthält die Favoriten des aktuellen Charakters. Schema 1 übernimmt ältere Sprachangaben aus `locale`. Neuere Schemata werden nur über temporäre Kopien gelesen.
-- [Character.lua](../addon/ForeverNexus/Character.lua) aktualisiert das Profil bei Anmeldung, Weltwechsel, Ausrüstungs-, Fertigkeits- und Stufenänderungen sowie nach dem Kampf. Keine gespeicherten Inventar- oder Charakterhistorien.
-- [ForeverNexus_Data](../addon/ForeverNexus_Data/) wird über `C_AddOns.LoadAddOn` beim ersten Öffnen des Katalogs geladen. Der Generator erzeugt XML, Katalogblöcke und Indizes. `ForeverNexusData` wird erst nach abgeschlossener Initialisierung und Schemaprüfung verwendet. Einmal geladene Daten bleiben bis zum Neuladen der UI im Speicher.
-- [Catalogue.lua](../addon/ForeverNexus/Catalogue.lua) nutzt direkten ID-Zugriff und vorberechnete Reihenfolgen für ID, zwei Namenssprachen, Qualität, Stufen und Verkaufswert. Die Teilwortsuche durchsucht lokal normalisierte Texte. Der Cache enthält maximal einen Suchstring pro Eintrag. Neue Eingaben ersetzen laufende Aufträge. Pro Frame verarbeitet ein Auftrag höchstens 900 Kandidaten und prüft nach je 64 Kandidaten das Zeitbudget von 1,8 ms, sofern die Messfunktion vorhanden ist.
-- [UI.xml](../addon/ForeverNexus/UI.xml) lädt Widgets, Browser und Fenster. Neun wiederverwendbare Zeilen begrenzen die Anzahl der UI-Objekte. Die Detailansicht verbindet die Quelldaten mit Clientinformationen. Native Item-Abfragen betreffen die aktuelle Auswahl, sichtbare Tooltips und Ausrüstung. Suchläufe lösen keine serverseitigen Massenscans aus.
+| Datei | Aufgabe |
+| --- | --- |
+| [Core.lua](../addon/ForeverNexus/Core.lua) | Einstellungen, Migration, Profile, Module, Ereignisse, Fehlerprotokoll |
+| [Locale.lua](../addon/ForeverNexus/Locale.lua) | Texte in Deutsch und Englisch, Anmeldung weiterer Sprachen |
+| [Store.lua](../addon/ForeverNexus/Store.lua) | Datenpakete laden, Verweise lesen, Suche, Filter, Favoriten, Beute- und Farmauswertung, Questreihen |
+| [Character.lua](../addon/ForeverNexus/Character.lua), [Progress.lua](../addon/ForeverNexus/Progress.lua) | Charakterprofil, Queststatus, gelernte Rezepte |
+| [Compat.lua](../addon/ForeverNexus/Compat.lua) | Optionale Add-ons erkennen und kapseln |
+| [Map.lua](../addon/ForeverNexus/Map.lua) | Wegpunkte und Markierungen auf der Weltkarte |
+| [Theme.lua](../addon/ForeverNexus/Theme.lua) | Farben, Schriften, Rahmen |
+| [Describe.lua](../addon/ForeverNexus/Describe.lua) | Datensätze in Anzeigeeinträge übersetzen, ohne Frames |
+| [Flow.lua](../addon/ForeverNexus/Flow.lua), [Widgets.lua](../addon/ForeverNexus/Widgets.lua) | Wiederverwendbare Bedienelemente und Darstellung der Einträge |
+| [Browser.lua](../addon/ForeverNexus/Browser.lua), [Window.lua](../addon/ForeverNexus/Window.lua) | Listen, Filter, Fenster, Navigation, Verlauf |
+| [Settings.lua](../addon/ForeverNexus/Settings.lua), [Setup.lua](../addon/ForeverNexus/Setup.lua) | Einstellungen, Einrichtungsassistent, neue Charaktere, Neuerungen |
+| [Tooltip.lua](../addon/ForeverNexus/Tooltip.lua), [Main.lua](../addon/ForeverNexus/Main.lua) | Tooltip-Zusatz, Modulliste, Start, Befehle |
+
+**Daten.** Drei Pakete laden erst bei Bedarf über `C_AddOns.LoadAddOn`: `ForeverNexus_Data` mit Gegenständen und Rezepten, `ForeverNexus_World` mit NPCs, Objekten, Dungeons und Zonen, `ForeverNexus_Quests` mit Quests. Beziehungen sind kompakte Zeichenketten wie `n103:3:4`, die erst beim Anzeigen zerlegt werden. Der [Build](../tools/build.py) prüft jeden Verweis und jede Position und berechnet Rückverweise, Folgequests und Zonenlisten.
+
+**Suche.** Vorberechnete Reihenfolgen ersetzen das Sortieren im Spiel. Eine Suche verarbeitet pro Frame höchstens 900 Kandidaten und bricht nach etwa 1,8 ms ab. Eine neue Eingabe ersetzt die laufende Suche. Normalisierte Namen bleiben im Speicher und werden beim Sprachwechsel verworfen.
+
+**Darstellung.** Details, Einstellungen, Assistent und Neuerungen liefern nur Listen von Einträgen. Flow.lua zeichnet sie mit wiederverwendeten Elementen. Neue Ansichten brauchen deshalb keine eigenen Frames.
+
+**Karte.** Das Add-on meldet bei `WorldMapFrame` einen eigenen Datenanbieter an, sobald die Karte erstmals geöffnet wird. Pro Karte gibt es höchstens 350 Markierungen. Wegpunkte gehen an Polestar, TomTom oder die Spielkarte. Der Charakter wird nicht bewegt.
+
+**Hintergrundarbeit.** Bei geschlossenem Fenster laufen keine Zeitgeber. Ereignisfolgen werden zusammengefasst. Tooltips laden keine Datenpakete.
+
+## Verbindliche Regeln für spätere Phasen
+
+- **Theme.** Farben, Schriften und Rahmen nur über `N.theme` und dessen Rollen beziehen. Keine festen Farben in Modulen. Jede Textrolle muss in allen fünf Themes mindestens 4,5:1 Kontrast haben. Ein Test prüft das.
+- **Module.** Neue Funktionen mit `N.module(key, {since="0.3.0"})` anmelden und die Texte `mod_<key>` und `mod_<key>_tip` ergänzen. Sie erscheinen dann automatisch in Einstellungen, Assistent und Neuerungen.
+- **Assistent.** Neue Schritte mit `D.step(key, since, build)` anmelden. Wer schon eingerichtet hat, sieht nur Schritte, die neuer als seine letzte Einrichtung sind.
+- **Einstellungen.** Neue Optionen in `N.defaults()` eintragen. Bestehende Profile erhalten den Standardwert, vorhandene Werte bleiben.
+- **Neuerungen.** [data/changelog.json](../data/changelog.json) ist die einzige Quelle. Der Build erzeugt daraus das Fenster im Spiel und `CHANGELOG.md`. `kind` entscheidet: `major` öffnet ein Fenster, `minor` und `bugfix` schreiben nur eine Chatzeile.
+- **Sprachen.** Jeder Text braucht Deutsch und Englisch. Weitere Sprachen kommen mit einem Aufruf von `N.locale` hinzu.
+
+## Speicherstände
+
+`ForeverNexusDB` enthält die Kontoeinstellungen, die letzte eingerichtete und gesehene Version und je Charakter optional eigene Einstellungen. `ForeverNexusCharacter` enthält Favoriten, gelernte Rezepte, Spielstil und Ziele. Schema 2 übernimmt Stände aus Schema 1. Neuere Schemata werden nur gelesen und nie überschrieben.
+
+## Oberfläche und Designrecherche
+
+Grundlage war der [UI-Export des Forever-Clients](https://github.com/Gethe/wow-ui-source/tree/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns). Klassische Fenster nutzen dunkle Holz- und Ledertöne, goldene Überschriften, Pergament für lange Texte und die Titelschrift der Questanzeige. Forever ergänzt schmale Metallrahmen mit Eckornamenten auf fast schwarzem Grund.
+
+- **WoW Classic** nutzt den Dialograhmen und das Pergament des Clients.
+- **WoW Forever** nutzt das Rahmenlayout „Dialog“ des Clients.
+- **Nexus Modern**, **Minimal Dark** und **High Contrast** kommen ohne Spielgrafiken aus.
+
+Spielgrafiken werden nur über ihre Namen im Client angesprochen und nicht mitgeliefert. Fehlen sie, zeichnet das Add-on einfache Rahmen. Aufbau und Symbole sind eigene Entwürfe.
 
 ## Langfristiges Zielbild
 
-Die folgenden Abgrenzungen gelten als Entwurf für die späteren Fachmodule. Assistent, Kartensystem und weitere Charaktere gehören noch nicht zur Alpha.
+Die folgenden Abgrenzungen gelten als Entwurf für die späteren Fachmodule. Klassenassistent, Wirtschaft und charakterübergreifende Verwaltung gehören noch nicht zur Alpha.
 
 ## Verantwortlichkeiten im Spiel
 

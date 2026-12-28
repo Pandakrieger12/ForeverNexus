@@ -9,10 +9,11 @@ import re
 import secrets
 import zipfile
 
-from build import ROOT, VERSION
+from build import PACKS, ROOT, VERSION
 
 GAME = "1.60.1"
 INTERFACE = 16001
+FOLDERS = {"ForeverNexus", *(p[0] for p in PACKS)}
 ORIGINAL = "abd8ca355b0255c388b4f4e29b8d93414f3d40cd333c8f646ee3929e93c7a00b"
 WARNING = ("Early alpha test build. In-game verification is pending. "
            "Published on the Beta channel for testing in the CurseForge app. "
@@ -28,15 +29,17 @@ def package(version, path):
     if version == "0.1.0-alpha" and digest != ORIGINAL:
         raise ValueError("This is not the approved v0.1.0-alpha archive")
     with zipfile.ZipFile(path) as z:
-        if z.testzip() or {n.split('/')[0] for n in z.namelist()} != {"ForeverNexus","ForeverNexus_Data"}:
+        folders = {n.split('/')[0] for n in z.namelist()}
+        if z.testzip() or folders != FOLDERS or any('..' in n.split('/') for n in z.namelist()):
             raise ValueError("Unexpected package structure")
-        for folder in ("ForeverNexus","ForeverNexus_Data"):
+        for folder in sorted(folders):
             lines = z.read(f"{folder}/{folder}.toc").decode().splitlines()
             if f"## Interface: {INTERFACE}" not in lines or f"## Version: {version}" not in lines:
                 raise ValueError("Wrong target or version")
         notes = z.read("ForeverNexus/CHANGELOG.md").decode()
     if not re.search(r"^## "+re.escape(version)+r"(?:\s|$)", notes, re.M):
         raise ValueError("Missing version in changelog")
+    notes = re.sub(r"<!--.*?-->\n*", "", notes)
     stage = "Early alpha" if "-alpha" in version else "Beta test"
     warning = WARNING if "-alpha" in version else "Beta test build for World of Warcraft Forever."
     return {

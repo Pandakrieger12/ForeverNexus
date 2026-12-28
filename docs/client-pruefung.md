@@ -4,7 +4,19 @@
 
 ## Gewählte Zielversion
 
-Die Alpha verwendet Interface 16001 für Forever 1.60.1. Der [Community-Datenstand](import.md) enthält eine Referenz für Build 71619. Darin wurden unter anderem die Rückgaben von `C_Item.GetItemInfo`, die Cache-Prüfung, `C_PlayerInfo.CanUseItem`, die Ereignisse für Itemdaten und Ausrüstung sowie `C_AddOns.LoadAddOn` geprüft. Der [Forever-UI-Export](https://github.com/Gethe/wow-ui-source/tree/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns) verwendet unter anderem `GetProfessions` und `GetProfessionInfo` im Berufe-Fenster und `C_SkillInfo` in der Fertigkeitsanzeige. Lokalisierte Clienttexte erscheinen in der Sprache des Spiels. Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md).
+Die Alpha verwendet Interface 16001 für Forever 1.60.1. Alle genutzten Funktionen wurden in der API-Referenz für Build 71619 und im [Forever-UI-Export](https://github.com/Gethe/wow-ui-source/tree/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns) nachgeschlagen. Das belegt ihre Existenz, nicht ihr Verhalten im laufenden Spiel.
+
+| Bereich | Genutzte Schnittstelle | Ersatz bei Ausfall |
+| --- | --- | --- |
+| Weltkarte | `WorldMapFrame:AddDataProvider`, `MapCanvasPinMixin` | Position als Text |
+| Wegpunkte | `C_Map.SetUserWaypoint`, `C_SuperTrack`, TomTom `AddWaypoint`, Polestar `Nav.API.Navigate` | Position im Chat |
+| Quests | `C_QuestLog.IsOnQuest`, `IsComplete`, `IsQuestFlaggedCompleted` | Status bleibt weg |
+| Rezepte | `C_TradeSkillUI.GetAllRecipeIDs`, `GetRecipeInfo` | Hinweis, das Berufsfenster zu öffnen |
+| Tooltips | `TooltipDataProcessor.AddTooltipPostCall` | Zusatzzeile entfällt |
+| Spezialisierung | `C_SpecializationInfo.GetSpecialization`, `GetSpecializationInfo` | Bleibt auf automatisch |
+| Design | `CreateFont`, `BackdropTemplate`, `NineSliceUtil`, Atlas `QuestBG-Parchment` | Einfacher Rahmen, Papierfarbe |
+
+Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md).
 
 ## Was bereits bekannt ist
 

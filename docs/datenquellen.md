@@ -6,9 +6,20 @@ Geprüft wurden öffentlich zugängliche Beschreibungen, Lizenzangaben und Nutzu
 
 ## Entscheidungen der Alpha
 
-Der [tatsächliche Import](import.md) verwendet die GPLv3-Kompilation von Fatedfr und CC-BY-4.0-Beobachtungen des Community Data Packs. Die jeweiligen Hinweise und Änderungen stehen in [NOTICE.md](../NOTICE.md) und im [Lizenzordner](../licenses/). Der eigene Code steht unter GPL-3.0-only. Für den Import sind keine Web-API-Schlüssel erforderlich. Aus den Rechten an der Datenbankzusammenstellung folgt keine eigenständige Lizenz für Blizzard-Spielinhalte. Eine verbindliche Klärung sämtlicher Rechte an jedem ursprünglichen Einzelfeld liegt nicht vor.
+Der [Import](import.md) verwendet weiterhin zwei Bestände: die GPLv3-Kompilation von Fatedfr und die CC-BY-4.0-Beobachtungen des Community Data Packs. Seit v0.2.0 kommen daraus auch NPCs, Objekte, Quests, Dungeons, Rezepte und Positionen. Hinweise und Änderungen stehen in [NOTICE.md](../NOTICE.md) und im [Lizenzordner](../licenses/). Der eigene Code steht unter GPL-3.0-only. Eine verbindliche Klärung sämtlicher Rechte an jedem ursprünglichen Einzelfeld liegt nicht vor.
 
-[LibDBIcon](https://www.curseforge.com/wow/addons/libdbicon-1-0) listet eine Forever-Ausgabe. [Ace3](https://www.curseforge.com/wow/addons/ace3) und LibDBIcon nutzen Varianten der Ace3-Style-BSD-Lizenz mit [besonderen Weitergabebedingungen](https://www.curseforge.com/wow/addons/libdbicon-1-0/license). Für die Alpha reichen native Frames und Ereignisse aus. Es ist kein Bibliothekscode eingebettet. Eine Laufzeitkompatibilität dieser Alternativen ist nicht bestätigt.
+| Teilbestand | Umgang |
+| --- | --- |
+| Beobachtungen aus Forever | Übernommen und als beobachtet gekennzeichnet |
+| Forever-Angaben aus QuestieDB, AllTheThings und Clientdaten | Übernommen und als gelistet gekennzeichnet |
+| Händler und Belohnungen aus Classic-Quellen, die der Forever-Client kennt | Als „Referenz, unbestätigt“ gekennzeichnet |
+| Stichproben zur Beute aus Drop Tables (CC BY-SA 4.0) | Übernommen mit Funden und Proben. Gezählt sind Leichen und Behälter mit Beute |
+| Bosslisten aus AllTheThings (MIT) | Nur die Zuordnung, Chance immer unbekannt |
+| Dropraten von Classic-Servern | Ausgelassen |
+| Händlerdaten von Kovarel | Ausgelassen, weil die Genehmigung nur für ForeverDB gilt |
+| Vollständige Questtexte | Ausgelassen, nur die kurze Zielbeschreibung |
+
+Es ist kein Bibliothekscode eingebettet. Native Frames und Ereignisse reichen aus.
 
 ## Quellenbewertung
 

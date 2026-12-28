@@ -1,5 +1,23 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
+  <Frame name="ForeverNexusPinTemplate" mixin="ForeverNexusPinMixin" enableMouse="true" virtual="true">
+    <Size x="22" y="22"/>
+    <Layers>
+      <Layer level="ARTWORK">
+        <Texture parentKey="Shadow" setAllPoints="true"/>
+      </Layer>
+      <Layer level="OVERLAY">
+        <Texture parentKey="Texture">
+          <Size x="18" y="18"/>
+          <Anchors><Anchor point="CENTER"/></Anchors>
+        </Texture>
+      </Layer>
+    </Layers>
+  </Frame>
   <Script file="Widgets.lua"/>
+  <Script file="Flow.lua"/>
   <Script file="Browser.lua"/>
+  <Script file="Settings.lua"/>
   <Script file="Window.lua"/>
+  <Script file="Setup.lua"/>
+  <Script file="Tooltip.lua"/>
 </Ui>

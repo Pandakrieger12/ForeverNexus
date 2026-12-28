@@ -1,16 +1,17 @@
 local _, N = ...
-local U,L=N.ui,N.L
-local B=U.browser
-local w,h=1120,700
-local nav, settings, future={},{},{}
-local function position()
+local U, T, L = N.ui, N.theme, N.L
+local B, S = U.browser, U.settings
+local w, h = 1120, 700
+local nav, planned = {}, {}
+
+function U.place()
+    if not U.root then return end
     local c=N.cfg
     local W,H=UIParent:GetWidth(),UIParent:GetHeight()
-    local scale=math.min(c.scale,(W-16)/w,(H-16)/h)
-    local f=U.root
-    f:SetScale(math.max(.1,scale))
-    f:ClearAllPoints()
-    f:SetPoint("CENTER",UIParent,"CENTER",c.x*W/scale,c.y*H/scale)
+    local scale=math.max(.1,math.min(c.scale,(W-24)/w,(H-24)/h))
+    U.root:SetScale(scale)
+    U.root:ClearAllPoints()
+    U.root:SetPoint("CENTER",UIParent,"CENTER",c.x*W/scale,c.y*H/scale)
 end
 local function remember()
     U.root:StopMovingOrSizing()
@@ -18,10 +19,10 @@ local function remember()
     local scale=U.root:GetScale()
     N.cfg.x=x*scale/UIParent:GetWidth()-.5
     N.cfg.y=y*scale/UIParent:GetHeight()-.5
-    position()
+    U.place()
 end
 
-local function miniPosition()
+function U.placeMini()
     if not U.mini then return end
     U.mini:SetShown(N.cfg.minimap)
     local angle=math.rad(N.cfg.angle)
@@ -29,7 +30,7 @@ local function miniPosition()
     U.mini:SetPoint("CENTER",Minimap,"CENTER",math.cos(angle)*Minimap:GetWidth()/2,math.sin(angle)*Minimap:GetHeight()/2)
 end
 function U.minimap()
-    if not Minimap then return end
+    if not Minimap or U.mini then return end
     local b=CreateFrame("Button",nil,Minimap)
     U.mini=b
     b:SetSize(34,34)
@@ -45,105 +46,110 @@ function U.minimap()
             local cx,cy=Minimap:GetCenter()
             local scale=Minimap:GetEffectiveScale()
             N.cfg.angle=math.deg(math.atan2(y/scale-cy,x/scale-cx))
-            miniPosition()
+            U.placeMini()
         end)
     end)
     b:SetScript("OnDragStop",function(self) self:SetScript("OnUpdate",nil) end)
-    U.hint(b,function() return "Forever Nexus\n/fn · "..L("drag") end)
-    miniPosition()
+    U.hint(b,function() return "Forever Nexus","/fn  ·  "..L("drag") end)
+    U.placeMini()
 end
 
-local function config(parent)
-    local f=U.box("Frame",parent,193,78,910,605,U.panel)
-    U.settings=f
-    U.caption=U.text(f,28,21,840,35,"GameFontNormalLarge",U.gold)
-    local function action(k)
-        local c=N.cfg
-        if k=="language" then
-            c.language=({auto="deDE",deDE="enUS",enUS="auto"})[c.language] or "auto"
-        elseif k=="center" then c.x,c.y=0,0
-        elseif k=="save" then
-            c.filters=N.copy(N.filters)
-            print("Forever Nexus · "..L("saved"))
-        elseif k=="reset" then
-            for key,v in pairs(N.defaults()) do c[key]=v end
-            N.filters={}
-        elseif k=="minus" or k=="plus" then
-            c.scale=math.min(1.5,math.max(.65,c.scale+(k=="plus" and .05 or -.05)))
-        else c[k]=not c[k] end
-        N.enable("items",c.items)
-        miniPosition()
-        position()
-        U.show("settings")
-    end
-    for i,k in ipairs({"language","minimap","extended","debug","items","center","save","reset"}) do
-        settings[k]=U.button(f,28,67+(i-1)*49,407,39,function() action(k) end,"LEFT")
-    end
-    U.scale=U.text(f,28,465,270,33,"GameFontNormal",U.gold)
-    for i,k in ipairs({"minus","plus"}) do
-        local b=U.button(f,305+(i-1)*67,465,60,33,function() action(k) end)
-        b.label:SetText(i==1 and "–" or "+")
-    end
-    U.rect(f,460,60,1,462,U.line)
-    U.info=U.text(f,490,70,394,425,"GameFontHighlight",U.white)
-    U.info:SetJustifyV("TOP")
-    U.info:SetWordWrap(true)
-    U.info:SetSpacing(7)
-    U.credit=U.text(f,28,532,840,60,"GameFontHighlightSmall",U.muted)
-    U.credit:SetWordWrap(true)
-    U.credit:SetText("Forever Nexus  v"..N.version.."    ·    GPLv3\nForeverDB by Fatedfr    ·    WowAddons & community    ·    CC BY 4.0    ·    wowaddons.gg/data")
+-- History ----------------------------------------------------------------
+local trail, at = {}, 0
+U.trail = trail
+local function arrows()
+    U.state(U.backButton,false,at>1)
+    U.state(U.nextButton,false,at<#trail)
 end
+function U.track()
+    local last=trail[at]
+    if last and last.page==U.page and last.kind==B.kind and last.id==B.id then return end
+    -- A page without a chosen record is replaced instead of stacked.
+    if not (last and not last.id and last.page==U.page) then at=at+1 end
+    trail[at]={page=U.page,kind=B.kind,id=B.id}
+    for i=#trail,at+1,-1 do trail[i]=nil end
+    while #trail>50 do table.remove(trail,1) at=at-1 end
+    arrows()
+end
+function U.go(delta)
+    local e=trail[at+delta]
+    if not e then return end
+    at=at+delta
+    if e.page~=U.page then
+        B.kind,B.id=e.kind,e.id
+        U.show(e.page,true)
+    end
+    if U.pages[e.page] and e.id then B.select(e.kind,e.id,true) end
+    arrows()
+end
+function U.recent()
+    local out,seen={},{}
+    for i=#trail,1,-1 do
+        local e=trail[i]
+        if e.id then
+            local code=N.code(e.kind,e.id)
+            if not seen[code] then seen[code]=true out[#out+1]=code end
+        end
+    end
+    return out
+end
+
+-- Pages ------------------------------------------------------------------
 local function labels()
-    local p,c=N.player,N.cfg
-    for k,b in pairs(nav) do
-        b.label:SetText(L(k))
-        b.fill:SetColorTexture(unpack(U.page==k and U.active or U.panel))
-        b:SetEnabled(k=="settings" or c.items)
+    for i,b in ipairs(nav) do
+        b.label:SetText(L(b.page))
+        U.state(b,U.page==b.page)
     end
-    U.planned:SetText(L("later"))
-    for i,b in ipairs(future) do b:SetText("–  "..N.future[i][N.german() and 2 or 1]) end
+    local y=84
+    for _,b in ipairs(nav) do
+        if b.page~="settings" then
+            local on=U.available(b.page)
+            b:SetShown(on)
+            if on then
+                b:ClearAllPoints()
+                b:SetPoint("TOPLEFT",U.root,"TOPLEFT",15,-y)
+                y=y+40
+            end
+        end
+    end
+    y=y+14
+    U.planned:ClearAllPoints()
+    U.planned:SetPoint("TOPLEFT",U.root,"TOPLEFT",20,-y)
+    U.planned:SetText(L("planned"))
+    for i,t in ipairs(planned) do
+        t:ClearAllPoints()
+        t:SetPoint("TOPLEFT",U.root,"TOPLEFT",20,-(y+4+i*23))
+        t:SetText(L("mod_"..t.key))
+    end
+    local p=N.player
     U.profile:SetText((p.name or "?").."   ·   "..(p.class or "?").."   "..(p.level or "?"))
-    B.labels()
-    U.caption:SetText(L("settings"))
-    U.scale:SetText(L("scale").."   "..math.floor(c.scale*100+.5).."%")
-    for k,b in pairs(settings) do
-        local suffix=""
-        if k=="language" then suffix=" · "..(c.language=="auto" and L("auto") or c.language)
-        elseif type(c[k])=="boolean" then suffix=" · "..L(c[k] and "on" or "off") end
-        b.label:SetText("  "..L(k=="items" and "active" or k)..suffix)
-    end
-    local stats={}
-    if p.armor then stats[1]=L("armor").." "..p.armor end
-    for i=1,5 do
-        if p.stats[i] then stats[#stats+1]=(_G["SPELL_STAT"..i.."_NAME"] or "#"..i).." "..p.stats[i] end
-    end
-    local version,build,_,interface=N.call(GetBuildInfo)
-    U.info:SetText(table.concat({
-        L("profile"),(p.name or "?").." · "..(p.realm or "?"),
-        (p.faction or "?").." · "..(p.race or "?").." · "..(p.class or "?").." "..(p.level or "?"),
-        "\n"..L("attr"),#stats>0 and table.concat(stats," · ") or L("unknown"),
-        "\n"..L("professions"),#p.professions>0 and table.concat(p.professions," · ") or L("unknown"),
-        "\nClient  "..(version or "?").."  ·  "..(build or "?").."  ·  "..(interface or "?"),
-        N.db and L("data").." · "..N.db.date.." · "..#N.db.order.id or "",
-        N.readOnly and "Read only / Schreibschutz" or ""
-    },"\n"))
+    if not U.pages[U.page] then B.placeholder:SetText(L("searchAll")) B.placeholder:SetShown(B.text=="") end
 end
-
-function U.show(page)
+-- keep: the open record stays as it is (history)
+function U.show(page,keep)
     if U.popup then U.popup:Hide() end
-    U.page=N.cfg.items and page or "settings"
-    if not nav[U.page] then U.page="items" end
-    local browsing=U.page~="settings"
-    U.settings:SetShown(not browsing)
-    B.entry:SetShown(N.cfg.items)
-    B.clear:SetShown(N.cfg.items)
-    local ready=browsing and N.database()
-    B.frame:SetShown(ready==true)
-    U.error:SetShown(browsing and not ready)
-    U.error:SetText(L("missing"))
-    labels()
+    if page~="settings" and not U.available(page) then page="search" end
+    U.page=page
+    local browsing=page~="settings"
+    S.frame:SetShown(not browsing)
+    B.frame:SetShown(browsing)
     B.cancel()
-    if ready then B.search() end
+    labels()
+    if browsing then
+        if not keep then B.kind,B.id=nil,nil end
+        B.layout()
+        B.labels()
+        if not keep then U.track() end
+        B.search(nil,keep)
+    else
+        if not keep then B.kind,B.id=nil,nil U.track() end
+        S.show(S.tab)
+    end
+end
+function U.browse(page,filters)
+    N.filters[page]=filters or {}
+    B.type("")
+    U.show(page)
 end
 
 local function create()
@@ -151,7 +157,8 @@ local function create()
     U.root=f
     f:Hide()
     f:SetSize(w,h)
-    f:SetFrameStrata("DIALOG")
+    f:SetFrameStrata("HIGH")
+    f:SetToplevel(true)
     f:SetClampedToScreen(true)
     f:EnableMouse(true)
     f:SetMovable(true)
@@ -165,39 +172,89 @@ local function create()
         GameTooltip:Hide()
     end)
     if UISpecialFrames then table.insert(UISpecialFrames,"ForeverNexusWindow") end
-    U.rect(f,0,0,w,h,U.line)
-    U.rect(f,2,2,w-4,h-4,U.ink,"BORDER")
-    U.rect(f,13,70,w-26,1,U.line,"ARTWORK")
-    U.image(f,14,12,52,N.icon)
-    U.text(f,75,14,125,24,"GameFontNormalLarge",U.gold):SetText("FOREVER")
-    U.text(f,75,36,125,22,"GameFontNormal",U.mint):SetText("N E X U S")
-    U.profile=U.text(f,773,20,278,37,"GameFontHighlight",U.mint,"RIGHT")
-    U.button(f,1066,20,36,36,function() f:Hide() end).label:SetText("X")
-    for i,k in ipairs({"items","favorites","settings"}) do
-        local y=i==3 and 641 or 84+(i-1)*44
-        nav[k]=U.button(f,15,y,166,38,function() U.show(k) end,"LEFT")
+    U.rect(f,0,0,w,h,"bg","BACKGROUND",{fade=true})
+    U.rect(f,1,71,186,h-72,"side","BORDER",{fade=true})
+    U.rect(f,1,70,w-2,1,"line","ARTWORK")
+    T.border(f)
+    U.image(f,14,12,48,N.icon)
+    U.text(f,72,13,112,24,"strong","title","bg"):SetText("FOREVER")
+    U.text(f,72,35,112,22,"body","accent","bg"):SetText("N E X U S")
+    U.backButton=U.button(f,199,21,37,37,function() U.go(-1) end,nil,"left")
+    U.nextButton=U.button(f,240,21,37,37,function() U.go(1) end,nil,"right")
+    U.hint(U.backButton,function() return L("back") end)
+    U.hint(U.nextButton,function() return L("forward") end)
+    U.profile=U.text(f,782,20,274,38,"body","accent","bg","RIGHT")
+    local x=U.button(f,1066,21,37,37,function() f:Hide() end,nil,"close")
+    U.hint(x,function() return L("close") end)
+    local function add(page,y,icon)
+        local b=U.button(f,15,y,158,36,function() U.show(page) end,"LEFT")
+        b.page=page
+        b.label:SetPoint("TOPLEFT",b,"TOPLEFT",36,0)
+        U.glyph(b,10,9,18,icon,"accent","soft")
+        nav[#nav+1]=b
     end
-    U.planned=U.text(f,20,192,160,29,"GameFontNormal",U.gold)
-    for i=1,#N.future do future[i]=U.text(f,20,224+(i-1)*32,165,27,"GameFontHighlight",U.muted) end
-    U.error=U.text(f,235,140,800,80,"GameFontNormal",U.gold)
+    for _,page in ipairs(U.pageOrder) do add(page,84,U.pages[page].icon) end
+    add("settings",648,"gear")
+    U.planned=U.text(f,20,0,155,22,"small","title","side")
+    for _,m in ipairs(N.moduleOrder) do
+        if m.planned then
+            local t=U.text(f,20,0,160,22,"small","muted","side")
+            t.key=m.key
+            planned[#planned+1]=t
+        end
+    end
     B.create(f)
-    config(f)
+    S.create(f)
+    arrows()
 end
 
 function U.toggle(page)
     if not U.root then create() end
     if not page and U.root:IsShown() then U.root:Hide() return end
-    position()
+    N.retry()
+    U.place()
     U.root:Show()
-    U.show(page or U.page or "items")
+    U.root:Raise()
+    U.show(page or U.page or "search",not page and B.id~=nil)
+    if not page and B.id then B.show(true) end
 end
+-- Opens one record from anywhere: links, map markers, slash command.
+function U.open(kind,id)
+    if not N.row(kind,id) then print("Forever Nexus · "..L(N.combat() and "combat" or "missing")) return end
+    if not U.root then create() end
+    if not U.root:IsShown() or not U.pages[U.page] then
+        B.kind,B.id=kind,id
+        U.place()
+        U.root:Show()
+        U.show(U.pages[U.page] and U.page or "search",true)
+    end
+    U.root:Raise()
+    B.select(kind,id)
+end
+-- Character, quest or item data changed.
 function U.refresh()
     if not U.root or not U.root:IsShown() then return end
     labels()
     if B.frame:IsVisible() then
-        if N.filters.wearable then B.search()
-        elseif B.selected then B.select(B.selected,true) end
+        local f=N.filters[U.page] or {}
+        if f.wearable or f.status or f.known then B.search(nil,true) elseif B.size then B.render() end
+        if B.kind then B.show(true) end
     end
 end
-N.on("UI_SCALE_CHANGED",function() if U.root then position() end end)
-N.on("DISPLAY_SIZE_CHANGED",function() if U.root then position() end end)
+-- Language, functions or profile changed.
+function U.relabel()
+    if U.root and U.root:IsShown() then
+        labels()
+        if U.pages[U.page] then U.show(U.page,true) else S.show() end
+    end
+    if U.setup and U.setup.relabel then U.setup.relabel() end
+end
+T.listeners[#T.listeners+1]=function()
+    if U.root and U.root:IsShown() and U.page then
+        labels()
+        if B.frame:IsVisible() then B.layout() B.labels() B.render() B.show(true) end
+    end
+end
+for _,event in ipairs({"UI_SCALE_CHANGED","DISPLAY_SIZE_CHANGED"}) do
+    N.on(event,function() U.place() if U.setup then U.setup.place() end end)
+end

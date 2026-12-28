@@ -1,23 +1,26 @@
 # Entwicklungsfortschritt
 
-[Übersicht](../README.md) · v0.1.0-alpha
+[Übersicht](../README.md) · v0.2.0-alpha
 
-| Bereich | Ergebnis |
+| Phase | Stand |
 | --- | --- |
-| Phase 1 | Alpha implementiert, lokal und auf GitLab automatisiert geprüft. Ingame-Abnahme offen. |
-| Grundsystem | Module, Ereignisse, Fehlerprotokoll, Speicherstände, Lokalisierung, optionale Quellenanbieter |
-| Oberfläche | Suchfenster, Favoriten, Einstellungen, Minimap, gesperrte Navigation für spätere Bereiche |
-| Katalog | [19.483 Einträge und geprüfte Teilbestände](import.md), externe Import- und Build-Werkzeuge |
-| Verteilung | [GitHub, GitLab und CurseForge](plattformen.md). Beta-Datei eingereicht. Moderationsentscheidung noch nicht verifiziert. |
+| 1 · Grundsystem und Itemkatalog | Fertig als v0.1.0-alpha |
+| 2 · Verknüpfte Wissensdatenbank, Themes, Einrichtung | Umgesetzt als v0.2.0-alpha, automatisiert geprüft. [Ingame-Abnahme offen](testbericht.md) |
+| 3 · Klassenassistent und Guides | Nicht begonnen |
+| 4 · Wirtschaft, Berufe, Charakterverwaltung | Nicht begonnen |
+| 5 · Datenaktualisierung, Optimierung, stabile Veröffentlichung | Nicht begonnen |
 
-## Vor Phase 2
+## Vorbereitung auf Phase 3
 
-1. [Ingame-Prüfungen](testbericht.md) mit deutschem und englischem Client durchführen. Blockierende Fehler der Alpha zuerst beheben.
-2. Bei fehlenden Gegenständen, Konflikten oder falschen Voraussetzungen die konkrete Feldherkunft nachverfolgen. Nachweise für abweichende Server-Hotfixes separat sammeln.
-3. CPU, RAM und ersten Datenladevorgang im Client messen und daraus belastbare Budgets ableiten.
+**Schon vorhanden**
 
-## Empfehlungen für Phase 2
+- Spielstil, Rolle, Spezialisierung und Ziele werden je Charakter gespeichert (`N.char.play`). Sie haben noch keine Wirkung, der Assistent weist darauf hin.
+- Queststatus, Voraussetzungen, Questreihen, Farm-Empfehlungen und Dungeonbeute lassen sich über `Store.lua` und `Progress.lua` abfragen.
+- Neue Funktionen und Assistentenschritte erscheinen durch ihre Anmeldung automatisch. Die [verbindlichen Regeln](architektur.md#verbindliche-regeln-für-spätere-phasen) gelten für alle weiteren Phasen.
 
-Quellenverweise zuerst um dokumentierte Quest-, NPC- und Objektinformationen ergänzen. Danach Karten-IDs, Stockwerke und Koordinaten direkt in Forever verifizieren. Wegpunkte und Integrationen mit TomTom, Questie und Polestar jeweils separat auf tatsächliche Forever-Schnittstellen prüfen. Die bestehende Detailansicht soll auch bei fehlenden Kartenpaketen funktionieren.
+**Vor dem Start klären**
 
-Die weiteren Phasen bleiben eigenständige Aufträge. Phase 3 umfasst Assistent und Guides, Phase 4 Wirtschaft, Berufe und Charakterverwaltung, Phase 5 Datenaktualisierung, Optimierung und Veröffentlichung.
+1. Die [offenen Ingame-Prüfungen](testbericht.md#noch-im-spiel-prüfen) durchführen, vor allem Karte, Tooltips und die Rückgabe der Spezialisierung.
+2. Talentbaum und Ränge in Forever auslesen und mit der Anzeige vergleichen. Ohne verlässliche Daten bleibt die Planung manuell.
+3. Lizenzierte Quellen für Talente, Fähigkeiten und Attributwerte suchen. Classic-Werte eignen sich nur nach Abgleich mit dem Forever-Client.
+4. Automatische Talentvergabe bleibt ausgeschlossen, bis technische Machbarkeit und Richtlinienkonformität belegt sind.
