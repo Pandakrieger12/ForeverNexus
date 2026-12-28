@@ -1,8 +1,20 @@
-# Vorläufiger Architekturvorschlag
+# Architektur der Alpha
 
-[Zur Übersicht](../README.md) · Diskussionsgrundlage für spätere Aufträge
+[Zur Übersicht](../README.md) · v0.1.0-alpha · 28.12.2026
 
-Die folgende Aufteilung beschreibt Verantwortlichkeiten. Sie lässt offen, wie viele Lua-Dateien, Add-ons oder Datenpakete daraus entstehen. Das wichtigste Entwurfsziel ist die unabhängige Austauschbarkeit von Wissen, persönlichem Zustand und Darstellung.
+## Implementierte Bausteine
+
+- [ForeverNexus](../addon/ForeverNexus/) lädt zuerst den Kern. Die Lua-Dateien teilen den privaten Namensraum des Add-ons. Der Ereignisverteiler behandelt registrierte Funktionen getrennt. Das Debugprotokoll hält höchstens 40 Einträge im Arbeitsspeicher.
+- [Core.lua](../addon/ForeverNexus/Core.lua) verwaltet Fachmodule, Konfiguration und Migration. Das Modul Items kann deaktiviert werden. Einstellungen und Status bleiben zugänglich. Zusätzliche interne Quellenanbieter können über `N.provider` einen Hinweis pro ID ergänzen. Die Alpha hat keine Abhängigkeit von Drittanbieter-Add-ons.
+- Die accountweite Variable `ForeverNexusDB` enthält Fensterposition relativ zum UI-Elternrahmen, Skalierung, Minimap-Position, Sprache, Optionen und Standardfilter. `ForeverNexusCharacter` enthält die Favoriten des aktuellen Charakters. Schema 1 übernimmt ältere Sprachangaben aus `locale`. Neuere Schemata werden nur über temporäre Kopien gelesen.
+- [Character.lua](../addon/ForeverNexus/Character.lua) aktualisiert das Profil bei Anmeldung, Weltwechsel, Ausrüstungs-, Fertigkeits- und Stufenänderungen sowie nach dem Kampf. Keine gespeicherten Inventar- oder Charakterhistorien.
+- [ForeverNexus_Data](../addon/ForeverNexus_Data/) wird über `C_AddOns.LoadAddOn` beim ersten Öffnen des Katalogs geladen. Der Generator erzeugt XML, Katalogblöcke und Indizes. `ForeverNexusData` wird erst nach abgeschlossener Initialisierung und Schemaprüfung verwendet. Einmal geladene Daten bleiben bis zum Neuladen der UI im Speicher.
+- [Catalogue.lua](../addon/ForeverNexus/Catalogue.lua) nutzt direkten ID-Zugriff und vorberechnete Reihenfolgen für ID, zwei Namenssprachen, Qualität, Stufen und Verkaufswert. Die Teilwortsuche durchsucht lokal normalisierte Texte. Der Cache enthält maximal einen Suchstring pro Eintrag. Neue Eingaben ersetzen laufende Aufträge. Pro Frame verarbeitet ein Auftrag höchstens 900 Kandidaten und prüft nach je 64 Kandidaten das Zeitbudget von 1,8 ms, sofern die Messfunktion vorhanden ist.
+- [UI.xml](../addon/ForeverNexus/UI.xml) lädt Widgets, Browser und Fenster. Neun wiederverwendbare Zeilen begrenzen die Anzahl der UI-Objekte. Die Detailansicht verbindet die Quelldaten mit Clientinformationen. Native Item-Abfragen betreffen die aktuelle Auswahl, sichtbare Tooltips und Ausrüstung. Suchläufe lösen keine serverseitigen Massenscans aus.
+
+## Langfristiges Zielbild
+
+Die folgenden Abgrenzungen gelten als Entwurf für die späteren Fachmodule. Assistent, Kartensystem und weitere Charaktere gehören noch nicht zur Alpha.
 
 ## Verantwortlichkeiten im Spiel
 
@@ -38,9 +50,6 @@ Ein möglicher Ablauf außerhalb des Spiels beginnt mit freigegebenen, versionie
 
 Die Aufbereitung benötigt keine persönlichen SavedVariables. Im Spiel werden installierte Inhalte lokal gelesen. Eine Web-API oder ein externer Dienst gehört nicht zum erforderlichen Spielbetrieb.
 
-## Bewusst offen
+## Weiterhin offen
 
-- Paketgrenzen, Format und Indexstrategie hängen von [Clienttests](client-pruefung.md), Datenmenge und Nutzungsrechten ab.
-- Die Wahl einer UI-Bibliothek, eines Modulrahmens und externer Werkzeuge folgt erst aus konkreten Anforderungen und Messungen.
-- Bewertungsformeln, Rollenheuristiken und Prioritäten erfordern geprüfte Forever-Spielregeln und Beispiele für unterschiedliche Spielweisen.
-- Projektlizenz und Auswahl der Datenlieferanten bleiben bis zur [Prüfung der betroffenen Teilbestände](datenquellen.md) offen.
+Die endgültigen Speicherbudgets, die Aufteilung größerer Detailpakete und spätere Bewertungsregeln hängen von Clientmessungen und weiteren Entwicklungsaufträgen ab.

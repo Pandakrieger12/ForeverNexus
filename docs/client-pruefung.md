@@ -1,6 +1,10 @@
 # Client- und API-Prüfplan
 
-[Zur Übersicht](../README.md) · Stand 28.12.2026 · Alle lokalen Laufzeitprüfungen stehen aus.
+[Zur Übersicht](../README.md) · Stand 28.12.2026 · Die Lua-Simulation ist abgeschlossen. Lokale Ingame-Prüfungen stehen aus.
+
+## Gewählte Zielversion
+
+Die Alpha verwendet Interface 16001 für Forever 1.60.1. Der [Community-Datenstand](import.md) enthält eine Referenz für Build 71619. Darin wurden unter anderem die Rückgaben von `C_Item.GetItemInfo`, die Cache-Prüfung, `C_PlayerInfo.CanUseItem`, die Ereignisse für Itemdaten und Ausrüstung sowie `C_AddOns.LoadAddOn` geprüft. Der [Forever-UI-Export](https://github.com/Gethe/wow-ui-source/tree/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns) verwendet unter anderem `GetProfessions` und `GetProfessionInfo` im Berufe-Fenster und `C_SkillInfo` in der Fertigkeitsanzeige. Lokalisierte Clienttexte erscheinen in der Sprache des Spiels. Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md).
 
 ## Was bereits bekannt ist
 

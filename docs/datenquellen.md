@@ -2,7 +2,13 @@
 
 [Zur Übersicht](../README.md) · Recherche vom 28.12.2026
 
-Geprüft wurden öffentlich zugängliche Beschreibungen, Lizenzangaben und Nutzungsbedingungen. Es wurden keine Datenbestände importiert, kostenpflichtigen Zugänge eingerichtet oder Stichproben im Spiel abgeglichen. Die Bewertung ist eine Vorauswahl. Vor einer Auslieferung zählen die Bedingungen der konkret verwendeten Version und ihrer Vorquellen.
+Geprüft wurden öffentlich zugängliche Beschreibungen, Lizenzangaben und Nutzungsbedingungen. Für Phase 1 wurden zwei Datenbestände extern abgeglichen. Es gab keinen kostenpflichtigen Zugang und keinen Abgleich im Spiel. Vor einer Auslieferung zählen die Bedingungen der konkret verwendeten Version und ihrer Vorquellen.
+
+## Entscheidungen der Alpha
+
+Der [tatsächliche Import](import.md) verwendet die GPLv3-Kompilation von Fatedfr und CC-BY-4.0-Beobachtungen des Community Data Packs. Die jeweiligen Hinweise und Änderungen stehen in [NOTICE.md](../NOTICE.md) und im [Lizenzordner](../licenses/). Der eigene Code steht unter GPL-3.0-only. Für den Import sind keine Web-API-Schlüssel erforderlich. Aus den Rechten an der Datenbankzusammenstellung folgt keine eigenständige Lizenz für Blizzard-Spielinhalte. Eine verbindliche Klärung sämtlicher Rechte an jedem ursprünglichen Einzelfeld liegt nicht vor.
+
+[LibDBIcon](https://www.curseforge.com/wow/addons/libdbicon-1-0) listet eine Forever-Ausgabe. [Ace3](https://www.curseforge.com/wow/addons/ace3) und LibDBIcon nutzen Varianten der Ace3-Style-BSD-Lizenz mit [besonderen Weitergabebedingungen](https://www.curseforge.com/wow/addons/libdbicon-1-0/license). Für die Alpha reichen native Frames und Ereignisse aus. Es ist kein Bibliothekscode eingebettet. Eine Laufzeitkompatibilität dieser Alternativen ist nicht bestätigt.
 
 ## Quellenbewertung
 
@@ -19,7 +25,7 @@ Geprüft wurden öffentlich zugängliche Beschreibungen, Lizenzangaben und Nutzu
 | [Forever Drop Tables](https://github.com/valcheffnet/DropTables) | Weitere Quelle für beobachtete Beute mit Zählern. Der Anbieter nennt [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) für Gemeinschaftsdaten. Namensnennung, Weitergabe unter gleichen Bedingungen und vorgelagerte Quellen prüfen. Überschneidungen mit beiden ForeverDB-Projekten sind möglich. |
 | Eigene Beobachtungen und Redaktion | Fehlende Inhalte gezielt in Forever überprüfen und Guides eigenständig verfassen. Build, Prüfdatum und Kontext festhalten. Persönliche Charakterdaten von veröffentlichbaren Spieldaten trennen. |
 
-**Priorität für die spätere Prüfung** · Zuerst klären, wie ein verbreitbarer Forever-Itemkatalog mit stabilen IDs und deutschen sowie englischen Namen gewonnen werden kann. Die Community-Beobachtungen eignen sich anschließend zur Ergänzung von Bezugsquellen. Die Freigabe für diese Beobachtungen allein deckt den Itemkatalog nicht ab.
+**Ausgangspunkt der Recherche** · Zuerst klären, wie ein verbreitbarer Forever-Itemkatalog mit stabilen IDs und deutschen sowie englischen Namen gewonnen werden kann. Die Community-Beobachtungen eignen sich anschließend zur Ergänzung von Bezugsquellen. Die Freigabe für diese Beobachtungen allein deckt den Itemkatalog nicht ab.
 
 ## Bewertungsregeln
 
