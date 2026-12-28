@@ -19,7 +19,7 @@ function U.rect(parent,x,y,w,h,color,layer)
     return t
 end
 function U.box(kind,parent,x,y,w,h,color)
-    local f=CreateFrame(kind,parent)
+    local f=CreateFrame(kind,nil,parent)
     f:SetPoint("TOPLEFT",parent,"TOPLEFT",x,-y)
     f:SetSize(w,h)
     if color then f.fill=U.rect(f,0,0,w,h,color) end
@@ -92,7 +92,7 @@ end
 -- Fixed row count, including on narrow screens. Longer menus can be paged or scrolled.
 function U.menu(anchor,values,format,choose)
     if not U.popup then
-        local p=CreateFrame("Frame",U.root)
+        local p=CreateFrame("Frame",nil,U.root)
         p:SetFrameStrata("FULLSCREEN_DIALOG")
         p:EnableMouse(true)
         p:EnableMouseWheel(true)

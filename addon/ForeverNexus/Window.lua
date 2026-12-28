@@ -110,7 +110,7 @@ local function labels()
         local suffix=""
         if k=="language" then suffix=" · "..(c.language=="auto" and L("auto") or c.language)
         elseif type(c[k])=="boolean" then suffix=" · "..L(c[k] and "on" or "off") end
-        b.label:SetText("  "..L(k)..suffix)
+        b.label:SetText("  "..L(k=="items" and "active" or k)..suffix)
     end
     local stats={}
     for i=1,5 do
