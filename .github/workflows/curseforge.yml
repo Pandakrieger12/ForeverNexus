@@ -1,17 +1,17 @@
-name: Submit validated alpha to CurseForge
+name: Submit test build to CurseForge as Beta
 on:
   workflow_dispatch:
     inputs:
-      validated:
-        description: In-game checks passed for the selected tag
-        type: boolean
+      version:
+        description: Exact test version, e.g. 0.1.0-alpha
+        type: string
         required: true
-        default: false
 permissions:
   contents: read
+concurrency: curseforge-beta
 jobs:
   submit:
-    if: inputs.validated && startsWith(github.ref, 'refs/tags/v') && vars.FOREVER_VALIDATED_TAG == github.ref_name
+    if: github.ref == 'refs/heads/main'
     environment: curseforge
     runs-on: ubuntu-latest
     steps:
@@ -20,19 +20,9 @@ jobs:
           persist-credentials: false
       - run: sudo apt-get update -qq && sudo apt-get install -y lua5.1
       - run: tools/check.sh
-      - name: Upload alpha for moderation
+      - name: Submit Beta for moderation
         env:
           CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CF_PROJECT_ID: ${{ vars.CF_PROJECT_ID }}
-          CF_VERSION_ID: ${{ vars.CF_VERSION_ID }}
-        run: |
-          set -eu
-          [[ "$CF_PROJECT_ID" =~ ^[0-9]+$ && "$CF_VERSION_ID" =~ ^[0-9]+$ ]]
-          test -n "$CF_API_TOKEN"
-          file="dist/ForeverNexus-${GITHUB_REF_NAME}.zip"
-          test -f "$file"
-          meta=$(jq -n --argjson version "$CF_VERSION_ID" --rawfile notes CHANGELOG.md \
-            '{changelog:$notes,changelogType:"markdown",gameVersions:[$version],releaseType:"alpha",isMarkedForManualRelease:true}')
-          curl --fail --silent --show-error -H "X-Api-Token: $CF_API_TOKEN" \
-            --form-string "metadata=$meta" -F "file=@$file" \
-            "https://wow.curseforge.com/api/projects/$CF_PROJECT_ID/upload-file"
+          VERSION: ${{ inputs.version }}
+        run: python3 tools/curseforge.py --tag "cf-beta-v$VERSION" --upload
