@@ -1,0 +1,17 @@
+/build/
+/dist/
+/raw/
+*.zip
+*.sqlite*
+*.gz
+__pycache__/
+*.pyc
+.env*
+*.pem
+*.key
+.DS_Store
+.vscode/
+.idea/
+WTF/
+Cache/
+Logs/

@@ -1,0 +1,39 @@
+# Client- und API-Prüfplan
+
+[Zur Übersicht](../README.md) · Stand 28.12.2026 · Alle lokalen Laufzeitprüfungen stehen aus.
+
+## Was bereits bekannt ist
+
+Die [Forever-Referenz von WowAddons](https://docs.wowaddons.gg/guides/lua-api) nennt **1.60.1, Interface 16001 und Lua 5.1** sowie moderne `C_*`-Namensräume. Ein [veröffentlichter Clienttest](https://github.com/daniam-dev/wow-forever-addons/blob/main/docs/compatibility.md) berichtet dieselben Werte für Build 71139. [ForeverDB.net](https://foreverdb.net/developers) zeigt bereits Datenbeispiele für Build 71619. Daraus lässt sich die lokal installierte Version nicht sicher ableiten.
+
+Im Projektverzeichnis liegen weder ein Clientexport noch Messprotokolle vor. Die folgenden Funktionsnamen sind Prüfkandidaten. Auch eine im UI-Export vorhandene Funktion kann für Forever unpassende Werte liefern, erst später Daten bereitstellen oder in bestimmten Situationen eingeschränkt sein.
+
+## Prüfreihenfolge für künftige Entwicklungsaufträge
+
+Die ersten vier Prüfungen beeinflussen bereits das Grundsystem. Weitere Bereiche lassen sich vor dem jeweiligen Modul prüfen. Für jeden Test sind sowohl der Normalfall als auch der Ausfall des betreffenden Dienstes relevant.
+
+| Bereich | Was im tatsächlichen Forever-Client zu prüfen ist | Konsequenz für den Entwurf |
+| --- | --- | --- |
+| 1. Laufzeit | Version, Build, Datum und Interface über `GetBuildInfo()` erfassen. Lua-Version über `_VERSION`, Sprache über `GetLocale()` prüfen. Spielvariante mit der gestarteten Installation und dem zugehörigen Blizzard-UI-Export abgleichen. | Erst damit Interface-Angabe, verfügbare Sprachmittel und geeignete API-Varianten festlegen. |
+| 2. Start und Speicher | Reihenfolge und Argumente von `ADDON_LOADED`, `PLAYER_LOGIN` und `PLAYER_ENTERING_WORLD` beobachten. Accountweite und charakterbezogene SavedVariables bei UI-Neuladen, Neustart und Charakterwechsel prüfen. Alte, neuere und unvollständige Speicherstände berücksichtigen. | Initialisierung und Migration erst bei verfügbarem Zustand. Keine Vermischung von Charakteren oder stilles Zurücksetzen. |
+| 3. Itemdaten | `C_Item.GetItemInfo`, `C_Item.RequestLoadItemDataByID` und `ITEM_DATA_LOAD_RESULT` auf Signatur, Rückgaben und tatsächliche Auslösung prüfen. Bekannte, noch nie geladene und ungültige IDs sowie Varianten desselben Items in beiden Sprachen vergleichen. | Eine Suche über den lokalen Bestand muss bei leerem Clientcache funktionieren. Fehlende Antwort, ungültige ID und fehlende Übersetzung unterscheiden. |
+| 4. Laden und Oberfläche | `C_AddOns`, verzögertes Laden, optionale Abhängigkeiten, Frames, Tooltips und Einstellungen prüfen. Mit und ohne Detailpakete sowie bei geschlossenem Fenster testen. | Tatsächlich eingesparten RAM und Ladezeit messen. Bei fehlender Nachladefunktion kleinere Pakete oder verzögerten Indexaufbau bewerten. |
+| Charakter und Ausrüstung | `UnitClass`, `UnitRace`, `UnitLevel`, Fraktion, stabile Charakterkennung, `GetInventoryItemLink` und Ausrüstungswechsel prüfen. Leere Plätze und noch unbekannte Werte einbeziehen. | Identität unabhängig vom Anzeigenamen halten. Vergleiche mit unvollständigen Daten entsprechend kennzeichnen. |
+| Talente und Builds | `C_Traits`, `C_ClassTalents` und Forever-spezifische Talentfunktionen mit dem sichtbaren Talentbaum abgleichen. Ränge, freie Punkte, Voraussetzungen, Änderungen und Rücksetzungen prüfen. | Bei fehlender oder mehrdeutiger Zuordnung manuelle Planung erlauben. Importierte Builds vor Nutzung gegen Klasse, Stufe und Baumversion prüfen. |
+| Quests und Instanzen | `C_QuestLog`, Abschlussstatus, wiederholbare Quests, Gruppenfortschritt und `GetInstanceInfo()` gegen sichtbare Spielzustände prüfen. | Eine fehlende Quest im Log belegt weder Abschluss noch erfüllte Vorbedingungen. Unbekannte Zustände nicht als Blockade werten. |
+| Karte und NPCs | `C_Map`, Karten-IDs, Koordinaten, Stockwerke, Instanzen und zulässige Wegpunkte an bekannten Orten vergleichen. TomTom, Questie und Polestar einzeln auf Forever-Version und öffentliche Schnittstelle prüfen. | Ohne eindeutige Karte keine irreführende Markierung setzen. Ort und bekannte Koordinaten als Text anbieten. |
+| Berufe und Bestände | `C_TradeSkillUI`, `C_Container`, Geldbestand, Bankereignisse und gelernte Rezepte bei geöffneten und geschlossenen Fenstern prüfen. | Nur bestätigte Bestände aktualisieren. Eine geschlossene Bank darf einen gespeicherten Bestand nicht auf null setzen. |
+| Wirtschaft | [Auctionator für Forever](https://www.curseforge.com/wow/addons/auctionator) mit und ohne aktuelle Scans testen. Die öffentliche Preisabfrage, etwa `Auctionator.API.v1.GetAuctionPriceByItemID`, in der installierten Version verifizieren. Stückpreis, Währungseinheit, Markt, Varianten und Verfügbarkeit eines Zeitstempels prüfen. | Fehlende Preise verhindern eine belastbare Gewinnangabe. Unbekanntes Preisalter ausweisen. Keine Annahmen über interne Tabellen des Drittanbieters. |
+| Kampf und Guides | Zulässigkeit von Anzeige und Verarbeitung getrennt prüfen. Kampfstatus, geschützte Frames, eingeschränkte Werte und blockierte Aktionen bei Kampfwechsel beachten. | Bei Einschränkungen auf statische Guides und manuell gewählte Profile zurückgreifen. Keine Verarbeitung gesperrter Informationen. |
+
+## Richtlinien und Grenzen
+
+Die [Blizzard-Richtlinie für UI-Add-ons](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642) verlangt unter anderem kostenlose Bereitstellung, einsehbaren Code und Rücksicht auf die Spielleistung. Sie schließt Werbung und Spendenaufrufe im Add-on aus. Vor der Veröffentlichung den aktuellen Stand erneut prüfen.
+
+Für automatische Talentvergabe wären eine ausdrücklich unterstützte Schnittstelle, der Nachweis der zulässigen Bedienung einschließlich etwaiger Nutzereingaben und die Prüfung der geltenden Regeln erforderlich. Die bloße Existenz einer Funktion reicht dafür nicht aus. Bis zur Klärung bleiben Talentänderungen beim Spieler. Geschützte Aktionen, verborgene Optionen und Zugriffsbeschränkungen werden nicht umgangen.
+
+## Nachweis und Messung
+
+Pro Prüfung Datum, Spielvariante, Build, Interface, Sprache, Versionen beteiligter Add-ons, Ausgangszustand, Handlung, beobachtete Rückgaben oder Ereignisse und Einschränkungen festhalten. Ergebnis als **bestätigt**, **eingeschränkt**, **nicht verfügbar** oder **offen** markieren. Bei Buildwechsel betroffene Befunde erneut prüfen.
+
+Für Leistungsentscheidungen dieselben Szenarien mit dokumentierter Datenmenge wiederholen. Kaltstart, erster und wiederholter Suchlauf, Öffnen eines Detailpakets sowie Leerlauf bei geschlossenem Fenster vergleichen. Ladezeit, Suchdauer, Speicher vor und nach dem Laden sowie CPU-Verbrauch soweit messbar erfassen. Grenzwerte erst nach einer Vergleichsmessung im Zielclient bestimmen.
