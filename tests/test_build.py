@@ -143,6 +143,13 @@ class BuildTests(unittest.TestCase):
             for used in re.findall(r'\bL\("(\w+)"\)', path.read_text(encoding='utf8')):
                 self.assertIn(used, keys, path.name)
 
+    def test_no_credentials(self):
+        """Access tokens never belong into a tracked file."""
+        token = re.compile(rb'glpat-[\w-]{16,}|gh[pousr]_\w{30,}|github_pat_\w{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|X-Api-Token:\s*[\w-]{20,}')
+        for path in ROOT.rglob('*'):
+            if path.relative_to(ROOT).parts[0] not in ('.git', 'raw', 'build', 'dist') and path.is_file():
+                self.assertIsNone(token.search(path.read_bytes()), path)
+
     def test_archive(self):
         path = ROOT/'dist'/f'ForeverNexus-v{VERSION}.zip'
         previous = hashlib.sha256(path.read_bytes()).digest()
@@ -150,6 +157,9 @@ class BuildTests(unittest.TestCase):
         self.assertEqual(previous, hashlib.sha256(path.read_bytes()).digest())
         with zipfile.ZipFile(path) as z:
             self.assertIsNone(z.testzip())
+            loose = {n for n in z.namelist() if Path(n).suffix not in ('.lua', '.toc', '.xml', '.tga', '.md', '.txt', '')}
+            self.assertTrue(all(n.startswith('ForeverNexus/Source/data/') and n.endswith(('.json', '.jsonl')) for n in loose), loose)
+            self.assertLess(sum(i.file_size for i in z.infolist()), 60_000_000)
             names = z.namelist()
             self.assertEqual({name.split('/')[0] for name in names}, {'ForeverNexus', *(p[0] for p in PACKS)})
             lines = '\n'.join(z.read(n).decode() for n in names if n.startswith('ForeverNexus/') and n.endswith('.lua'))

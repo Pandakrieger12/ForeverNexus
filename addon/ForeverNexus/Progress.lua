@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "quests"
 local call = N.call
 
 -- Quest state comes straight from the client. nil means the client gave no answer.

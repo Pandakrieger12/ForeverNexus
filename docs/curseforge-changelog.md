@@ -4,6 +4,44 @@ Target: WoW Forever 1.60.1 (Interface 16001).
 
 # Changelog
 
+## 0.5.0-alpha · 2026-12-29
+
+### New features
+
+- Gear ratings follow your level and purpose: levelling, dungeons, raids or PvP. Every upgrade now says what gets better and what gets worse.
+- Talent planner: reasons for the suggested build, points that lie outside of it, and the next best builds.
+- New detail data: boss abilities with interrupt notes, dungeon access, recorded run times, gold per kill, skinning, disenchanting and item effects.
+- Settings · Help: versions, recorded errors, a diagnosis report to copy, resources per function and a reset for each function.
+- The database has a version of its own and shows how complete each category is.
+
+### Improvements
+
+- Data packages load several times faster and use much less memory until you really need a record.
+- Gold tips count coins and skinning, leave out lucky finds, say how well each value is covered and compare dungeon runs.
+- A quest from your log can be highlighted in Questie. TradeSkillMaster can supply prices if you switch it on.
+- Temporary item effects count in the rating with an estimated average.
+
+### Fixes
+
+- Characters are told apart by first name, surname and ruleset, because Forever no longer names a realm. Your saved character moves over once.
+- Discounts for reputation and rank no longer count as normal vendor prices.
+
+### Important changes
+
+- Prices noted so far are dropped once if the game named no realm, because they could belong to another ruleset.
+- The diagnosis report holds no character names, realms or folders. Nothing is ever sent.
+- Update all five Forever Nexus folders together. Packages of another version are refused.
+
+### Known limitations
+
+- Values below level 60 are an own estimate. Simulations only exist for raids at level 60.
+- Many boss abilities come from the Classic server reference and are marked as such. About a third of all items still has no known source.
+- Not yet accepted on a running game client.
+
+### Planned next
+
+- Complete check in the game, corrections and improvements from your feedback.
+
 ## 0.4.0-alpha · 2026-12-29
 
 ### New features

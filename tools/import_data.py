@@ -16,6 +16,7 @@ FIELDS = ('en de quality level ilvl type subtype slot icon classes races skill r
           'faction reputation flags conflicts stack unique container').split()
 CHECKS = ('quality', 'required_level', 'item_level', 'class', 'subclass', 'inventory_type', 'icon')
 KINDS = dict(i='items', n='npcs', o='objects', q='quests', r='recipes', d='instances', z='zones')
+SCHEMA = 3
 SCHEMAS = dict(i=FIELDS, n=NPC, o=OBJECT, q=QUEST, r=RECIPE, d=INSTANCE, z=ZONE)
 
 
@@ -45,9 +46,15 @@ def read_pack(pack, tmp):
     return db, day, api
 
 
-def normalize(source, db, report, listed=None):
-    """listed: equipment of the WoWSims Forever database, which is built from the Forever client tables."""
+def normalize(source, db, report, listed=None, compare=None):
+    """listed: equipment of the WoWSims Forever database, which is built from the Forever client tables.
+    compare: counts how often independent sources agree, as {'field: source / source': [same, different]}."""
     listed = listed or {}
+    compare = collections.defaultdict(lambda: [0, 0]) if compare is None else compare
+
+    def match(field, one, two):
+        if one is not None and two is not None:
+            compare[field][one != two] += 1
     pack = {r['id']: r for r in db.execute('select * from items')}
     de = source['loc']['deDE']['item']
     rows = {}
@@ -73,6 +80,16 @@ def normalize(source, db, report, listed=None):
             report['items: test or placeholder'] += 1
             continue
         issues = []
+        if other:
+            for index, col in enumerate(CHECKS, 1):
+                match(FIELDS[index+1]+': ForeverDB / Data Pack', base[index], other[col])
+            match('en: ForeverDB / Data Pack', base[0].casefold(), other['name_en'] and other['name_en'].casefold())
+            match('de: ForeverDB / Data Pack', de.get(key) and de[key].casefold(), other['name_de'] and other['name_de'].casefold())
+            for n, col in enumerate(('buy_price', 'sell_price')):
+                match(('buy', 'sell')[n]+': ForeverDB / Data Pack', (source['iprice'].get(key) or [None]*2)[n] or None, other[col] or None)
+        if twin:
+            for n, fact in enumerate((twin.get('quality', 0), twin.get('reqLvl', 0) or None, twin['scalingOptions']['0']['ilvl'])):
+                match(FIELDS[n+2]+': ForeverDB / WoWSims', base[1+n] or None, fact or None)
         if other:
             for index, col in enumerate(CHECKS, 1):
                 if base[index] is not None and other[col] is not None and base[index] != other[col]:
@@ -116,8 +133,12 @@ def normalize(source, db, report, listed=None):
                     report['conflicts resolved: price from the Forever client'] += price[n] != 0
                 elif price[n] and other[col] and price[n] != other[col]:
                     issues.append(('buy','sell')[n])
-            if costs[0]:
-                costs[2] = price[2] if len(price)>2 else 1
+        elif price and info:
+            # Prices of a full client record stay usable without a second source.
+            costs[:2] = [p if p and p > 0 else None for p in price[:2]]
+            report['prices: only in the client record'] += bool(costs[0] or costs[1])
+        if price and costs[0]:
+            costs[2] = price[2] if len(price)>2 else 1
         flags = ('f' if info else '' if other else 's') + ('x' if issues else '')
         row = [label(base[0]), label(german), *values, base[8] if info else None,
                base[11] if info else None, base[9] if info else None, base[10] if info else None,
@@ -151,6 +172,19 @@ def coverage(kinds):
     return result
 
 
+def write(out, kinds):
+    for kind, title in KINDS.items():
+        with (out/(title+'.jsonl')).open('w', encoding='utf8', newline='\n') as f:
+            for i in sorted(kinds[kind]):
+                print(json.dumps([i, *kinds[kind][i]], ensure_ascii=False, separators=(',',':')), file=f)
+
+
+def write_names(out, names):
+    lines = [f'{json.dumps(k)}: '+'{\n'+',\n'.join(f'{json.dumps(i)}: {json.dumps(v, ensure_ascii=False)}' for i, v in names[k].items())+'\n}'
+             for k in sorted(names)]
+    (out/'names.json').write_text('{\n'+',\n'.join(lines)+'\n}\n', encoding='utf8', newline='\n')
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('database', type=Path)
@@ -166,27 +200,25 @@ def main():
         db, day, api = read_pack(args.pack, Path(tmp)/'pack.sqlite')
         if 'Forever' not in api:
             raise ValueError('wrong game')
-        report = collections.Counter()
+        report, compare = collections.Counter(), collections.defaultdict(lambda: [0, 0])
         sim = json.loads(args.sim.read_text()) if args.sim else dict(items=[], zones=[])
         listed = {i['id']: i for i in sim['items']}
-        items = normalize(source, db, report, listed)
+        items = normalize(source, db, report, listed, compare)
         world = World(source, db, items, listed)
+        world.compare = compare
         world.zone_names = {z['id']: z['name'] for z in sim['zones']}
         kinds, names = world.build()
         report += world.report
         db.close()
     out = args.out
     out.mkdir(exist_ok=True, parents=True)
-    for kind, title in KINDS.items():
-        with (out/(title+'.jsonl')).open('w', encoding='utf8', newline='\n') as f:
-            for i in sorted(kinds[kind]):
-                print(json.dumps([i, *kinds[kind][i]], ensure_ascii=False, separators=(',',':')), file=f)
+    write(out, kinds)
     names['set'] = {k: [v['n'], source['loc']['deDE']['tset'].get(k)] for k, v in source['iset'].items() if v.get('n')}
-    (out/'names.json').write_text(json.dumps(names, ensure_ascii=False, indent=0)+'\n', encoding='utf8')
-    meta = dict(schema=2, date=source['meta']['build'], revision=source['meta']['hash'], pack=day, api=api,
+    write_names(out, names)
+    meta = dict(schema=SCHEMA, date=source['meta']['build'], revision=source['meta']['hash'], pack=day, api=api,
                 databaseSHA256=digest(args.database), packSHA256=digest(args.pack),
                 simSHA256=digest(args.sim) if args.sim else None, fields={KINDS[k]: v for k, v in SCHEMAS.items()},
-                coverage=coverage(kinds), report=dict(sorted(report.items())))
+                coverage=coverage(kinds), compare=dict(sorted(compare.items())), report=dict(sorted(report.items())))
     print(json.dumps(meta['coverage'], indent=1), json.dumps(meta['report'], indent=1))
     (out/'manifest.json').write_text(json.dumps(meta, indent=2)+'\n', encoding='utf8')
 

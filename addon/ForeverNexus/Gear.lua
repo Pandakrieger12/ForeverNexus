@@ -1,6 +1,8 @@
 local _, N = ...
+N.area = "ratings"
 local L, call = N.L, N.call
--- Rates equipment with the stat weights of a build. Special effects are never counted, only marked.
+-- Rates equipment with the stat weights of a build, the purpose and the level. Effects with a known average count as an
+-- estimate, every other special effect is only marked.
 local G = {}
 N.gear = G
 -- Slots of the planner: client slots, inventory types
@@ -51,10 +53,17 @@ local live = {STRENGTH_SHORT="S",AGILITY_SHORT="A",STAMINA_SHORT="T",INTELLECT_S
     SPELL_DAMAGE_DONE_SHORT="d",SPELL_POWER_SHORT="d",ATTACK_POWER_SHORT="k",RANGED_ATTACK_POWER_SHORT="g",FERAL_ATTACK_POWER_SHORT="l",HIT_RATING_SHORT="H",
     CRIT_RATING_SHORT="C",HASTE_RATING_SHORT="E",ARMOR_PENETRATION_RATING_SHORT="z",EXPERTISE_RATING_SHORT="x",DEFENSE_SKILL_RATING_SHORT="D",BLOCK_RATING_SHORT="b",
     BLOCK_VALUE_SHORT="B",DODGE_RATING_SHORT="o",PARRY_RATING_SHORT="p",MANA_REGENERATION_SHORT="j",HEALTH_REGENERATION_SHORT="i"}
-local function parse(text)
+local function numbers(text)
     local out={}
     for k,v in text:gmatch("(%a)(%-?%d+)") do out[k]=(out[k] or 0)+tonumber(v) end
     if out.W then out.W=out.W/10 end
+    return out
+end
+-- "S10W539!*S36": fixed values, then marks, then the average gain of a temporary effect. The gain is kept in ["*"].
+local function parse(text)
+    local fixed,gain=text:match("^([^%*]*)%*?(.*)$")
+    local out=numbers(fixed)
+    if gain~="" then out["*"]=numbers(gain) end
     return out
 end
 -- link: a worn item can carry a random suffix that only the client knows.
@@ -72,42 +81,105 @@ function G.values(id,link)
                     if letter then out[letter]=(out[letter] or 0)+v any=true end
                 end
             end
-            if any then return out,{live=true,special=text and text:find("!",1,true)~=nil} end
+            if any then
+                out["*"]=text and parse(text)["*"]
+                return out,{live=true,special=text and text:find("!",1,true)~=nil,effect=out["*"]~=nil}
+            end
         end
     end
     if not text then return nil,{} end
-    return parse(text),{special=text:find("!",1,true)~=nil,random=random~=nil}
+    local values=parse(text)
+    return values,{special=text:find("!",1,true)~=nil,random=random~=nil,effect=values["*"]~=nil}
 end
 
 -- Build in use -----------------------------------------------------------
--- {build, style, weights, cap}. PvP builds add stamina, because no simulation covers them.
-function G.context(build)
+-- What the gear is for. The weights of the simulations hold for raids at level 60, every other purpose changes them.
+G.purposes = {"auto","level","dungeon","raid","pvp"}
+-- Lowest worth of stamina compared with the main stat, and the ratings an opponent of that kind needs:
+-- own level when levelling and in PvP, up to two levels higher in dungeons, three in raids.
+local aims = {
+    level={stamina=.25,melee={H=50,x=50},spell={H=40}}, dungeon={stamina=.15,melee={H=60,x=60},spell={H=60}},
+    raid={stamina=0,melee={H=80,x=65},spell={H=170}}, pvp={stamina=.6,melee={H=50,x=50},spell={H=40}},
+}
+-- Ratings that turn into a percentage. Their worth grows with the strength of the character.
+G.shares = {H=true,C=true,E=true,x=true,o=true,p=true,b=true,D=true}
+-- Purpose, and whether it was worked out instead of chosen
+function G.purpose(level,build)
+    local want=N.char.gearFor
+    level=level or N.player.level or 1
+    if aims[want] and (want~="raid" or level>=60) then return want,false end
+    local play=N.char.play
+    local goals=type(play.goals)=="table" and play.goals or {}
+    if play.content=="pvp" or build and build.use=="pvp" then return "pvp",true end
+    if level<60 then return goals.dungeons and "dungeon" or "level",true end
+    return (goals.raids or N.char.gearContent=="all") and "raid" or "dungeon",true
+end
+-- Strength of typical gear at a level as a share of raid gear, 0 to 1
+function G.strength(level,purpose)
+    local d=N.pack("t")
+    if purpose=="raid" or not d or not d.curve then return 1 end
+    return d.curve[math.max(1,math.min(#d.curve,level))] or 1
+end
+-- {build, style, weights, limits, purpose, automatic, level, strength}
+function G.context(build,purpose,level)
     build=build or N.talents.build()
     local style=N.talents.style(build)
     if not style then return end
+    level=level or N.player.level or 1
+    local automatic
+    if not purpose then purpose,automatic=G.purpose(level,build) end
+    local aim,strength=aims[purpose],G.strength(level,purpose)
     local w=N.copy(style.weights)
-    if build.use=="pvp" then
-        local main=math.max(w.S or 0,w.A or 0,w.d or 0,w.h or 0)
-        w.T=math.max(w.T or 0,.6*main)
-    end
-    return {build=build,style=style,weights=w,limits=style.cap=="melee" and {H=80,x=65} or style.cap=="spell" and {H=170} or {}}
+    for letter in pairs(G.shares) do if w[letter] then w[letter]=w[letter]*strength end end
+    local main=math.max(w.S or 0,w.A or 0,w.d or 0,w.h or 0)
+    if aim.stamina>0 then w.T=math.max(w.T or 0,aim.stamina*main) end
+    -- Between fights spirit saves a caster the breaks for drinking.
+    if purpose=="level" and (w.d or w.h) and not w.S then w.P=math.max(w.P or 0,.15*main) end
+    return {build=build,style=style,weights=w,limits=style.cap and aim[style.cap] or {},purpose=purpose,automatic=automatic,level=level,strength=strength}
 end
 local function handKey(slot) return slot==18 and "rg" or slot==17 and "oh" or "mh" end
--- values -> points and parts {letter, amount, points, lost}. used: rating the other slots already give.
+-- values -> points and parts {letter, amount, points, lost, estimated}. used: rating the other slots already give.
 function G.score(values,context,slot,used)
     if not values then return end
     local total,parts=0,{}
-    for letter,v in pairs(values) do
-        local weight=context.weights[letter=="W" and handKey(slot) or letter]
-        if weight and weight~=0 then
-            local limit,amount=context.limits[letter],v
-            if limit and used then amount=math.max(0,math.min(v,limit-(used[letter] or 0))) end
-            total=total+amount*weight
-            parts[#parts+1]={letter,v,amount*weight,v-amount}
+    local function count(list,estimated)
+        for letter,v in pairs(list) do
+            local weight=context.weights[letter=="W" and handKey(slot) or letter]
+            if letter~="*" and weight and weight~=0 then
+                local limit,amount=context.limits[letter],v
+                if limit and used then amount=math.max(0,math.min(v,limit-(used[letter] or 0)-(estimated and values[letter] or 0))) end
+                total=total+amount*weight
+                parts[#parts+1]={letter,v,amount*weight,v-amount,estimated}
+            end
         end
     end
+    count(values)
+    if values["*"] then count(values["*"],true) end
     table.sort(parts,function(a,b) if a[3]~=b[3] then return a[3]>b[3] end return a[1]<b[1] end)
     return total,parts
+end
+
+-- What changes with an item: {letter, difference, points}, biggest change first. old: values of everything it replaces.
+function G.compare(values,context,slot,used,old)
+    local points,amount,list={},{},{}
+    local function add(from,sign,place)
+        local _,parts=G.score(from,context,place,used)
+        for _,v in ipairs(parts or {}) do
+            -- Weapon damage of the two hands has different weights.
+            local letter=v[1]=="W" and handKey(place) or v[1]
+            points[letter]=(points[letter] or 0)+sign*v[3]
+            amount[letter]=(amount[letter] or 0)+sign*v[2]
+        end
+    end
+    add(values,1,slot)
+    for place,v in pairs(old) do add(v,-1,place) end
+    for letter,v in pairs(points) do if math.abs(v)>.05 then list[#list+1]={letter,amount[letter],v} end end
+    table.sort(list,function(a,b)
+        local x,y=math.abs(a[3]),math.abs(b[3])
+        if x~=y then return x>y end
+        return a[1]<b[1]
+    end)
+    return list
 end
 
 -- Worn equipment ---------------------------------------------------------
@@ -136,36 +208,12 @@ function G.worn(context)
     return out,sum
 end
 
--- Background work --------------------------------------------------------
--- One coroutine per key. It pauses after two milliseconds per frame.
-local worker=CreateFrame("Frame")
-local jobs={}
-local started=0
-function N.pause()
-    if coroutine.running() and (not debugprofilestop or debugprofilestop()-started>2) then coroutine.yield() end
-end
-function N.job(key,fn,done)
-    jobs[key]={run=coroutine.create(fn),done=done}
-    worker:SetScript("OnUpdate",function()
-        local current,job=next(jobs)
-        if not current then worker:SetScript("OnUpdate",nil) return end
-        started=debugprofilestop and debugprofilestop() or 0
-        local ok,result=coroutine.resume(job.run)
-        if not ok then jobs[current]=nil N.debug(result,true)
-        elseif coroutine.status(job.run)=="dead" then
-            if jobs[current]==job then jobs[current]=nil end
-            if job.done then N.safe(job.done,result) end
-        end
-    end)
-end
-function N.busy(key) return jobs[key]~=nil end
-
 -- Candidates -------------------------------------------------------------
 -- Items with values by planner slot. Built once, the numbers stay small.
 local index
 local function build()
     if index then return index end
-    local d=N.pack("i")
+    local d=N.whole("i")
     if not d then return end
     local out,n={},0
     for _,s in ipairs(G.slots) do out[s.key]={} end
@@ -306,7 +354,7 @@ end
 -- Plan for all slots: {slots={key={best=, worn=, gain=}}, total, possible}
 function G.plan(options)
     options=options or {}
-    local context=G.context(options.build)
+    local context=G.context(options.build,options.purpose,options.level)
     if not context then return end
     local worn,sum=G.worn(context)
     local plan={context=context,worn=worn,ratings=sum,slots={},total=0,possible=0,content=options.content}
@@ -328,9 +376,9 @@ function G.plan(options)
         e.upgrades={}
         -- Rings and trinkets replace the weaker of the two.
         local weakest
-        for _,w in ipairs(e.worn) do
+        for n,w in ipairs(e.worn) do
             local v=w and w.score or 0
-            weakest=weakest and math.min(weakest,v) or v
+            if not weakest or v<weakest then weakest,e.replace=v,s.slots[n] end
         end
         for _,b in ipairs(e.best) do
             b.gain=b.score-(weakest or 0)
@@ -364,11 +412,20 @@ function G.plan(options)
     for _,e in pairs(plan.slots) do plan.total=plan.total+e.score plan.possible=plan.possible+e.top end
     return plan
 end
+-- Why an upgrade of the plan is one: the differences to what it replaces
+function G.reason(plan,key,e)
+    local entry,worn=plan.slots[key],plan.worn
+    local slot=entry.replace or G.slot[key].slots[1]
+    local old={}
+    if worn[slot] and worn[slot].values then old[slot]=worn[slot].values end
+    if N.row("i",e.id)[8]==17 and worn[17] and worn[17].values then old[17]=worn[17].values end
+    return G.compare(G.values(e.id),plan.context,slot,worn[slot] and worn[slot].used,old)
+end
 -- The current plan is shared by the gear page, the dashboard and item pages.
 local stamp
 local function signature(content)
     local p,build=N.player,N.talents.build()
-    local out={content,p.level or 0,build and build.token..build.digits or "",N.char.play.content or ""}
+    local out={content,p.level or 0,build and build.token..build.digits or "",(G.purpose(nil,build))}
     for slot=1,18 do out[#out+1]=tostring(p.gear[slot] or "") end
     return table.concat(out,"|")
 end
@@ -415,9 +472,9 @@ function G.verdict(id)
 end
 -- Best items for a chosen level, worked out on demand for one slot.
 function G.preview(key,level,content,done)
-    local context=G.context()
+    local context=G.context(nil,nil,level)
     if not context then return {} end
-    local token=table.concat({key,level,content,context.build.token,context.build.digits},"|")
+    local token=table.concat({key,level,content,context.purpose,context.build.token,context.build.digits},"|")
     if previews[token] then return previews[token] end
     if N.combat() then return end
     N.job("preview",function() return G.best(context,key,{worn={},level=level,content=content,count=10}) end,function(list)

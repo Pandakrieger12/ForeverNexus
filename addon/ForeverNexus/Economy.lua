@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "economy"
 local L, call, K = N.L, N.call, N.stock
 -- Prices and what follows from them: cost of materials, profit, what to sell, what to farm.
 -- A number is only shown when every price behind it is known. Nothing is bought, sold or searched automatically.
@@ -11,7 +12,7 @@ local OLD = 45
 function E.market()
     local p = N.player
     local faction = p.faction or call(UnitFactionGroup,"player")
-    return (p.realm or call(GetRealmName) or "?").."-"..(faction=="Alliance" and "A" or faction=="Horde" and "H" or "?")
+    return (p.realm or N.world()).."-"..(faction=="Alliance" and "A" or faction=="Horde" and "H" or "?")
 end
 function E.book()
     local key = E.market()
@@ -42,12 +43,20 @@ E.sources = {
         local _,age = pcall(v1.GetAuctionAgeByItemID or function() end,"ForeverNexus",id)
         return price, type(age)=="number" and age or nil
     end,
+    -- TradeSkillMaster documents this call. Its Forever version was never checked, so it is off until the player wants it.
+    tsm=function(id)
+        if not N.integration("tsm") then return end
+        for _,source in ipairs({"DBMinBuyout","DBMarket"}) do
+            local ok,price = pcall(TSM_API.GetCustomPriceValue,source,"i:"..id)
+            if ok and type(price)=="number" and not N.secret(price) and price>0 then return price end
+        end
+    end,
     seen=function(id)
         local v = E.book().seen[id]
         if v then return unpackSeen(v) end
     end,
 }
-E.order = {"auctionator","seen"}
+E.order = {"auctionator","tsm","seen"}
 -- Market price of one unit: {v, by, age in days or nil}. Own prices win, then the fresher one.
 function E.price(id)
     local hit = E.prices[id]
@@ -189,7 +198,7 @@ function E.profits(everyone,done)
     if N.combat() or N.busy("profit") then return end
     N.job("profit",function()
         local out, n = {list={},unpriced=0,known=0}, 0
-        local d = N.pack("r")
+        local d = N.whole("r")
         for id,r in pairs(d and N.pack("i") and N.pack("n") and d.rows.r or {}) do
             n = n+1
             local who = N.craft.maker(id)

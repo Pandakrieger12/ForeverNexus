@@ -3,7 +3,7 @@ local U, T, L = N.ui, N.theme, N.L
 -- Entry lists for Flow.lua. The setup assistant shows the same sections.
 local S = {tab="general"}
 U.settings = S
-S.tabs = {"general","design","modules","map","economy","addons","profile","system"}
+S.tabs = {"general","design","modules","map","economy","addons","profile","support"}
 
 local function toggle(key,after,note)
     return {t="toggle",label=L(key),note=note,value=N.cfg[key],set=function(v) N.cfg[key]=v if after then after() end end}
@@ -74,7 +74,7 @@ end
 function S.economy()
     local list={{t="text",text=L("economyText"),role="muted"}}
     if N.enabled("economy") then
-        list[#list+1]=choice("price",{"auto","auctionator","seen"},"price_",N.economy.changed)
+        list[#list+1]=choice("price",{"auto","auctionator","tsm","seen"},"price_",N.economy.changed)
         list[#list+1]={t="text",text=L("state_"..N.addonState("auctionator")).."  ·  Auctionator",role="muted",font="small",after=8}
         list[#list+1]=toggle("watch",nil,L("watchNote"))
     end
@@ -87,9 +87,10 @@ function S.addons()
     local list={{t="text",text=L("addonsIntro"),role="muted"}}
     for _,a in ipairs(N.addons) do
         local state=N.addonState(a.key)
-        if a.use then
+        if a.quiet and state=="missing" then
+        elseif a.use then
             list[#list+1]={t="toggle",label=a.folder.."  ·  "..L("state_"..state),note=L("addon_"..a.key),enabled=state~="missing",
-                value=state~="missing" and N.cfg.integrations[a.key]~=false,set=function(v) N.setIntegration(a.key,v) end}
+                value=state~="missing" and N.integrationOn(a.key),set=function(v) N.setIntegration(a.key,v) end}
         else
             list[#list+1]={t="head",text=a.folder.."  ·  "..L("state_"..state)}
             list[#list+1]={t="text",text=L("addon_"..a.key),role="muted",font="small"}
@@ -106,17 +107,18 @@ function S.general()
     list[#list+1]={t="buttons",list={
         {label=L("center"),run=function() N.cfg.x,N.cfg.y=0,0 U.place() end},
         {label=L("save"),run=function() N.saveFilters() print("Forever Nexus · "..L("saved")) end}}}
-    list[#list+1]={t="buttons",list={{label=L("resetAll"),run=function()
-        for key,v in pairs(N.defaults()) do N.cfg[key]=v end
-        N.resetFilters()
-        N.applyModules()
-        U.relabel()
-        T.apply()
-        U.place()
-        U.placeMini()
-    end}},after=2}
+    list[#list+1]={t="buttons",list={{label=L("resetAll"),run=S.defaults}},after=2}
     list[#list+1]={t="text",text=L("resetNote"),role="muted",font="small"}
     return list
+end
+function S.defaults()
+    for key,v in pairs(N.defaults()) do N.cfg[key]=v end
+    N.resetFilters()
+    N.applyModules()
+    U.relabel()
+    T.apply()
+    U.place()
+    U.placeMini()
 end
 -- Characters whose own settings can be copied.
 function S.sources()
@@ -160,6 +162,7 @@ function S.assistant(since)
     local options={}
     for i,v in ipairs(N.gear.contentOrder) do options[i]={v,L("content_"..v),L("content_"..v.."_tip")} end
     list[#list+1]={t="choice",label=L("gearContent"),options=options,value=N.gear.choice(),set=function(v) N.char.gearContent=v end}
+    list[#list+1]=U.purposeChoice(nil,U.refresh)
     -- A first setup asks for the direction in its own step.
     if since and N.versionNumber(since)>=N.versionNumber("0.2.0") then
         list[#list+1]={t="head",text=L("step_play")}
@@ -189,26 +192,93 @@ function S.profile()
     for _,e in ipairs(S.play()) do list[#list+1]=e end
     return list
 end
-function S.system()
-    local p=N.player
-    local stats={}
-    if p.armor then stats[1]=L("armor").." "..p.armor end
-    for i=1,5 do if p.stats[i] then stats[#stats+1]=(_G["SPELL_STAT"..i.."_NAME"] or "#"..i).." "..p.stats[i] end end
+-- Resetting one function takes a second click.
+local function resets()
+    local list={}
+    for _,m in ipairs(N.moduleOrder) do
+        if not m.planned then
+            local key=m.key
+            list[#list+1]={label=S.sure==key and L("resetSure") or L("mod_"..key),active=S.sure==key,tip=L("resetOne"),run=function()
+                if S.sure~=key then S.sure=key return end
+                S.sure=nil
+                N.support.reset(key)
+                S.told=string.format(L("resetDone"),L("mod_"..key))
+            end}
+        end
+    end
+    return list
+end
+local function size(kb) return string.format("%.1f MB",kb/1024) end
+function S.usage(list)
+    list[#list+1]={t="head",text=L("usageTitle")}
+    list[#list+1]=toggle("measure",function() N.usage={} end,L("measureNote"))
+    if S.memory then
+        list[#list+1]={t="field",label=L("usageMemory"),value=size(S.memory.total)}
+        for _,v in ipairs(S.memory) do list[#list+1]={t="field",label="   "..v[1],value=size(v[2])} end
+    end
+    local recent,peak=N.support.profiler()
+    if recent then list[#list+1]={t="field",label=L("usageFrame"),value=string.format("%.3f ms",recent)..(peak and "  ·  "..string.format(L("usagePeak"),peak) or "")} end
+    if N.cfg.measure then
+        local work=N.support.work()
+        for _,w in ipairs(work) do
+            list[#list+1]={t="field",label=w[1]=="core" and "Forever Nexus" or L("mod_"..w[1]),value=string.format(L("usageLine"),w[2],w[3],w[4])}
+        end
+        if #work==0 then list[#list+1]={t="text",text=L("usageNone"),role="muted",font="small"} end
+    end
+    list[#list+1]={t="buttons",list={{label=L("usageRead"),run=function()
+        local found,total=N.support.memory()
+        S.memory=found and total>0 and found or nil
+        if S.memory then S.memory.total=total else S.told=L(N.combat() and "combat" or "usageUnknown") end
+    end}}}
+end
+function S.support()
+    local P=N.support
     local version,build,_,interface=N.call(GetBuildInfo)
     local list={{t="buttons",list={{label=L("openSetup"),run=function() U.setup.open() end},{label=L("openNews"),run=function() U.setup.news() end}},refresh=false},
         {t="text",text=L("commandText"),role="muted",font="small"}}
     if N.readOnly then list[#list+1]={t="text",text=L("readOnly"),role="accent"} end
+    if S.told then list[#list+1]={t="text",text=S.told,role="accent"} S.told=nil end
+    list[#list+1]={t="head",text=L("versions")}
+    list[#list+1]={t="field",label="Forever Nexus",value=N.version}
+    list[#list+1]={t="field",label=L("client"),value=(version or "?").." ("..(build or "?")..", "..(interface or "?")..")"}
+    local db=N.database or N.pack("i") and N.database
+    list[#list+1]={t="field",label=L("homeData"),value=db and (db.version or "?") or L("missing")}
+    if db then list[#list+1]={t="text",text="ForeverDB (Fatedfr) "..db.date.."  ·  WowAddons Community "..db.pack,role="muted",font="small"} end
+    for _,p in ipairs(P.packs()) do
+        local odd=p.version and p.version~=N.version
+        list[#list+1]={t="field",label=L("pack_"..p.folder:match("_(%a+)$")),value=L("pack_"..p.state)..(odd and "  ·  "..p.version or "")}
+        if odd then list[#list+1]={t="text",text=L("problem_packVersion"),role="accent",font="small"} end
+    end
+    -- Report
+    list[#list+1]={t="head",text=L("reportTitle")}
+    list[#list+1]={t="text",text=L("reportText"),role="muted",font="small"}
+    list[#list+1]={t="buttons",list={{label=L(S.report and "reportAgain" or "reportMake"),run=function() S.report=P.report() end},
+        S.report and {label=L("reportHide"),run=function() S.report=nil end} or nil}}
+    if S.report then
+        list[#list+1]={t="input",label=L("copyHelp"),copy=true,area=true,value=S.report}
+    end
+    list[#list+1]={t="input",label=L("issueLink"),copy=true,value=N.issues}
+    -- Errors
+    local errors=P.notes()
+    list[#list+1]={t="head",text=L("errorTitle").."  ("..#errors..")"}
+    if #errors==0 then list[#list+1]={t="text",text=L("errorNone"),role="muted"}
+    else
+        for i=1,math.min(5,#errors) do
+            local e=errors[i]
+            list[#list+1]={t="text",text=e.n.." ×  "..(date and date("%d.%m. %H:%M",e.at) or "").."  ·  "..e.version.."\n"..e.text,role="muted",font="small"}
+        end
+        list[#list+1]={t="buttons",list={{label=L("errorForget"),run=P.forget}}}
+    end
+    S.usage(list)
+    -- Resets
+    list[#list+1]={t="head",text=L("resetTitle")}
+    list[#list+1]={t="text",text=L("resetText"),role="muted",font="small"}
+    list[#list+1]={t="buttons",list=resets()}
+    list[#list+1]={t="buttons",list={{label=L("resetAll"),active=true,run=S.defaults}},refresh=false}
+    list[#list+1]={t="head",text=L("credits")}
+    list[#list+1]={t="text",text="GPLv3  ·  WoWSims Forever (MIT, github.com/wowsims/forever, wowsims.com/forever)  ·  WowAddons & community (CC BY 4.0, wowaddons.gg/data)  ·  Drop Tables (CC BY-SA 4.0)  ·  Questie (GPLv3)  ·  AllTheThings (MIT)  ·  NOTICE.md",role="muted",font="small"}
     list[#list+1]=toggle("debug")
     for i=math.max(1,#N.log-4),#N.log do list[#list+1]={t="text",text=N.log[i],role="muted",font="small"} end
-    list[#list+1]={t="head",text=L("character")}
-    list[#list+1]={t="text",text=table.concat({p.name or "?",p.realm or "?",p.class or "?",L("level").." "..(p.level or "?")},"  ·  ")}
-    if #p.professions>0 then list[#list+1]={t="field",label=L("professions"),value=table.concat(p.professions,"  ·  ")} end
-    if #stats>0 then list[#list+1]={t="field",label=L("attr"),value=table.concat(stats,"  ·  ")} end
-    list[#list+1]={t="head",text=L("homeData")}
-    list[#list+1]={t="text",text="Forever Nexus "..N.version.."  ·  Client "..(version or "?").." ("..(build or "?")..", "..(interface or "?")..")"}
-    local db=N.loaded("i")
-    if db then list[#list+1]={t="text",text="ForeverDB (Fatedfr) "..db.date.."  ·  WowAddons Community "..db.pack} end
-    list[#list+1]={t="text",text="GPLv3  ·  WoWSims Forever (MIT, github.com/wowsims/forever, wowsims.com/forever)  ·  WowAddons & community (CC BY 4.0, wowaddons.gg/data)  ·  Drop Tables (CC BY-SA 4.0)  ·  Questie (GPLv3)  ·  AllTheThings (MIT)  ·  NOTICE.md",role="muted",font="small"}
     return list
 end
 

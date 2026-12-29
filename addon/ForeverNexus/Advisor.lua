@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "assistant"
 local L, X, G = N.L, N.talents, N.gear
 -- Collects recommendations. Every entry says why it is there and can be hidden until the next level.
 local A = {sources={}}
@@ -13,7 +14,7 @@ local function text(key,...) return string.format(L(key),...) end
 -- Quest facts, collected once per refresh
 local function quests()
     local out={ready={},open={},active=0,done=0,zones={}}
-    local d=N.pack("q")
+    local d=N.whole("q")
     if not d then return out end
     local n=0
     for _,id in ipairs(d.order.q.level) do
@@ -32,7 +33,7 @@ local function quests()
 end
 -- Zones by quests that can be taken now: {id, open quests, fits}. Without quest facts only the level counts.
 local function zones(facts)
-    local out,d={},N.pack("z")
+    local out,d={},N.whole("z")
     if not d then return out end
     for id,r in pairs(d.rows.z) do
         if r[4]==3 and r[5] then
@@ -48,7 +49,7 @@ local function zones(facts)
 end
 -- Dungeons in reach with the number of listed upgrades
 local function dungeons(plan)
-    local out,d={},N.pack("d")
+    local out,d={},N.whole("d")
     if not d then return out end
     for id,r in pairs(d.rows.d) do
         local low,high=r[4],r[5] or r[4] and r[4]+4
@@ -96,7 +97,7 @@ A.crafting,A.primary=crafting,primary
 -- Recipes that still raise the skill, and trainer recipes that can be learned now
 function A.recipes(skill)
     local rank=N.player.skills[skill]
-    local d=N.pack("r")
+    local d=N.whole("r")
     local out={useful={},learn={},all=0,known=0}
     if not d then return out end
     local n=0
@@ -260,20 +261,22 @@ A.source("wish","ratings",nil,function(add)
     end
 end)
 
--- Vendor value of an average loot around the own level: {{id, value, tries}}. Own background job, once per level.
+-- Value of an average loot around the own level: {{id, value, tries, market, coins, skin}}. Own background job, once per level.
+-- Coins and skinning count, single lucky finds do not.
 local gold={}
 -- worth(id, row) -> money for one unit, true when it is a market price. Runs inside a job.
 function A.loot(at,worth)
-    local d,out,n=N.pack("n"),{},0
+    local d,out,n=N.whole("n"),{},0
+    local skins=N.player.skills[393]~=nil
     for id,r in pairs(d and N.pack("i") and d.rows.n or {}) do
         n=n+1
         local low=r[5] or r[6]
         if low and low>=at-6 and low<=at and (r[7] or 0)==0 and N.rel("n",id).loot and N.rel("n",id).pos then
-            local value,tries,market=0,0,0
+            local value,tries,market,skin=0,0,0,0
             for _,kind,i,rest in N.links(N.rel("n",id).loot) do
                 local cell=N.cells(rest)
                 local item=N.row("i",i)
-                if kind=="i" and cell[1] and not cell[3] and cell[2]>=20 and item then
+                if kind=="i" and cell[1] and not cell[3] and cell[1]>=3 and cell[2]>=20 and item then
                     local unit,traded=worth(i,item)
                     if unit>0 then
                         value=value+unit*cell[1]/cell[2]
@@ -282,7 +285,20 @@ function A.loot(at,worth)
                     end
                 end
             end
-            if tries>=100 and value>0 then out[#out+1]={id=id,value=value,tries=tries,market=market} end
+            if skins then
+                for _,kind,i,rest in N.links(N.rel("n",id).skins) do
+                    local cell=N.cells(rest)
+                    local item=N.row("i",i)
+                    if kind=="i" and item and cell[1] then
+                        local unit,traded=worth(i,item)
+                        skin=skin+unit*cell[1]/10000
+                        if traded then market=market+unit*cell[1]/10000 end
+                    end
+                end
+            end
+            local coins=(r[16] or 0)>=20 and r[15] or 0
+            value=value+skin+coins
+            if tries>=100 and value>0 then out[#out+1]={id=id,value=value,tries=tries,market=market,coins=coins,skin=skin} end
         end
         if n%60==0 then N.pause() end
     end
@@ -290,6 +306,30 @@ function A.loot(at,worth)
     for i=#out,13,-1 do out[i]=nil end
     return out
 end
+-- How far a sample can be trusted, as a locale key
+function A.trust(tries) return tries>=2000 and "trustHigh" or tries>=500 and "trustMiddle" or "trustLow" end
+-- Dungeons around the own level by coins and vendor value per hour of the recorded runs: {{id, hour, runs, minutes}}
+function A.runs(at)
+    local out,d={},N.pack("d")
+    at=at or level()
+    for _,id in ipairs(d and d.order.d.id or {}) do
+        local r=N.row("d",id)
+        local worth=(r[9] or 0)+(r[10] or 0)
+        if r[3]~=1 and r[4] and r[4]<=at and (r[5] or r[4]+4)+4>=at and (r[7] or 0)>=10 and (r[8] or 0)>0 and worth>0 then
+            out[#out+1]={id=id,hour=worth*60/r[8],runs=r[7],minutes=r[8]}
+        end
+    end
+    table.sort(out,function(a,b) if a.hour~=b.hour then return a.hour>b.hour end return a.id<b.id end)
+    return out
+end
+-- "average per loot, 812 samples (well covered)  ·  coins 12c  ·  skinning 40c"
+function A.lootNote(v)
+    local out=string.format(L("goldNote"),v.tries).." ("..L(A.trust(v.tries))..")"
+    if v.coins>0 then out=out.."  ·  "..string.format(L("ofCoins"),N.money(v.coins)) end
+    if v.skin>.5 then out=out.."  ·  "..string.format(L("ofSkin"),N.money(math.floor(v.skin+.5))) end
+    return out
+end
+function A.runNote(v) return string.format(L("runNote"),v.minutes,v.runs) end
 function A.gold(done)
     local at=level()
     if gold[at] then return gold[at] end

@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "tooltips"
 local L, call = N.L, N.call
 function N.tooltip(owner,id)
     GameTooltip:SetOwner(owner,"ANCHOR_RIGHT")

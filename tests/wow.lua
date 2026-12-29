@@ -129,6 +129,7 @@ local button=class(frame)
 function button:SetEnabled(v) assert(type(v)=="boolean") self.disabled=not v end
 function button:Click(key) assert(not self.disabled,"button disabled") assert(self:IsVisible(),"button hidden") self:fire("OnClick",key or "LeftButton") end
 local edit=class(frame,{SetFontObject=text.SetFontObject,SetTextColor=text.SetTextColor,SetNumeric=none})
+function edit:SetMultiLine(v) assert(type(v)=="boolean") self.lines=v end
 function edit:HasFocus() return W.focus==self end
 function edit:SetFocus()
     if W.focus==self then return end
@@ -227,10 +228,11 @@ C_AddOns={LoadAddOn=function(f)
         if not W.loaded[f] then W.loaded[f]=true W.load(f,{}) end
         return true
     end,
+    GetAddOnMetadata=function(f,key) return key=="Version" and (W.versions and W.versions[f] or W.installed[f] and "0.5.0-alpha") or nil end,
     IsAddOnLoaded=function(f) return W.loaded[f]==true end,DoesAddOnExist=function(f) return W.installed[f]==true end}
 -- Character
 W.unit={name="Test",realm="Realm",class={"Krieger","WARRIOR",1},race={"Mensch","Human",1},faction="Alliance",level=60}
-function UnitName() return W.unit.name end
+function UnitName() return W.unit.name,W.unit.surname end
 function GetRealmName() return W.unit.realm end
 function UnitClass() return unpack(W.unit.class) end
 function UnitRace() return unpack(W.unit.race) end
@@ -251,7 +253,7 @@ local slots={"Kopf","Hals","Schulter","Hemd","Brust","Taille","Beine","Füße","
 C_Item={
     GetItemInfo=function(id)
         id=tonumber(tostring(id):match("%d+"))
-        local r=W.cached[id] and ForeverNexusData and ForeverNexusData.rows.i[id]
+        local r=W.cached[id] and ForeverNexusData and ForeverNexusData.rows and ForeverNexusData.rows.i[id]
         if r then return r[2] or r[1],"item:"..id,r[3],r[5],r[4],"Waffe","Schwert",1,"INVTYPE_WEAPON",r[9],r[17] end
     end,
     GetItemClassInfo=function(i) return ({[0]="Verbrauchbar","Behälter","Waffe","Edelstein","Rüstung",[7]="Handwerkswaren",[9]="Rezept",[12]="Quest"})[i] end,
@@ -298,7 +300,7 @@ W.talents={} W.free=nil
 C_ClassTalents={GetActiveConfigID=function() return W.talents and 77 or nil end,
     HasUnspentTalentPoints=function() if W.free==nil then return nil end return W.free>0,W.free,0 end}
 C_Traits={GetConfigInfo=function(c) return c==77 and {treeIDs={5}} or nil end,
-    GetTreeNodes=function() local t={} for id,r in pairs(ForeverNexusGuides.rows.t) do if r[3]==W.unit.class[3] then t[#t+1]=id end end return t end,
+    GetTreeNodes=function() local t={} for _,id in ipairs(ForeverNexusGuides.order.t.id) do local r=ForeverNexusGuides.rows.t[id] if r[3]==W.unit.class[3] then t[#t+1]=id end end return t end,
     GetNodeInfo=function(_,id) return {ranksPurchased=W.talents[id] or 0,entryIDs={id}} end,
     GetEntryInfo=function(_,id) return {definitionID=ForeverNexusGuides.rows.t[id][10]} end,GetDefinitionInfo=function() return {} end}
 W.spells={}

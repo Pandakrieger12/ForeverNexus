@@ -1,0 +1,25 @@
+name: Data update proposal
+# Runs by hand. Delivers a report, a patch and a test package. Nothing is committed or published.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency: data-update
+jobs:
+  propose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sudo apt-get update -qq && sudo apt-get install -y lua5.1
+      - run: tools/refresh.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: data-update
+          path: |
+            build/update/report.md
+            build/update/result.json
+            build/update/data.patch
+            dist/ForeverNexus-*.zip

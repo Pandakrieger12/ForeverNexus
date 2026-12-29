@@ -2,12 +2,12 @@
 ## Title: Forever Nexus
 ## Notes: Assistant, talents, gear, professions, economy, characters, guides and a linked database for Forever.
 ## Notes-deDE: Spielassistent, Talente, Ausrüstung, Berufe, Wirtschaft, Charaktere, Guides und verknüpfte Datenbank für Forever.
-## Version: 0.4.0-alpha
+## Version: 0.5.0-alpha
 ## Author: Forever Nexus contributors
 ## IconTexture: Interface\AddOns\ForeverNexus\Icon
 ## SavedVariables: ForeverNexusDB
 ## SavedVariablesPerCharacter: ForeverNexusCharacter
-## OptionalDeps: TomTom, Questie, Polestar, Auctionator
+## OptionalDeps: TomTom, Questie, Polestar, Auctionator, TradeSkillMaster
 Core.lua
 Locale.lua
 Changelog.lua
@@ -15,6 +15,7 @@ Character.lua
 Store.lua
 Progress.lua
 Compat.lua
+Support.lua
 Map.lua
 Theme.lua
 Describe.lua

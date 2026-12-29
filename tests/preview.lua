@@ -32,15 +32,15 @@ else
             stock={bags={t=W.now-190000,items={[2589]=40,[4306]=23,[2841]=8}},bank={t=W.now-300000,items={[2592]=60,[14047]=12,[19019]=1}},mail={t=W.now-190000,items={[2770]=20},count=3,money=1200,expires=W.now+3*86400}}}
         N.account.characters["Anna-Realm"]=twin
         N.account.vault={t=W.now-190000,items={[2840]=30,[3575]=5},money=250000,by="Anna"}
-        for id,r in pairs(N.pack("r") and N.pack("r").rows.r or {}) do if r[3]==164 and (r[4] or 0)<=120 then N.char.recipes[id]=true end end
+        for id,r in pairs(N.whole("r").rows.r) do if r[3]==164 and (r[4] or 0)<=120 then N.char.recipes[id]=true end end
         local seen={} for i,v in ipairs({{2589,45},{2592,180},{2840,95},{2841,240},{2770,60},{2771,130},{765,30},{2447,42},{785,85},{2836,40},{2835,15},{2772,300},{3575,350},{774,80},{818,140}}) do seen[v[1]]=v[2] end
-        for id,r in pairs(N.pack("i").rows.i) do if r[6]==4 and (r[5] or 0)<40 and N.rel("i",id).c then seen[id]=900+(id%40)*110 end end
+        for id,r in pairs(N.whole("i").rows.i) do if r[6]==4 and (r[5] or 0)<40 and N.rel("i",id).c then seen[id]=900+(id%40)*110 end end
         N.economy.note(seen) W.flush()
         N.char.play.goals={dungeons=true,gold=true}
-        for id,r in pairs(N.pack("r").rows.r) do if r[8]==2844 or r[8]==2847 then N.craft.add(id,2) end end
+        for id,r in pairs(N.whole("r").rows.r) do if r[8]==2844 or r[8]==2847 then N.craft.add(id,2) end end
         X.slash("") X.drain()
         local page,kind,id=scene:match("^(%w+):?(%l?)(%d*)$")
-        if page=="settings" then U.show(page) U.settings.show(({"general","design","modules","map","economy","addons","profile","system"})[tonumber(id) or 1])
+        if page=="settings" then U.show(page) U.settings.show(({"general","design","modules","map","economy","addons","profile","support"})[tonumber(id) or 1])
         else
             if page=="compact" then N.cfg.compact,page=true,"items" end
             U.show(page) X.drain()

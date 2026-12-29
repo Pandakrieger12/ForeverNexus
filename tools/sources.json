@@ -1,0 +1,31 @@
+{
+  "foreverdb": {
+    "title": "ForeverDB by Fatedfr",
+    "page": "https://github.com/foreverfraddons/forever-db",
+    "url": "https://github.com/foreverfraddons/forever-db/releases/download/latest/forever.json.gz",
+    "file": "forever.json.gz",
+    "limit": 60000000,
+    "minimum": 15000000,
+    "licence": {"name": "GPL-3.0 (compilation)", "url": "https://raw.githubusercontent.com/foreverfraddons/forever-db/main/LICENSE-DATA.txt", "sha256": "586a9081a494deb4704af4505fba1adcb0222c9b89bd4246915919fcb719ee5b"}
+  },
+  "datapack": {
+    "title": "WoW Forever Community Data Pack",
+    "page": "https://docs.wowaddons.gg/guides/data-pack",
+    "url": "https://wowaddons.gg/petit-oeil/wowforever-donnees.zip",
+    "file": "pack.zip",
+    "limit": 20000000,
+    "minimum": 3000000,
+    "licence": {"name": "CC BY 4.0 (observations)", "member": "LICENSE.txt", "sha256": "393716ca6cbcb127e8d336539412be318e730486cb51b6dd933c18ac9bf38e99"}
+  },
+  "wowsims": {
+    "title": "WoWSims for WoW Forever",
+    "page": "https://github.com/wowsims/forever",
+    "url": "https://codeload.github.com/wowsims/forever/tar.gz/{revision}",
+    "revision": "46742a71b2bac3092d252ede0d7c838b494cc514",
+    "file": "sim.tar.gz",
+    "limit": 200000000,
+    "minimum": 1000000,
+    "keep": ["LICENSE", "assets/database/db.json", "ui/sim/talents/trees/", "ui/specs/"],
+    "licence": {"name": "MIT", "member": "LICENSE", "sha256": "3f15baa7d26d5ad9bb2284fbd826617dacecb17ab9ce304b12620f92f69978a7"}
+  }
+}

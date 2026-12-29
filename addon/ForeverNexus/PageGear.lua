@@ -13,7 +13,7 @@ local function percent(a,b) return b>0 and string.format("%d %%",math.min(100,10
 local function explain(parts)
     local out={}
     for _,v in ipairs(parts or {}) do
-        out[#out+1]=G.statName(v[1]).." "..(v[1]=="W" and number(v[2]) or v[2])..(v[4]>.05 and " ("..string.format(L("capLost"),number(v[4]))..")" or "")
+        out[#out+1]=G.statName(v[1]).." "..(v[5] and "~" or "")..(v[1]=="W" and number(v[2]) or v[2])..(v[5] and " ("..L("estimated")..")" or "")..(v[4]>.05 and " ("..string.format(L("capLost"),number(v[4]))..")" or "")
         if #out==6 then break end
     end
     return table.concat(out,"  ·  ")
@@ -22,7 +22,7 @@ U.explainStats = explain
 local function marks(m)
     if not m then return end
     local out={}
-    if m.special then out[1]=L("markSpecial") end
+    if m.effect then out[1]=L("markEffect") elseif m.special then out[1]=L("markSpecial") end
     if m.random then out[#out+1]=L("markRandom") end
     return #out>0 and table.concat(out,"  ·  ") or nil
 end
@@ -31,6 +31,17 @@ local function join(...)
     for i=1,select("#",...) do local v=select(i,...) if v and v~="" then out[#out+1]=v end end
     return table.concat(out,"  ·  ")
 end
+-- "+14 Strength  ·  -6 Spirit": what an upgrade changes, biggest differences first
+local function changes(list)
+    local out={}
+    for _,v in ipairs(list) do
+        local whole=v[2]==math.floor(v[2])
+        out[#out+1]=string.format(whole and "%+d" or "%+.1f",v[2]).." "..G.statName(v[1])
+        if #out==5 then break end
+    end
+    return table.concat(out,"  ·  ")
+end
+U.explainChanges = changes
 local function wishAct(id)
     local on=G.wished(id)
     return {icon=on and "check" or "star",tip=L(on and "wishRemove" or "wishAdd"),run=function() G.wish(id) A.reset() P.left:refresh() end}
@@ -70,9 +81,10 @@ local function slots()
 end
 
 -- Right -------------------------------------------------------------------
-local function upgrade(list,e,right)
+local function upgrade(list,e,right,why)
     local source=G.sourceText(e)
     list[#list+1]={t="link",kind="i",id=e.id,right=right,note=join(source,marks(e.marks)),act=wishAct(e.id)}
+    if why and #why>0 then list[#list+1]={t="text",text=changes(why),role="muted",font="small",indent=22} end
 end
 local function enchants(list,context,key)
     local found=G.enchants(context,key,5)
@@ -90,12 +102,33 @@ local function enchants(list,context,key)
         list[#list+1]={t="link",kind=kind,id=kind and id or nil,icon="star",text=N.german() and e.de or e.en,right="+"..number(e.score),note=explain(e.parts),active=current==e.effect,go=not kind and function() end or nil}
     end
 end
+-- Purpose of the ratings. Raids need the raid level.
+function U.purposes(level)
+    local out={}
+    for _,v in ipairs(G.purposes) do
+        if v~="raid" or (level or N.player.level or 1)>=60 then
+            out[#out+1]={v,v=="auto" and L("auto") or L("purpose_"..v),L("purpose_"..v.."_tip")}
+        end
+    end
+    return out
+end
+function U.purposeChoice(level,done)
+    local now,automatic=G.purpose(level,X.build())
+    return {t="choice",label=L("gearFor"),options=U.purposes(level),value=automatic and "auto" or now,note=automatic and L("auto")..": "..L("purpose_"..now) or nil,
+        set=function(v) N.char.gearFor=v~="auto" and v or nil A.reset() if done then done() end end}
+end
 local function basis(list,context)
     local s=context.style
     list[#list+1]={t="head",text=L("ratingTitle")}
     list[#list+1]={t="text",text=string.format(L("ratingRule"),N.german() and s.de or s.en),role="muted",font="small"}
     list[#list+1]={t="text",text=L("basis_"..s.evidence)..":  "..L("basis_"..s.evidence.."_weights"),role="muted",font="small"}
-    if (N.player.level or 1)<60 then list[#list+1]={t="text",text=L("ratingLow"),role="accent",font="small"} end
+    list[#list+1]={t="text",text=L("purpose_"..context.purpose)..":  "..L("purpose_"..context.purpose.."_tip"),role="muted",font="small"}
+    if context.purpose~="raid" then list[#list+1]={t="text",text=string.format(L("ratingLow"),context.level,context.strength*100+.5),role="accent",font="small"} end
+    local caps={}
+    for _,letter in ipairs({"H","x"}) do
+        if context.limits[letter] and context.weights[letter] then caps[#caps+1]=G.statName(letter).." "..context.limits[letter] end
+    end
+    if #caps>0 then list[#list+1]={t="text",text=string.format(L("ratingCaps"),table.concat(caps,", ")),role="muted",font="small"} end
 end
 local function levelChoice()
     local options={{0,L("levelNow")}}
@@ -109,6 +142,7 @@ local function slot()
     local content={}
     for i,v in ipairs(G.contentOrder) do content[i]={v,L("content_"..v),L("content_"..v.."_tip")} end
     list[#list+1]={t="choice",label=L("gearContent"),options=content,value=G.choice(),set=function(v) N.char.gearContent=v P.refresh() end}
+    list[#list+1]=U.purposeChoice(P.level,P.refresh)
     local options=levelChoice()
     if #options>1 then
         list[#list+1]={t="choice",label=L("gearLevel"),options=options,value=P.level or 0,set=function(v) P.level=v>0 and v or nil end}
@@ -123,7 +157,7 @@ local function slot()
         if not found then list[#list+1]={t="text",text=L(N.combat() and "combat" or "working"),role="muted"}
         elseif #found==0 then list[#list+1]={t="text",text=L("gearNothing"),role="muted"}
         else for _,e in ipairs(found) do upgrade(list,e,number(e.score)) end end
-        basis(list,plan.context)
+        basis(list,G.context(nil,nil,P.level) or plan.context)
         return list
     end
     local e=plan.slots[key]
@@ -149,7 +183,7 @@ local function slot()
     if #e.upgrades==0 then list[#list+1]={t="text",text=L(#e.best>0 and "gearBest" or "gearNothing"),role="muted"} end
     for i,b in ipairs(e.upgrades) do
         if i>8 then break end
-        upgrade(list,b,"+"..number(b.gain))
+        upgrade(list,b,"+"..number(b.gain),i<=4 and G.reason(plan,key,b) or nil)
         if b.pair then list[#list+1]={t="text",text=L("withOff"),role="muted",font="small",indent=22} end
     end
     list[#list+1]={t="buttons",refresh=false,list={{label=L("gearAll"),run=function()

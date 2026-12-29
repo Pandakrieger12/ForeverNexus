@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "core"
 local U, B = N.ui, N.ui.browser
 -- Functions people can switch. The list fills settings, setup assistant and update overview.
 N.module("items",{since="0.1.0"})
@@ -28,6 +29,7 @@ local function refresh()
 end
 N.on("PLAYER_LOGIN",function()
     if not N.cfg then N.configure() end
+    N.adopt()
     N.profile()
     N.character()
     if not N.readOnly then N.remember() end

@@ -25,7 +25,7 @@ local function notes()
     return n,n>0 and 1767225600+newest*3600 or nil
 end
 local function hasPrices()
-    return N.integration("auctionator") or next(E.book().seen)~=nil or next(E.book().own)~=nil
+    return N.integration("auctionator") or N.integration("tsm") or next(E.book().seen)~=nil or next(E.book().own)~=nil
 end
 
 local function menu()
@@ -118,12 +118,18 @@ local function farmView()
             end
         end
     end
+    local runs=N.enabled("dungeons") and N.advisor.runs() or {}
+    if #runs>0 then
+        list[#list+1]={t="head",text=L("runGold")}
+        list[#list+1]={t="text",text=L("runGoldNote"),role="muted",font="small"}
+        for i=1,math.min(3,#runs) do list[#list+1]={t="link",kind="d",id=runs[i].id,right=string.format(L("perHour"),money(runs[i].hour)),note=N.advisor.runNote(runs[i])} end
+    end
     list[#list+1]={t="head",text=L("farmMobs")}
     local found=E.farm(redraw)
     if not found then list[#list+1]=pending() return list end
     if #found==0 then list[#list+1]={t="text",text=L("nothingFits"),role="muted"} end
     for _,v in ipairs(found) do
-        list[#list+1]={t="link",kind="n",id=v.id,right=money(v.value),note=join(string.format(L("goldNote"),v.tries),v.market>0 and string.format(L("farmMarket"),money(v.market)) or nil,N.where("n",v.id))}
+        list[#list+1]={t="link",kind="n",id=v.id,right=money(v.value),note=join(N.advisor.lootNote(v),v.market>0 and string.format(L("farmMarket"),money(v.market)) or nil,N.where("n",v.id))}
     end
     return list
 end

@@ -3,13 +3,15 @@ import json
 import re
 from pathlib import Path
 import shutil
+import statistics
 import sys
 import zipfile
 
-from import_data import KINDS, ROOT, SCHEMAS, unique
-from import_world import LINK
+from import_data import KINDS, ROOT, SCHEMA, SCHEMAS, unique
+from import_world import LINK, PLAIN
+import stats
 
-VERSION = '0.4.0-alpha'
+VERSION = '0.5.0-alpha'
 
 
 def lua(value):
@@ -47,7 +49,7 @@ def read(path, fields, kind):
 
 def links(name, text):
     """Yield every typed link inside a relation string. The same syntax is parsed by Store.lua."""
-    if name in ('pos', 'cast', 'w', 'rep', 'how', 'ranks', 'st'):
+    if name in PLAIN:
         return
     if name == 'bosses':
         text = ','.join(c for group in text.split(';') for c in [*group.split(':')[0].split('+'), *''.join(group.split(':')[2:]).split(',')] if c)
@@ -71,7 +73,7 @@ def spots(text):
 
 def load(data):
     meta = json.loads((data/'manifest.json').read_text(encoding='utf8'))
-    if meta['schema'] != 2:
+    if meta['schema'] != SCHEMA:
         raise ValueError('incompatible manifest')
     kinds = {}
     for kind, title in KINDS.items():
@@ -100,6 +102,21 @@ GUIDE = 'en de group class skill min max'.split()
 ROLES, USES, SOURCES = ('tank', 'healer', 'dps'), ('level', 'pve', 'pvp'), ('sim', 'own', 'measured')
 STAT = re.compile(r'^([SATIPhdafrynwekglHCEzxDbBopmMuvjqi]|mh|oh|rg)$')
 BLOCKS = set('zones dungeons raids reference stats rolebuilds gold gather professions profession gathering rank build steps builds abilities'.split())
+
+
+ACCESS = ('entrance', 'part', 'boss', 'shortcut')
+
+
+def load_access(data, kinds):
+    """Hand-checked entry requirements. Every item, quest and creature has to exist in the database."""
+    out = {}
+    for a in json.loads((data/'access.json').read_text(encoding='utf8'), object_pairs_hook=unique):
+        if a['instance'] not in kinds['d'] or a['item'] not in kinds['i'] or a['kind'] not in ACCESS \
+                or a.get('scope') not in (None, 'self', 'group') or not a['en'] or not a['de'] \
+                or a.get('npc') and a['npc'] not in kinds['n'] or any(q[0] != 'q' or int(q[1:]) not in kinds['q'] for q in a.get('quests', [])):
+            raise ValueError(f"invalid access rule {a}")
+        out.setdefault(a['instance'], []).append([a['kind'], a['item'], ','.join(a.get('quests', [])) or None, a.get('npc'), a.get('scope'), a['en'], a['de']])
+    return out
 
 
 def points(build, trees, talents):
@@ -183,6 +200,31 @@ def load_guides(data, items):
     return classes, kinds, tables
 
 
+def curve(items, known):
+    """Strength of typical gear by level as a share of raid gear: weapon damage of uncommon and rare weapons.
+
+    Percentages (hit, critical strike, haste) gain with the damage a character deals, fixed amounts do not. The
+    weights of the simulations hold for raid gear, so the add-on scales percentages with this curve."""
+    kind, level, quality, slot = (SCHEMAS['i'].index(f) for f in ('type', 'level', 'quality', 'slot'))
+    hands = {False: [], True: []}
+    for i, text in known.items():
+        row, dps = items[int(i)][0], re.search(r'W(\d+)', text.split('*')[0])
+        if dps and row[kind] == 2 and row[slot] in (13, 17, 21) and row[level]:
+            hands[row[slot] == 17].append((row[level], row[quality], int(dps[1])))
+    out = {}
+    for at in range(15, 61):
+        shares = []
+        for weapons in hands.values():
+            raid = [d for lv, q, d in weapons if lv == 60 and q == 4]
+            near = [d for lv, q, d in weapons if abs(lv-at) <= 2 and q in (2, 3)]
+            if len(raid) < 10 or len(near) < 5:
+                raise ValueError(f'too few weapons at level {at}')
+            shares.append(statistics.median(near)/statistics.median(raid))
+        out[at] = max(out.get(at-1, 0), sum(shares)/2)
+    # Too few weapons are known below level 15. The line down to a tenth at level 1 is an assumption.
+    return [round(.1+(out[15]-.1)*(at-1)/14 if at < 15 else out[at], 3) for at in range(1, 61)]
+
+
 def derive(kinds):
     """Reverse relations that only the generated package needs."""
     follow = {}
@@ -218,14 +260,32 @@ ORDERS = dict(i=('quality', 'level', 'ilvl', 'sell'), n=('max', 'rank'), o=(), q
               d=('min',), z=('low',), t=('tier',), a=('level',), b=(), g=())
 
 
+def quote(text):
+    """Long Lua string. The add-on compiles the text when a record of that range is needed for the first time."""
+    level = 1
+    while ']'+'='*level in text:
+        level += 1
+    return f"[{'='*level}[\n{text}]{'='*level}]"
+
+
+# Records per text. Unpacking one text has to stay well below the time of a single frame.
+CHUNK, FILE = 200, 20
+
+
 def generate(data, base):
     meta, kinds = load(data)
+    access = load_access(data, kinds)
     derive(kinds)
     classes, guides, extra = load_guides(data, kinds['i'])
+    known = json.loads((data/'values.json').read_text(encoding='utf8'))
+    names = json.loads((data/'names.json').read_text(encoding='utf8'))
+    dust = {int(c.split(':')[0][1:]) for r in names['disenchant'].values() for c in r[6].split(';')}
+    meta['known'] = stats.measure(kinds, known, access, dust)
     for i, text in json.loads((data/'values.json').read_text(encoding='utf8'), object_pairs_hook=unique).items():
-        if not re.fullmatch(r'([A-Za-z]-?\d+)*[!~]*', text):
+        if not re.fullmatch(r'([A-Za-z]-?\d+)*[!~]*(\*([A-Za-z]-?\d+)+)?', text):
             raise ValueError(f'invalid values {i}: {text}')
         kinds['i'][int(i)][1]['st'] = text
+    extra['curve'] = curve(kinds['i'], known)
     for _, (_, rel) in guides['a'].items():
         for _, n in links('npcs', rel['npcs']) if 'npcs' in rel else ():
             if n not in kinds['n']:
@@ -233,7 +293,6 @@ def generate(data, base):
     kinds.update(guides)
     titles = {**KINDS, **GUIDES}
     columns = {**SCHEMAS, 't': classes['fields']['talents'], 'a': classes['fields']['abilities'], 'b': BUILD, 'g': GUIDE}
-    names = json.loads((data/'names.json').read_text(encoding='utf8'))
     for folder, var, members in PACKS:
         dest = base/folder
         dest.mkdir(parents=True, exist_ok=True)
@@ -244,19 +303,29 @@ def generate(data, base):
             scripts.append(f'  <Script file="{name}.lua"/>')
 
         tables = ','.join(f'{k}={{}}' for k in members)
-        write('Header', f'{var}={{schema=2,rows={{{tables}}},rel={{{tables}}},order={{{tables}}},names={{}},date='
-              + lua(meta['date'])+',pack='+lua(meta['pack'])+',revision='+lua(meta['revision'])+'}')
+        write('Header', f'{var}={{schema={SCHEMA},chunks={{{tables}}},order={{{tables}}},names={{}},date='
+              + lua(meta['date'])+',pack='+lua(meta['pack'])+',revision='+lua(meta['revision'])+',version='+lua(meta['version'])+'}')
+        old = {k: v for k, v in meta.get('stale', {}).items() if k[0] in members}
+        if old:
+            write('Stale', f'{var}.stale='+value(old))
         for kind in members:
             rows, ids = kinds[kind], sorted(kinds[kind])
-            for start in range(0, len(ids), 800):
-                lines = [f'local r, l = {var}.rows.{kind}, {var}.rel.{kind}']
-                for i in ids[start:start+800]:
+            parts = [f'local c = {var}.chunks.{kind}']
+            for start in range(0, len(ids), CHUNK):
+                some, lines = ids[start:start+CHUNK], ['local r,l=...']
+                for i in some:
                     row, rel = rows[i]
+                    while row and row[-1] is None:
+                        row = row[:-1]
                     lines.append(f'r[{i}]={lua(row)}')
                     if rel:
                         cells = ','.join(f'["{k}"]={lua(v)}' for k, v in sorted(rel.items()) if v)
                         lines.append(f'l[{i}]={{{cells}}}')
-                write(f'{titles[kind].title()}{start//800:02d}', '\n'.join(lines))
+                parts.append(f'c[#c+1]={{{some[0]},{some[-1]},{quote(chr(10).join(lines))}}}')
+                if len(parts) > FILE or start+CHUNK >= len(ids):
+                    write(f'{titles[kind].title()}{start//CHUNK//FILE:02d}', '\n'.join(parts))
+                    parts = parts[:1]
+            lists = []
             orders = [('id', None), ('en', 0), ('de', 1), *((c, columns[kind].index(c)) for c in ORDERS[kind])]
             for title, col in orders:
                 def key(i):
@@ -268,12 +337,16 @@ def generate(data, base):
                     ascending = kind != 'i'
                     return row[col] is None, (row[col] or 0)*(1 if ascending else -1), i
                 order = sorted(ids, key=key) if col is not None else ids
-                write(f'Index_{kind}_{title}', f'{var}.order.{kind}.{title}='+lua(order))
-        used = {'ForeverNexus_Data': ('skill', 'set', 'faction'), 'ForeverNexus_World': ('spell',),
+                lists.append(f"{var}.order.{kind}.{title}={lua(','.join(map(str, order)))}")
+            write('Index_'+kind, '\n'.join(lists))
+        used = {'ForeverNexus_Data': ('skill', 'set', 'faction'), 'ForeverNexus_World': ('spell', 'disenchant'),
                 'ForeverNexus_Quests': ('sort',)}.get(folder, ())
         for table in used:
             cells = ',\n'.join(f'[{k}]={lua(v)}' for k, v in names[table].items())
-            write('Names_'+table, f'{var}.names.{table}={{{cells}}}')
+            write('Names_'+table, f"{var}.names.{table}={quote('return {'+cells+'}')}")
+        if folder == 'ForeverNexus_World':
+            write('Access', f'{var}.access={value(access)}')
+            write('Hotfix', f"{var}.hotfix={value({int(k): v for k, v in names['hotfix'].items()})}")
         if folder == 'ForeverNexus_Guides':
             for name, table in extra.items():
                 write(name.title(), f'{var}.{name}={value(table)}')
@@ -323,9 +396,9 @@ def main():
     addon = build/'ForeverNexus'
     meta = generate(ROOT/'data',build)
     (ROOT/'CHANGELOG.md').write_text(changelog_markdown(), encoding='utf8', newline='\n')
+    (ROOT/'docs'/'datenbestand.md').write_text(stats.markdown(meta, meta['known'], stats.read(ROOT/'data')), encoding='utf8', newline='\n')
     (addon/'Changelog.lua').write_text(
-        'local _, N = ...\nN.changelog='+value(changelog())+'\nN.coverage='+
-        value({k: dict(count=v['count'], german=v['german'], observed=v.get('observed', 0)) for k, v in meta['coverage'].items()})+'\n',
+        'local _, N = ...\nN.changelog='+value(changelog())+'\nN.coverage='+value(stats.table(meta, meta['known']))+'\nN.database='+value(dict(version=meta['version'], date=meta['date'], pack=meta['pack']))+'\n',
         encoding='utf8', newline='\n')
     for f in ('NOTICE.md','LICENSE','README.md','CHANGELOG.md'):
         shutil.copyfile(ROOT/f,addon/f)

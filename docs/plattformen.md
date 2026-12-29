@@ -8,15 +8,30 @@
 | [GitLab](https://git.thac.dev/Pandakrieger12/ForeverNexus) | Öffentliches Projekt auf der verbundenen Instanz. Automatischer Pull-Mirror mit anschließender [Pipeline](../.gitlab-ci.yml) eingerichtet und erfolgreich geprüft. Kein Überschreiben abweichender Zweige. Die Spiegelung erfolgt zeitversetzt. |
 | CurseForge | Projekt `1913800` · Die Upload-API hat zuletzt am 29.12.2026 die Beta `v0.4.0-alpha` mit Datei-ID `10697429` angenommen. Die Moderationsentscheidung und die Sichtbarkeit in der App sind noch nicht bestätigt. |
 
+## Automatische Abläufe
+
+| Ablauf | GitLab | GitHub |
+| --- | --- | --- |
+| Tests, reproduzierbare ZIP, Paketaufbau, Übersetzungen, Changelog, Suche nach Zugangsdaten | `verify` bei jeder Änderung | `build.yml`, sobald Actions wieder laufen |
+| Datenupdate als Vorschlag mit Bericht, Patch und Test-ZIP | `data_update` von Hand oder nach Zeitplan | `data.yml` von Hand |
+| CurseForge-Beta | `curseforge_beta` durch Tag `cf-beta-v…` oder von Hand | `curseforge.yml` von Hand |
+| Forge-Release | `release`, nur mit `FOREVER_VALIDATED_TAG` | `build.yml`, nur mit `FOREVER_VALIDATED_TAG` |
+
+**Zeitplan einrichten:** Auf GitLab unter Build · Pipeline schedules einen wöchentlichen Plan für `main` anlegen. Einen Plan legt das Projekt nicht selbst an, weil dafür ein API-Zugang nötig wäre.
+
+**Changelog.** [data/changelog.json](../data/changelog.json) ist die einzige Quelle. Der Build erzeugt daraus `CHANGELOG.md`, das Neuerungsfenster im Spiel und den CurseForge-Text.
+
+**Zugangsdaten** liegen nur in geschützten CI-Variablen und im lokalen Git-Zugang. Ein Test durchsucht jede Datei des Projekts nach Tokenmustern, das Paket enthält nur erlaubte Dateiarten.
+
 ## GitHub- und GitLab-Releases
 
 Änderungen an GitHub senden. GitLab übernimmt die Änderungen per Pull-Mirror. Die CI baut bei gewöhnlichen Änderungen Testartefakte. Unter GitLab gibt es die Installationsdatei im erfolgreichen Job `verify` unter `dist/`. Der äußere Artefaktcontainer ist keine Add-on-Installation.
 
-Die Freigabe für den CurseForge-Betakanal ist unabhängig von den Forge-Releases. Erst nach erfolgreicher [Clientabnahme](testbericht.md) die Versionsangaben und das Changelog prüfen, im jeweiligen CI-System die geschützte Freigabevariable `FOREVER_VALIDATED_TAG` exakt auf den vorgesehenen Tag setzen und den entsprechenden SemVer-Tag auf GitHub erstellen. Für diese Alpha wäre das `v0.2.0-alpha`. Bei der Einrichtung wurde kein Release-Tag erstellt. GitHub erzeugt ein Prerelease, GitLab ein Release mit Alpha-Kennzeichnung. Die Release-Jobs sind vorbereitet und noch nicht produktiv ausgeführt. Die Freigabevariable anschließend entfernen.
+Die Freigabe für den CurseForge-Betakanal ist unabhängig von den Forge-Releases. Erst nach erfolgreicher [Clientabnahme](testbericht.md) die Versionsangaben und das Changelog prüfen, im jeweiligen CI-System die geschützte Freigabevariable `FOREVER_VALIDATED_TAG` exakt auf den vorgesehenen Tag setzen und den entsprechenden SemVer-Tag auf GitHub erstellen. Für diese Alpha wäre das `v0.5.0-alpha`. Bei der Einrichtung wurde kein Release-Tag erstellt. GitHub erzeugt ein Prerelease, GitLab ein Release mit Alpha-Kennzeichnung. Die Release-Jobs sind vorbereitet und noch nicht produktiv ausgeführt. Die Freigabevariable anschließend entfernen.
 
 ## CurseForge-Beta
 
-Die Veröffentlichung von v0.1.0-alpha, v0.2.0-alpha und **v0.3.0-alpha als Beta** ist ausdrücklich vor der Ingame-Abnahme freigegeben. Der Versionsname im Add-on bleibt gleich. Die [Datei- und Projekttypen](https://support.curseforge.com/support/solutions/articles/9000197242) setzen für die App ein reguläres Projekt und eine freigegebene Beta voraus. Im Client den Empfang von Beta-Dateien erlauben.
+Die Veröffentlichung aller Versionen bis einschließlich **v0.5.0-alpha als Beta** ist ausdrücklich vor der Ingame-Abnahme freigegeben. Der Versionsname im Add-on bleibt gleich. Die [Datei- und Projekttypen](https://support.curseforge.com/support/solutions/articles/9000197242) setzen für die App ein reguläres Projekt und eine freigegebene Beta voraus. Im Client den Empfang von Beta-Dateien erlauben.
 
 ### Bisherige Uploads
 

@@ -190,6 +190,7 @@ local function side()
         list[#list+1]={t="head",text=b.name}
         list[#list+1]={t="text",text=L("playRole_"..b.role).."  ·  "..L("use_"..b.use).."  ·  "..L("basis_"..b.source),role="muted"}
         list[#list+1]={t="text",text=L("basis_"..b.source.."_note"),role="muted",font="small"}
+        if own then for _,v in ipairs(X.why(b)) do list[#list+1]={t="text",text="–  "..v[1],role=v[2],font="small"} end end
         local using=own and X.get(N.char.build)
         local buttons={}
         if own then
@@ -218,6 +219,15 @@ local function side()
         list[#list+1]={t="input",label=L("exportText"),copy=true,value=X.export(b)}
     end
     if own then
+        -- The next best builds, so the automatic choice can be judged
+        local others={}
+        for _,v in ipairs(X.ranked()) do
+            if b and v.token~=b.token and #others<3 then
+                others[#others+1]={t="link",icon="star",text=v.name,right=L("use_"..v.use),note=v.fit.same and string.format(L("sharesPoints"),v.fit.same*100+.5) or nil,
+                    go=function() P.token,P.notice=v.token,nil P.draw() end}
+            end
+        end
+        if #others>0 then list[#list+1]={t="head",text=L("otherBuilds")} append(list,others) end
         list[#list+1]={t="head",text=L("directionTitle")}
         append(list,U.settings.direction())
     end

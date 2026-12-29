@@ -28,6 +28,81 @@ local function fold(value)
 end
 N.fold = fold
 
+-- Unpacking --------------------------------------------------------------
+-- A pack holds texts of 200 records each: {first id, last id, Lua source}. A text is compiled when one of its records
+-- is needed. That keeps loading short and saves the memory of everything that nobody looks at.
+local compile = loadstring or load
+local function open(db,kind,n)
+    local chunk = db.chunks[kind][n]
+    local source = chunk[3]
+    if not source then return end
+    chunk[3] = false
+    db.left[kind] = db.left[kind]-1
+    local fn, err = compile(source)
+    if not fn then N.problem("packDamaged",kind.." "..chunk[1]..": "..tostring(err)) return end
+    fn(db.rows[kind],db.rel[kind])
+    if db.left[kind]==0 then setmetatable(db.rows[kind],nil) setmetatable(db.rel[kind],nil) end
+    return true
+end
+local function finder(db,kind,field)
+    return {__index=function(t,id)
+        if type(id)~="number" then return end
+        local list, low, high = db.chunks[kind], 1, #db.chunks[kind]
+        while low<=high do
+            local at = math.floor((low+high)/2)
+            local chunk = list[at]
+            if id<chunk[1] then high=at-1
+            elseif id>chunk[2] then low=at+1
+            else
+                if chunk[3] then
+                    open(db,kind,at)
+                    return rawget(db[field][kind],id)
+                end
+                return
+            end
+        end
+    end}
+end
+local function unpackNext(db,kind)
+    if db.left[kind]==0 then return false end
+    for n=db.next[kind],#db.chunks[kind] do
+        if db.chunks[kind][n][3] then
+            db.next[kind]=n+1
+            open(db,kind,n)
+            return true
+        end
+    end
+    db.left[kind]=0
+    return false
+end
+-- Sorted id lists and name tables arrive as text too and are read on first use.
+local function numbers(text)
+    local out, n = {}, 0
+    for id in text:gmatch("%d+") do n=n+1 out[n]=tonumber(id) end
+    return out
+end
+local function lazy(source,read)
+    return setmetatable({},{__index=function(t,key)
+        local text = source[key]
+        if text==nil then return end
+        local v = type(text)=="string" and read(text) or text
+        source[key] = nil
+        rawset(t,key,v)
+        return v
+    end})
+end
+local function prepare(db)
+    if db.rows then return end
+    db.rows, db.rel, db.left, db.next = {}, {}, {}, {}
+    for kind,list in pairs(db.chunks) do
+        db.left[kind], db.next[kind] = #list, 1
+        db.rows[kind] = setmetatable({},finder(db,kind,"rows"))
+        db.rel[kind] = setmetatable({},finder(db,kind,"rel"))
+        db.order[kind] = lazy(db.order[kind],numbers)
+    end
+    db.names = lazy(db.names,function(text) local fn=compile(text) return fn and fn() or {} end)
+end
+
 -- Loading ----------------------------------------------------------------
 -- Zones and dungeons stay readable while the NPC module is off, so loading only depends on the pack.
 function N.pack(kind)
@@ -43,10 +118,33 @@ function N.pack(kind)
         end
     end
     local db = _G[p.var]
-    if type(db)=="table" and db.ready and db.schema==2 then
+    if type(db)=="table" and db.ready then
+        if db.schema~=N.dataSchema then
+            -- Happens when the packages come from different releases.
+            if not p.failed then N.problem("packVersion",p.folder) end
+            p.failed = true
+            return
+        end
+        prepare(db)
         p.db = db
         return db
     end
+end
+-- All records of a kind, for loops over everything. Inside a background job the work spreads over frames.
+function N.whole(kind)
+    local db = N.pack(kind)
+    if not db then return end
+    while unpackNext(db,kind) do N.pause() end
+    return db
+end
+-- Unpacks for at most the given time. True when nothing is left.
+function N.warm(kind,milliseconds)
+    local db = N.pack(kind)
+    local start = debugprofilestop and debugprofilestop()
+    while db and unpackNext(db,kind) do
+        if start and debugprofilestop()-start>milliseconds then return db.left[kind]==0 end
+    end
+    return true
 end
 function N.retry() for _,p in ipairs(packs) do p.failed=nil end end
 function N.loaded(kind) return packOf[kind].db end
@@ -106,11 +204,39 @@ function N.title(row)
     if N.german() then return row[2] or (row[1].." [EN]") end
     return row[1]
 end
+-- The German client knows names that the sources lack. They are only added to the copy in memory.
+local ask = {i=function(id) return C_Item and C_Item.GetItemNameByID,id end, q=function(id) return C_QuestLog and C_QuestLog.GetTitleForQuestID,id end}
+function N.localize(kind,id,row)
+    if row and not row[2] and ask[kind] and GetLocale and GetLocale()=="deDE" then
+        local text = N.call(ask[kind](id))
+        if type(text)=="string" and text~="" and not text:find("|",1,true) then row[2]=text end
+    end
+    return row
+end
 function N.name(kind,id)
-    local row = N.row(kind,id)
+    local row = N.localize(kind,id,N.row(kind,id))
     return row and N.title(row) or ("#"..id)
 end
 local tablePack = {skill="i",set="i",faction="i",spell="n",sort="q"}
+-- {English, German, school, cast time in ms, effect letters}
+function N.spellInfo(id)
+    local db = N.pack("n")
+    return db and db.names.spell[id]
+end
+-- Date since which no source names the record any more
+function N.stale(kind,id)
+    local db = N.pack(kind)
+    return db and db.stale and db.stale[kind..id]
+end
+-- Blizzard changes that make older numbers of a record doubtful: {{date, text}, ...}
+function N.hotfixes(kind,id)
+    local out, db = {}, N.loaded("n")
+    for _,f in pairs(db and db.hotfix or empty) do
+        for _,k,i in N.links(f[3]) do if k==kind and i==id then out[#out+1]=f end end
+    end
+    table.sort(out,function(a,b) return a[1]<b[1] end)
+    return out
+end
 -- Skill a recipe needs. Some records carry a 1 although the recipe only turns yellow at 200 or 300.
 -- Such a value cannot be right, so the yellow mark counts. The second result says that it was replaced.
 function N.learnAt(r)
@@ -339,7 +465,7 @@ function N.query(q,page,f,favorites)
                 local rows=db.rows[kind]
                 table.sort(list,function(a,b) return N.title(rows[a])<N.title(rows[b]) end)
             elseif id then list = db.rows[kind][id] and {id} or {} end
-            sources[#sources+1]={kind=kind,list=list,rows=db.rows[kind],rel=db.rel[kind],limits=N.spans[kind] or empty}
+            sources[#sources+1]={cold=not id and not favorites,kind=kind,list=list,rows=db.rows[kind],rel=db.rel[kind],limits=N.spans[kind] or empty}
         end
     end
     local exact, first, rest = {}, {}, {}
@@ -355,6 +481,12 @@ function N.query(q,page,f,favorites)
             local s=sources[source]
             while s and cursor>#s.list do source,cursor=source+1,1 s=sources[source] end
             if not s then return finish() end
+            if s.cold then
+                -- The first search over a kind unpacks it in small steps.
+                if not N.warm(s.kind,3) then return end
+                s.cold=nil
+                if start and debugprofilestop()-start>1.8 then return end
+            end
             local i = s.list[f.reverse and (#s.list-cursor+1) or cursor]
             cursor, seen = cursor+1, seen+1
             local r, l = s.rows[i], s.rel[i] or empty
@@ -434,6 +566,7 @@ function N.choices(key)
         dslot={"i",8},dquality={"i",3},skill={"r",3},category={"q",9}})[key])
     local db, found = N.pack(kind), {}
     if not db then return result end
+    N.whole(kind)
     for _,r in pairs(db.rows[kind]) do
         if r[column] and (key~="weapon" or r[6]==2) and (key~="armor" or r[6]==4) then found[r[column]]=true end
     end

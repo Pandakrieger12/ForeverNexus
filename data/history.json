@@ -1,0 +1,60 @@
+[
+ {
+  "version": "2026.12.29.1",
+  "sources": {
+   "foreverdb": {
+    "sha256": "b98c7654256b31b4b5ea0a183211ffab1b51c6ef19b439f51c1454c733183d97"
+   },
+   "datapack": {
+    "sha256": "5188cd16a2cd934ffe940843a185a203b43d3ede489c292a917f8aa630c07662"
+   },
+   "wowsims": {
+    "sha256": "773f93dd02e51c3e53e8f42d6303da3f5f01fa296d0904decccb63f60eacfca3",
+    "revision": "46742a71b2bac3092d252ede0d7c838b494cc514"
+   }
+  },
+  "schema": 3,
+  "records": {
+   "items": 21836,
+   "npcs": 10733,
+   "objects": 1310,
+   "quests": 5463,
+   "recipes": 2239,
+   "instances": 31,
+   "zones": 56
+  },
+  "changes": {
+   "items": {
+    "changed": 4211,
+    "larger loot sample kept": 76,
+    "listed relation gone": 4,
+    "loot kept": 277,
+    "vendor price: discount ignored": 7944
+   },
+   "npcs": {
+    "changed": 4475,
+    "evidence kept": 1,
+    "larger loot sample kept": 76,
+    "listed relation gone": 2,
+    "loot kept": 277,
+    "new": 4
+   },
+   "objects": {
+    "changed": 26,
+    "new": 4
+   },
+   "quests": {
+    "changed": 1827,
+    "evidence kept": 0
+   },
+   "recipes": {
+    "changed": 396
+   },
+   "instances": {
+    "changed": 30
+   }
+  },
+  "held": 0,
+  "stale": 0
+ }
+]

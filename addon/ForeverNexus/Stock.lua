@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "characters"
 local L, call = N.L, N.call
 -- What the characters of this account own: bags, bank, mail, gold, professions and learned recipes.
 -- Bank and mail are only read while they are open. A closed bank never clears what was saved.

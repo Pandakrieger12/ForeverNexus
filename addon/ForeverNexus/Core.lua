@@ -1,6 +1,8 @@
 local name, N = ...
-N.version = "0.4.0-alpha"
-N.schema = 2
+N.version = "0.5.0-alpha"
+N.schema = 2      -- saved settings
+N.dataSchema = 3  -- data packages
+N.issues = "https://github.com/Pandakrieger12/ForeverNexus/issues"
 N.icon = "Interface\\AddOns\\ForeverNexus\\Icon"
 N.media = "Interface\\AddOns\\ForeverNexus\\Media\\"
 N.modules, N.moduleOrder, N.providers, N.log = {}, {}, {}, {}
@@ -21,14 +23,14 @@ function N.defaults()
     return {language="auto", scale=1, minimap=true, extended=true, debug=false,
             angle=220, filters={}, x=0, y=0,
             theme="modern", accent="theme", font=12, alpha=1, compact=false, qualityText=false,
-            news="major", start="dashboard", modules={}, integrations={}, waypoint="auto",
+            news="major", start="dashboard", measure=false, modules={}, integrations={}, waypoint="auto",
             price="auto", watch=true, subcraft=true, stockTip=true,
             layers={focus=true, dungeon=true, vendor=false, trainer=false, flight=false, quest=false, boss=false, herb=false, ore=false}}
 end
 local choices = {
     language={auto=true}, theme={}, accent={theme=true},
     news={major=true,all=true,off=true}, waypoint={auto=true,native=true},
-    start={dashboard=true,search=true}, price={auto=true,auctionator=true,seen=true}
+    start={dashboard=true,search=true}, price={auto=true,auctionator=true,tsm=true,seen=true}
 }
 N.valid = choices
 local ranges = {scale={.65,1.5}, font={10,16}, alpha={.5,1}}
@@ -170,10 +172,67 @@ function N.configure()
     N.profile()
 end
 
+-- Identity ---------------------------------------------------------------
+-- Forever names no realm. Every ruleset is a world of its own with separate auction house and mail, and a character
+-- has a first name and a surname. The ruleset therefore takes the place of the realm.
+local function ruleset()
+    local rules = Enum and Enum.GameRule
+    if not (rules and C_GameRules and C_GameRules.IsGameRuleActive) then return end
+    local on, known = {}, false
+    for key,name in pairs({hardcore="HardcoreRuleset",rp="RPRuleset",pvp="PvPRuleset"}) do
+        if rules[name]~=nil then
+            local v = N.call(C_GameRules.IsGameRuleActive,rules[name])
+            if v~=nil then known, on[key] = true, v end
+        end
+    end
+    if not known then return end
+    return on.hardcore and "Hardcore" or on.rp and on.pvp and "RP-PvP" or on.rp and "RP" or on.pvp and "PvP" or "Normal"
+end
+function N.world()
+    local realm = N.call(GetRealmName)
+    if type(realm)=="string" and realm~="" then
+        -- Technical names such as "CAMWOWUS2Realm10RP" end with the ruleset.
+        local tail = realm:match("^%u[%w]*Realm%d+(%a*)$")
+        if not tail then return realm end
+        return ruleset() or ({RP="RP",PVP="PvP",RPPVP="RP-PvP",HC="Hardcore"})[tail:upper()] or "Normal"
+    end
+    return ruleset() or ""
+end
+-- First name and surname. Older clients answer with the realm in the second place.
+function N.fullName()
+    local first, last = N.call(UnitName,"player")
+    if type(first)~="string" or first=="" then return end
+    if type(last)~="string" or N.secret(last) or last=="" or last==N.call(GetRealmName) or last==N.call(GetNormalizedRealmName) then last=nil end
+    return last and first.." "..last or first, first
+end
 -- One entry per character. It exists for the copy dialog and holds that character's own settings, if any.
 function N.characterKey()
-    local who, realm = N.call(UnitName,"player"), N.call(GetRealmName)
-    return who and (who.."-"..(realm or "")) or nil
+    local who = N.fullName()
+    return who and (who.."-"..N.world()) or nil
+end
+-- Up to v0.4 the key was the first name and the empty realm. The entry moves once if exactly one fits.
+function N.adopt()
+    if N.readOnly then return end
+    local key, all = N.characterKey(), N.account.characters
+    local _, first = N.fullName()
+    local realm = N.call(GetRealmName) or ""
+    if not key then return end
+    local _, class = N.call(UnitClass,"player")
+    local old = first.."-"..realm
+    local e = all[old]
+    if old~=key and e and not all[key] and (not e.class or e.class==class) and (e.level or 1)<=(N.call(UnitLevel,"player") or 60) then
+        all[key], all[old] = e, nil
+        e.name, e.realm = N.fullName(), N.world()
+    end
+    -- Order and shopping list follow. Prices of a market without a name could belong to another ruleset.
+    for _,side in ipairs({"A","H"}) do
+        local from, to = realm.."-"..side, N.world().."-"..side
+        local book = N.account.books[from]
+        if from~=to and book and not N.account.books[to] then
+            if realm=="" then book.seen, book.own = {}, {} end
+            N.account.books[to], N.account.books[from] = book, nil
+        end
+    end
 end
 function N.profile()
     local key = N.characterKey()
@@ -217,12 +276,41 @@ function N.useProfile(source)
 end
 
 -- Diagnostics ------------------------------------------------------------
+-- force marks an error. It is kept for the support page, the chat only gets one short hint per session.
+local told
 function N.debug(msg, force)
-    if force or (N.cfg and N.cfg.debug) then
-        if #N.log >= 40 then table.remove(N.log,1) end
-        N.log[#N.log+1] = tostring(msg)
-        print("|cff4edbc6Nexus|r "..tostring(msg))
+    local loud = N.cfg and N.cfg.debug
+    if not (force or loud) then return end
+    if #N.log >= 40 then table.remove(N.log,1) end
+    N.log[#N.log+1] = tostring(msg)
+    if loud then print("|cff4edbc6Nexus|r "..tostring(msg)) end
+    if force then
+        if N.support then N.support.record(msg) end
+        if not told and N.L then
+            told = true
+            print("|cff4edbc6Forever Nexus|r  "..N.L("problemHint"))
+        end
     end
+end
+-- Known trouble with a text of its own: problem_<key>
+function N.problem(key, detail)
+    N.debug((N.L and N.L("problem_"..key) or key).."  "..tostring(detail or ""),true)
+end
+
+-- Optional measuring of the own work, see the support page. Costs nothing while it is off.
+N.usage, N.area = {}, "core"
+function N.note(area, spent)
+    local u = N.usage[area] or {n=0,ms=0,top=0}
+    N.usage[area] = u
+    u.n, u.ms = u.n+1, u.ms+spent
+    if spent>u.top then u.top=spent end
+end
+function N.track(area, fn, ...)
+    if not (N.cfg and N.cfg.measure and debugprofilestop) then return fn(...) end
+    local start = debugprofilestop()
+    local a,b,c,d = fn(...)
+    N.note(area,debugprofilestop()-start)
+    return a,b,c,d
 end
 function N.safe(fn, ...)
     local ok, err = pcall(fn,...)
@@ -245,10 +333,11 @@ function N.on(event, fn)
         if not ok then return end
         events[event] = {}
     end
-    table.insert(events[event],fn)
+    -- N.area names the file that is loading right now, so measured time can be shown by function.
+    table.insert(events[event],{fn,N.area})
 end
 bus:SetScript("OnEvent",function(_,event,...)
-    for _,fn in ipairs(events[event] or {}) do N.safe(fn,...) end
+    for _,e in ipairs(events[event] or {}) do N.safe(N.track,e[2],e[1],...) end
 end)
 -- Collapse bursts of events into one call.
 local waiting = {}
@@ -258,6 +347,31 @@ function N.soon(key, delay, fn)
     local function run() waiting[key]=nil N.safe(fn) end
     if C_Timer and C_Timer.After then C_Timer.After(delay,run) else run() end
 end
+
+-- Background work --------------------------------------------------------
+-- One coroutine per key. It pauses after two milliseconds per frame.
+local worker = CreateFrame("Frame")
+local jobs = {}
+local started = 0
+local areas = {gear="ratings",preview="ratings",advisor="assistant",gold="economy",profit="economy",farm="economy",route="crafting"}
+function N.pause()
+    if coroutine.running() and (not debugprofilestop or debugprofilestop()-started>2) then coroutine.yield() end
+end
+function N.job(key,fn,done)
+    jobs[key] = {run=coroutine.create(fn),done=done,area=areas[key] or "economy"}
+    worker:SetScript("OnUpdate",function()
+        local current, job = next(jobs)
+        if not current then worker:SetScript("OnUpdate",nil) return end
+        started = debugprofilestop and debugprofilestop() or 0
+        local ok, result = N.track(job.area,coroutine.resume,job.run)
+        if not ok then jobs[current]=nil N.debug(result,true)
+        elseif coroutine.status(job.run)=="dead" then
+            if jobs[current]==job then jobs[current]=nil end
+            if job.done then N.safe(job.done,result) end
+        end
+    end)
+end
+function N.busy(key) return jobs[key]~=nil end
 
 -- Modules ----------------------------------------------------------------
 -- spec: since, planned, default, pages, start, stop. Texts use the keys mod_<key> and mod_<key>_tip.

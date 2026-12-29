@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "crafting"
 local L, call = N.L, N.call
 local K, E, A = N.stock, N.economy, N.advisor
 -- Order list, shopping list, the way to a higher skill, profession pairs and gathering routes.
@@ -189,7 +190,7 @@ end
 -- Segments {r, from, to, crafts, how, book, cost or nil} or {gap, from, to}. Runs inside a job.
 local function route(skill,from,to)
     local pool, n = {}, 0
-    for id,r in pairs(N.pack("r").rows.r) do
+    for id,r in pairs(N.whole("r").rows.r) do
         n = n+1
         if r[3]==skill and (r[7] or 0)>from and (N.learnAt(r) or 0)<to and not C.slow[id] then
             local how,book = access(id)
@@ -262,7 +263,7 @@ local nodeIndex
 function C.source(id)
     if not nodeIndex then
         nodeIndex = {}
-        local d = N.pack("o")
+        local d = N.whole("o")
         for o,r in pairs(d and d.rows.o or {}) do
             if r[3]=="herb" or r[3]=="ore" then
                 for _,kind,item,rest in N.links(d.rel.o[o] and d.rel.o[o].loot) do
@@ -284,7 +285,7 @@ end
 -- Zones with known positions the skill already allows: {zone, spots, seen, nodes={o=n}, value}
 function C.fields(skill)
     local kind, rank = C.gathering[skill], N.player.skills[skill] or 0
-    local d = N.pack("o")
+    local d = N.whole("o")
     local zones, out = {}, {}
     for o,r in pairs(kind and d and d.rows.o or {}) do
         local rel = d.rel.o[o]
@@ -399,7 +400,7 @@ function C.pairs()
         return from[id]
     end
     local crafts = {}
-    local d = N.pack("r")
+    local d = N.whole("r")
     if not d then return {} end
     for id,r in pairs(d.rows.r) do
         if A.crafting[r[3]] and A.primary[r[3]] then

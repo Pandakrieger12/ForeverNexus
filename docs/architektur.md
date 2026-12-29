@@ -1,6 +1,6 @@
 # Architektur
 
-[Zur Übersicht](../README.md) · v0.4.0-alpha · 29.12.2026
+[Zur Übersicht](../README.md) · v0.5.0-alpha · 29.12.2026
 
 ## Aufbau
 
@@ -8,14 +8,15 @@
 | --- | --- |
 | [Core.lua](../addon/ForeverNexus/Core.lua) | Einstellungen, Migration, Profile, Module, Ereignisse, Fehlerprotokoll |
 | [Locale.lua](../addon/ForeverNexus/Locale.lua) | Texte in Deutsch und Englisch, Anmeldung weiterer Sprachen |
-| [Store.lua](../addon/ForeverNexus/Store.lua) | Datenpakete laden, Verweise lesen, Suche, Filter, Favoriten, Beute- und Farmauswertung, Questreihen |
+| [Store.lua](../addon/ForeverNexus/Store.lua) | Datenpakete laden und abschnittsweise auspacken, Verweise lesen, Suche, Filter, Favoriten, Beute- und Farmauswertung, Questreihen |
 | [Character.lua](../addon/ForeverNexus/Character.lua), [Progress.lua](../addon/ForeverNexus/Progress.lua) | Charakterprofil, Queststatus, gelernte Rezepte |
-| [Compat.lua](../addon/ForeverNexus/Compat.lua) | Optionale Add-ons erkennen und kapseln |
+| [Compat.lua](../addon/ForeverNexus/Compat.lua) | Optionale Add-ons erkennen und kapseln, siehe [Kompatibilität](kompatibilitaet.md) |
+| [Support.lua](../addon/ForeverNexus/Support.lua) | Fehlernotizen, Diagnosebericht, Ressourcen, Zurücksetzen einzelner Funktionen |
 | [Map.lua](../addon/ForeverNexus/Map.lua) | Wegpunkte und Markierungen auf der Weltkarte |
 | [Theme.lua](../addon/ForeverNexus/Theme.lua) | Farben, Schriften, Rahmen |
 | [Describe.lua](../addon/ForeverNexus/Describe.lua) | Datensätze in Anzeigeeinträge übersetzen, ohne Frames |
 | [Talents.lua](../addon/ForeverNexus/Talents.lua) | Talentregeln, Erkennung, Builds, Reihenfolge je Stufe, Import und Export, Klassenfähigkeiten |
-| [Gear.lua](../addon/ForeverNexus/Gear.lua) | Werte, Bewertung, Bezugswege, Verbesserungen, Verzauberungen, Vergleichssets, Hintergrundarbeit |
+| [Gear.lua](../addon/ForeverNexus/Gear.lua) | Werte, Bewertung nach Zweck und Stufe, Bezugswege, Verbesserungen mit Begründung, Verzauberungen, Vergleichssets |
 | [Advisor.lua](../addon/ForeverNexus/Advisor.lua) | Empfehlungen sammeln, ordnen, ausblenden |
 | [Stock.lua](../addon/ForeverNexus/Stock.lua) | Taschen, Bank, Accountbank, Post, Gold und Berufe aller Charaktere |
 | [Economy.lua](../addon/ForeverNexus/Economy.lua) | Preise, Kosten, Gewinn, Verkauf, Goldfarmen, Notizen aus eigenen Suchen, Auctionator |
@@ -28,7 +29,7 @@
 | [Settings.lua](../addon/ForeverNexus/Settings.lua), [Setup.lua](../addon/ForeverNexus/Setup.lua) | Einstellungen, Einrichtungsassistent, neue Charaktere, Neuerungen |
 | [Tooltip.lua](../addon/ForeverNexus/Tooltip.lua), [Main.lua](../addon/ForeverNexus/Main.lua) | Tooltip-Zusatz, Modulliste, Start, Befehle |
 
-**Daten.** Vier Pakete laden erst bei Bedarf über `C_AddOns.LoadAddOn`: `ForeverNexus_Data` mit Gegenständen und Rezepten, `ForeverNexus_World` mit NPCs, Objekten, Dungeons und Zonen, `ForeverNexus_Quests` mit Quests, `ForeverNexus_Guides` mit Talenten, Fähigkeiten, Builds, Guides, Verzauberungen und Vergleichssets. Beziehungen sind kompakte Zeichenketten wie `n103:3:4`, die erst beim Anzeigen zerlegt werden. Der [Build](../tools/build.py) prüft jeden Verweis und jede Position und berechnet Rückverweise, Folgequests und Zonenlisten.
+**Daten.** Vier Pakete laden erst bei Bedarf über `C_AddOns.LoadAddOn`: `ForeverNexus_Data` mit Gegenständen und Rezepten, `ForeverNexus_World` mit NPCs, Objekten, Dungeons und Zonen, `ForeverNexus_Quests` mit Quests, `ForeverNexus_Guides` mit Talenten, Fähigkeiten, Builds, Guides, Verzauberungen und Vergleichssets. Beziehungen sind kompakte Zeichenketten wie `n103:3:4`, die erst beim Anzeigen zerlegt werden. Jedes Paket enthält Textabschnitte zu je 200 Einträgen, die erst bei Bedarf übersetzt werden. `N.row` und `N.rel` erledigen das von selbst. Schleifen über alles müssen `N.whole(kind)` verwenden, sonst sehen sie nur ausgepackte Einträge. `N.dataSchema` muss zum Paket passen. Der [Build](../tools/build.py) prüft jeden Verweis und jede Position und berechnet Rückverweise, Folgequests und Zonenlisten.
 
 **Suche.** Vorberechnete Reihenfolgen ersetzen das Sortieren im Spiel. Eine Suche verarbeitet pro Frame höchstens 900 Kandidaten und bricht nach etwa 1,8 ms ab. Eine neue Eingabe ersetzt die laufende Suche. Normalisierte Namen bleiben im Speicher und werden beim Sprachwechsel verworfen.
 
@@ -36,19 +37,21 @@
 
 **Talente.** `X.read()` liest die Verteilung über `C_ClassTalents` und `C_Traits` und ordnet sie über die Definitions-ID, die Zauber-ID oder den Namen zu. Die Erkennung nennt immer ihre Sicherheit. Die Reihenfolge eines Builds wird aus seinen Punkten berechnet und hält auf jeder Stufe die Talentregeln ein. Weicht ein Charakter ab, beginnt der Plan bei seinen tatsächlichen Punkten.
 
-**Bewertung.** Wertung = Summe aus Wert mal Gewicht des genutzten Builds. Trefferwertung und Waffenkunde zählen nur bis zur Obergrenze, die übrigen Plätze sind eingerechnet. Beide Hände werden als Paar mit Zweihandwaffen verglichen. Sondereffekte zählen nicht und werden vermerkt. Vorgeschlagen wird nur, was der Charakter auf seinem Weg bekommt: Fraktion, Klasse, Queststufe, erledigte Quests, Ehre und Raids werden berücksichtigt. Fehlt eine Mindeststufe, wird sie aus der Gegenstandsstufe geschätzt.
+**Bewertung.** Wertung = Summe aus Wert mal Gewicht des genutzten Builds. Die Gewichte stammen aus Raid-Simulationen auf Stufe 60. Für jeden anderen Zweck passt `G.context` sie an: Prozentwerte (Treffer, Kritisch, Tempo, Waffenkunde, Abwehr) zählen anteilig zur Stärke üblicher Ausrüstung der Stufe. Diese Kurve berechnet der Build aus den Waffenwerten der eigenen Datenbank. Ausdauer erhält einen Mindestwert, je nach Zweck 15 bis 60 % des Hauptwerts. Trefferwertung und Waffenkunde zählen nur bis zur Obergrenze: Raid 80 und 65 (Zauber 170), Dungeon 60, eigene Stufe und PvP 50 (Zauber 40). Diese Anpassungen sind eigene Schätzungen und so gekennzeichnet. Die übrigen Plätze sind eingerechnet. Beide Hände werden als Paar mit Zweihandwaffen verglichen. Zeitweise Effekte mit bekannter Dauer zählen mit einem geschätzten Durchschnitt, alle anderen Sondereffekte werden nur vermerkt. Vorgeschlagen wird nur, was der Charakter auf seinem Weg bekommt: Fraktion, Klasse, Queststufe, erledigte Quests, Ehre und Raids werden berücksichtigt. Fehlt eine Mindeststufe, wird sie aus der Gegenstandsstufe geschätzt.
 
 **Empfehlungen.** Jede Quelle meldet Einträge mit Priorität, Grund und Ziel. Ein gewähltes Ziel hebt sie um 18 Punkte an. Eine neue Quelle braucht nur einen Aufruf von `A.source`.
 
-**Bestände.** Taschen werden eine Sekunde nach der letzten Änderung gelesen, Bank und Post nur bei geöffnetem Fenster. Unvollständige Antworten des Clients verändern nichts. Jeder Stand trägt seinen Zeitpunkt. Material zählt nur bei Charakteren desselben Realms und derselben Fraktion als erreichbar, die Accountbank immer.
+**Bestände.** Ein Charakter besteht aus Vorname, Nachname und Regelwerk, weil Forever keinen Realm nennt. Taschen werden eine Sekunde nach der letzten Änderung gelesen, Bank und Post nur bei geöffnetem Fenster. Unvollständige Antworten des Clients verändern nichts. Jeder Stand trägt seinen Zeitpunkt. Material zählt nur bei Charakteren desselben Regelwerks und derselben Fraktion als erreichbar, die Accountbank immer.
 
-**Preise.** Ein eigener Preis hat Vorrang, danach zählt die frischere Quelle aus Auctionator und eigenen Suchen. Weitere Quellen lassen sich in `E.sources` und `E.order` ergänzen. Preise, Auftrags- und Einkaufsliste gelten je Realm und Fraktion. Die Kosten eines Gegenstands sind der günstigste Weg aus Händler, Markt und Herstellung mit einem bekannten Rezept. Fehlt ein Materialpreis, bleiben Kosten und Gewinn offen. Eigene Notizen verfallen nach 45 Tagen und sind auf 6.000 je Markt begrenzt.
+**Preise.** Ein eigener Preis hat Vorrang, danach zählt die frischere Quelle aus Auctionator und eigenen Suchen. Weitere Quellen lassen sich in `E.sources` und `E.order` ergänzen. Preise, Auftrags- und Einkaufsliste gelten je Regelwerk und Fraktion. Die Kosten eines Gegenstands sind der günstigste Weg aus Händler, Markt und Herstellung mit einem bekannten Rezept. Fehlt ein Materialpreis, bleiben Kosten und Gewinn offen. Eigene Notizen verfallen nach 45 Tagen und sind auf 6.000 je Markt begrenzt.
 
 **Fertigkeitsroute.** Für jeden Punkt zählt das Rezept mit den geringsten Materialkosten je erwartetem Fertigkeitspunkt. Berücksichtigt werden bekannte Rezepte, Lehrer, Händlerrezepte und einfache Startrezepte. Kleine Ersparnisse unter 20 % führen zu keinem Wechsel. Ohne Preis dient der Händlerwert nur zum Ordnen und erscheint nicht als Kosten. Lücken nennt die Route.
 
-**Karte.** Das Add-on meldet bei `WorldMapFrame` einen eigenen Datenanbieter an, sobald die Karte erstmals geöffnet wird. Pro Karte gibt es höchstens 350 Markierungen. Wegpunkte gehen an Polestar, TomTom oder die Spielkarte. Der Charakter wird nicht bewegt.
+**Karte.** Das Add-on meldet bei `WorldMapFrame` einen eigenen Datenanbieter an, sobald die Karte erstmals geöffnet wird. Pro Karte gibt es höchstens 350 Markierungen. Die Punkte der letzten sechs Karten bleiben im Speicher, nur Quests werden jedes Mal geprüft. Wegpunkte gehen an Polestar, TomTom oder die Spielkarte. Der Charakter wird nicht bewegt.
 
-**Hintergrundarbeit.** Bei geschlossenem Fenster laufen keine Zeitgeber. Ereignisfolgen werden zusammengefasst. Bewertung und Empfehlungen laufen als Coroutinen mit höchstens etwa 2 ms je Frame, nur bei sichtbarer Seite, nie im Kampf und nur nach Änderungen (`N.job`, `N.pause`). Tooltips laden keine Datenpakete.
+**Hintergrundarbeit.** Bei geschlossenem Fenster laufen keine Zeitgeber. Ereignisfolgen werden zusammengefasst. Bewertung und Empfehlungen laufen als Coroutinen mit höchstens etwa 2 ms je Frame, nur bei sichtbarer Seite, nie im Kampf und nur nach Änderungen (`N.job`, `N.pause`). Tooltips laden keine Datenpakete. [Messwerte](leistung.md)
+
+**Fehler.** `N.safe` fängt Fehler je Aufruf ab und meldet sie an `N.support.record`. Dort werden Namen, Realms, Ordner und Farbcodes entfernt, gleiche Fehler gezählt und höchstens 20 gespeichert. Der Chat zeigt einen einzigen Hinweis je Sitzung.
 
 ## Verbindliche Regeln für spätere Phasen
 
@@ -57,12 +60,13 @@
 - **Seiten.** Listen als `U.pages`, eigene Ansichten als `U.views` anmelden und in `U.pageOrder` einreihen. Navigation, Verlauf, Theme- und Sprachwechsel folgen automatisch.
 - **Assistent.** Neue Schritte mit `D.step(key, since, build)` anmelden. Wer schon eingerichtet hat, sieht nur Schritte, die neuer als seine letzte Einrichtung sind.
 - **Einstellungen.** Neue Optionen in `N.defaults()` eintragen. Bestehende Profile erhalten den Standardwert, vorhandene Werte bleiben.
+- **Funktionsbereiche.** Jede Datei setzt am Anfang `N.area`, damit die Messung ihre Arbeit zuordnen kann. Einstellungen einer neuen Funktion in `parts` in Support.lua eintragen, dann lässt sie sich zurücksetzen.
 - **Neuerungen.** [data/changelog.json](../data/changelog.json) ist die einzige Quelle. Der Build erzeugt daraus das Fenster im Spiel und `CHANGELOG.md`. `kind` entscheidet: `major` öffnet ein Fenster, `minor` und `bugfix` schreiben nur eine Chatzeile.
 - **Sprachen.** Jeder Text braucht Deutsch und Englisch. Weitere Sprachen kommen mit einem Aufruf von `N.locale` hinzu.
 
 ## Speicherstände
 
-`ForeverNexusDB` enthält die Kontoeinstellungen, die letzte eingerichtete und gesehene Version je Charakter optional eigene Einstellungen sowie eigene Builds. Seit v0.4.0 kommen datierte Bestände je Charakter, die Accountbank sowie Preise und Listen je Markt hinzu. Beschädigte Einträge werden beim Laden verworfen. `ForeverNexusCharacter` enthält Favoriten, gelernte Rezepte, Spielrichtung, Ziele, genutzten Build, Wunschliste und ausgeblendete Empfehlungen. Die Spezialisierung ist seit v0.3.0 die Nummer eines Talentbaums. Der frühere Platzhaltername wird verworfen. Schema 2 übernimmt Stände aus Schema 1. Neuere Schemata werden nur gelesen und nie überschrieben.
+`ForeverNexusDB` enthält die Kontoeinstellungen, die letzte eingerichtete und gesehene Version je Charakter optional eigene Einstellungen sowie eigene Builds. Seit v0.4.0 kommen datierte Bestände je Charakter, die Accountbank sowie Preise und Listen je Markt hinzu, seit v0.5.0 bis zu 20 bereinigte Fehlernotizen. Beim ersten Anmelden mit v0.5.0 zieht der bisherige Eintrag des Charakters auf den neuen Schlüssel um. Beschädigte Einträge werden beim Laden verworfen. `ForeverNexusCharacter` enthält Favoriten, gelernte Rezepte, Spielrichtung, Ziele, genutzten Build, Wunschliste und ausgeblendete Empfehlungen. Die Spezialisierung ist seit v0.3.0 die Nummer eines Talentbaums. Der frühere Platzhaltername wird verworfen. Schema 2 übernimmt Stände aus Schema 1. Neuere Schemata werden nur gelesen und nie überschrieben.
 
 ## Oberfläche und Designrecherche
 

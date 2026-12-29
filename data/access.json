@@ -1,0 +1,18 @@
+[
+ {"instance": 249, "kind": "entrance", "item": 16309, "quests": ["q6502", "q6602"], "scope": "self", "en": "The lair only opens for players who carry the amulet.", "de": "Der Hort öffnet sich nur für Spieler, die das Amulett dabeihaben."},
+ {"instance": 2959, "kind": "entrance", "item": 277507, "quests": ["q93680", "q92458", "q96984"], "scope": "group", "en": "The sewer entrance is locked.", "de": "Der Zugang über die Kanalisation ist verschlossen."},
+ {"instance": 2959, "kind": "boss", "item": 275989, "npc": 247032, "en": "Summons Lyn the Ignored at the ritual circle in the lower level.", "de": "Beschwört Lyn the Ignored am Ritualkreis im unteren Bereich."},
+ {"instance": 289, "kind": "entrance", "item": 13704, "quests": ["q5505", "q5511"], "en": "The front door is locked.", "de": "Die Eingangstür ist verschlossen."},
+ {"instance": 289, "kind": "boss", "item": 22057, "npc": 16118, "en": "Summons Kormok.", "de": "Beschwört Kormok."},
+ {"instance": 229, "kind": "part", "item": 12344, "quests": ["q4743"], "en": "Needed for the upper part, Upper Blackrock Spire.", "de": "Nötig für den oberen Teil, die Obere Blackrockspitze."},
+ {"instance": 229, "kind": "boss", "item": 22057, "npc": 16080, "en": "Summons Mor Grayhoof in the lower part.", "de": "Beschwört Mor Grayhoof im unteren Teil."},
+ {"instance": 229, "kind": "boss", "item": 22057, "npc": 16042, "en": "Summons Lord Valthalak in the upper part.", "de": "Beschwört Lord Valthalak im oberen Teil."},
+ {"instance": 230, "kind": "boss", "item": 21986, "npc": 16059, "en": "Calls Theldren into the Ring of Law.", "de": "Ruft Theldren in den Ring des Gesetzes."},
+ {"instance": 429, "kind": "part", "item": 18249, "en": "Needed for the north part, Gordok Commons, and the west part, Capital Gardens.", "de": "Nötig für den Nordteil und den Westteil."},
+ {"instance": 429, "kind": "boss", "item": 22057, "npc": 16097, "en": "Summons Isalien in the east part.", "de": "Beschwört Isalien im Ostteil."},
+ {"instance": 329, "kind": "part", "item": 12382, "en": "Needed for the service entrance.", "de": "Nötig für den hinteren Eingang (Service Entrance)."},
+ {"instance": 329, "kind": "boss", "item": 22057, "npc": 16102, "en": "Summons Jarien and Sothos.", "de": "Beschwört Jarien und Sothos."},
+ {"instance": 349, "kind": "shortcut", "item": 17191, "quests": ["q7046"], "en": "Opens a portal to the inner part. The dungeon can also be entered without it.", "de": "Öffnet ein Portal in den inneren Teil. Der Dungeon ist auch ohne das Szepter zugänglich."},
+ {"instance": 189, "kind": "part", "item": 7146, "en": "Needed for the Armory and the Cathedral.", "de": "Nötig für die Waffenkammer und die Kathedrale."},
+ {"instance": 209, "kind": "boss", "item": 9240, "npc": 7273, "en": "Summons Gahz'rilla.", "de": "Beschwört Gahz'rilla."}
+]

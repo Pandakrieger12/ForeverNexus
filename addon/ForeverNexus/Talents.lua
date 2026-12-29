@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "classes"
 local call = N.call
 -- Talent trees, builds and the current distribution. Reads only, never spends a point.
 local X = {limit=51, first=10}
@@ -22,6 +23,7 @@ function X.trees(class)
         local info=d.trees[class*10+n]
         out[n]={id=class*10+n,en=info[3],de=info[4],cells={}}
     end
+    N.whole("t")
     for id,r in pairs(d.rows.t) do
         if r[CLASS]==class then
             out[r[TREE]%10].cells[r[INDEX]]=id
@@ -257,24 +259,50 @@ function X.direction()
     local role=play.role and play.role~="none" and play.role or nil
     return tree or d and d.tree,role or not tree and d and d.role or nil,tree~=nil or role~=nil,d
 end
--- Best fitting build for a character. Own choice first, otherwise by tree, role, purpose and similarity.
+-- Ready made builds, best fitting first: by tree, role, purpose and similarity to the spent points.
+-- fit: what speaks for each, {tree=, role=, use=, same=share of the spent points}
+function X.ranked()
+    local class,out=X.class(),{}
+    if not class or not X.trees(class) then return out end
+    local tree,role=X.direction()
+    local state=X.read()
+    local use=N.char.play.content=="pvp" and "pvp" or (N.player.level or 1)<60 and "level" or "pve"
+    for n,b in ipairs(X.list(class)) do
+        if not b.own then
+            b.fit={tree=b.tree==tree,role=b.role==role,use=b.use==use,same=state and state.spent>0 and overlap(state.points,X.points(b)) or nil}
+            b.score=(b.fit.tree and 4 or 0)+(b.fit.role and 5 or 0)+(b.fit.use and 2 or 0)+(b.use=="pve" and .5 or 0)+3*(b.fit.same or 0)
+            b.place=n
+            out[#out+1]=b
+        end
+    end
+    table.sort(out,function(a,b) if a.score~=b.score then return a.score>b.score end return a.place<b.place end)
+    return out
+end
+-- Best fitting build for a character. Own choice first.
 function X.build()
     local class=X.class()
     if not class or not X.trees(class) then return end
     local chosen=X.get(N.char.build)
     if chosen and chosen.class==class and next(X.points(chosen)) then return chosen,false end
-    local tree,role=X.direction()
-    local state=X.read()
-    local use=N.char.play.content=="pvp" and "pvp" or (N.player.level or 1)<60 and "level" or "pve"
-    local best
-    for _,b in ipairs(X.list(class)) do
-        if not b.own then
-            local score=(b.tree==tree and 4 or 0)+(b.role==role and 5 or 0)+(b.use==use and 2 or 0)+(b.use=="pve" and .5 or 0)
-            if state and state.spent>0 then score=score+3*overlap(state.points,X.points(b)) end
-            if not best or score>best.score then best=b b.score=score end
-        end
+    return X.ranked()[1],true
+end
+-- Reasons for and against a build of the own class as readable lines: {text, role}
+function X.why(build)
+    local out,state={},X.read()
+    local function add(role,key,...) out[#out+1]={string.format(N.L(key),...),role} end
+    local tree,role,chosen=X.direction()
+    if tree then
+        if build.tree==tree then add("muted",chosen and "whyTreeChosen" or "whyTree",X.treeName(tree)) else add("accent","whyTreeOther",X.treeName(build.tree)) end
     end
-    return best,true
+    if role then add(build.role==role and "muted" or "accent",build.role==role and "whyRole" or "whyRoleOther",N.L("playRole_"..build.role)) end
+    add("muted","whyUse_"..build.use)
+    if state and state.spent>0 then
+        local same=overlap(state.points,X.points(build))
+        local wrong=math.floor(state.spent*(1-same)+.5)
+        add("muted","whySame",state.spent-wrong,state.spent)
+        if wrong>0 then add("accent","whyRespec",wrong) end
+    end
+    return out
 end
 function X.choose(token)
     N.char.build=token

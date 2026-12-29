@@ -198,10 +198,21 @@ local function home()
     list[#list+1]={t="head",text=L("homeAreas")}
     list[#list+1]={t="buttons",list=buttons,refresh=false}
     list[#list+1]={t="head",text=L("homeData")}
-    for _,v in ipairs({{"items","items"},{"npcs","npcs"},{"quests","quests"},{"recipes","recipes"},{"instances","dungeons"}}) do
+    if N.database then list[#list+1]={t="field",label=L("dataVersion"),value=N.database.version} end
+    for _,v in ipairs({{"items","items","sourced","loot","offers"},{"npcs","npcs","position","casts"},{"quests","quests","start","before","target"},{"recipes","recipes","origin"},{"instances","dungeons","bossref","access"}}) do
         local c=N.coverage and N.coverage[v[1]]
-        if c then list[#list+1]={t="field",label=L(v[2]),value=string.format(L("coverage"),c.count,c.german)} end
+        if c then
+            list[#list+1]={t="field",label=L(v[2]),value=string.format(L("coverage"),c.count,c.german)}
+            local parts={}
+            for i=3,#v do
+                local k=c.known[v[i]]
+                if k and k[2]>0 then parts[#parts+1]=L("known_"..v[i]).." "..math.floor(100*k[1]/k[2]+.5).." %" end
+            end
+            list[#list+1]={t="text",text=table.concat(parts,"  ·  "),role="muted",font="small"}
+        end
     end
+    list[#list+1]={t="gap",size=6}
+    list[#list+1]={t="text",text=L("knownNote"),role="muted",font="small"}
     list[#list+1]={t="gap",size=6}
     list[#list+1]={t="text",text=L("homeRule"),role="muted",font="small"}
     return list
@@ -209,7 +220,7 @@ end
 B.actions={b={"openPlanner",function(id) U.planner.open("b"..id) end}}
 function B.show(keep)
     local kind,id=B.kind,B.id
-    local r=kind and N.row(kind,id)
+    local r=kind and N.localize(kind,id,N.row(kind,id))
     for _,part in ipairs({B.tile,B.title,B.fav,B.act,B.mapButton}) do part:SetShown(r~=nil) end
     B.flow.scroll:ClearAllPoints()
     B.flow.scroll:SetPoint("TOPLEFT",B.detail,"TOPLEFT",14,r and -112 or -16)

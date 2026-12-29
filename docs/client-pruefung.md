@@ -19,9 +19,14 @@ Die Alpha verwendet Interface 16001 für Forever 1.60.1. Alle genutzten Funktion
 | Bestände | `C_Container.GetContainerNumSlots`, `GetContainerItemInfo`, `HasContainerItem`, `C_Bank.CanViewBank`, `FetchPurchasedBankTabIDs`, `FetchDepositedMoney`, `GetInboxNumItems`, `GetInboxHeaderInfo`, `GetInboxItem`, `GetMoney` | Letzter gespeicherter Stand mit Zeitpunkt |
 | Auktionshaus, nur lesend | `C_AuctionHouse.GetBrowseResults`, `GetCommoditySearchResultInfo` nach Suchen des Spielers | Auctionator oder eigene Preise |
 | Auctionator | `API.v1.GetAuctionPriceByItemID`, `GetAuctionAgeByItemID`, `RegisterForDBUpdate`, `ConvertToSearchString`, `CreateShoppingList` | Eigene Notizen, Liste als Text |
+| Questie | `Questie.API.isReady`, `SetFocusQuest` | Schaltfläche entfällt |
+| TradeSkillMaster, normalerweise aus | `TSM_API.GetCustomPriceValue` | Andere Preisquelle |
+| Regelwerk statt Realm | `C_GameRules.IsGameRuleActive`, `UnitName` mit Nachname | Technischer Realmname, sonst ohne Zusatz |
+| Ressourcen | `UpdateAddOnMemoryUsage`, `GetAddOnMemoryUsage`, `C_AddOnProfiler.GetAddOnMetric` | Anzeige entfällt |
+| Datenabschnitte | `loadstring` | Ohne diese Funktion keine Daten, Hinweis auf der Seite |
 | Design | `CreateFont`, `BackdropTemplate`, `NineSliceUtil`, Atlas `QuestBG-Parchment` | Einfacher Rahmen, Papierfarbe |
 
-Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md).
+Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md), die Abnahme im Spiel der [Testplan für Phase 6](testplan-phase6.md).
 
 ## Was bereits bekannt ist
 

@@ -6,6 +6,7 @@ import argparse
 import collections
 import gzip
 import json
+import math
 from pathlib import Path
 import re
 import sys
@@ -125,8 +126,35 @@ def abilities(source, spells, trainers):
     return rows
 
 
+# Assumed attacks or received hits per minute for effects that only name a chance. An own estimate.
+EVENTS = 20
+
+
+def average(effects):
+    """Average gain of temporary effects: value x share of the time. None when no share can be derived."""
+    total = {}
+    for e in effects:
+        stats, seconds = (e.get('scalingOptions') or {}).get('0', {}).get('stats'), e.get('effectDurationMs', 0)/1000
+        if not stats or not seconds:
+            continue
+        proc, use = e.get('proc') or {}, e.get('onUse') or {}
+        if use.get('cooldownMs'):
+            share = min(1, seconds*1000/use['cooldownMs'])
+        elif proc.get('ppm') or proc.get('procChance'):
+            rate = proc.get('ppm') or proc['procChance']*EVENTS
+            pause = 60/rate + proc.get('icdMs', 0)/1000
+            # An effect that is triggered again while active only starts over.
+            share = seconds/pause if proc.get('icdMs') else 1-math.exp(-seconds/pause)
+        else:
+            continue
+        for stat, amount in stats.items():
+            total[stat] = total.get(stat, 0)+amount*min(1, share)
+    return {k: round(v) for k, v in total.items() if round(v)}
+
+
 def items(db):
-    """Fixed values of equipment. Items with random suffixes only have their fixed part."""
+    """Fixed values of equipment. Items with random suffixes only have their fixed part.
+    ! marks a special effect, ~ random values, * starts the average gain of a temporary effect."""
     out = {}
     for item in db['items']:
         base = item['scalingOptions']['0']
@@ -138,8 +166,9 @@ def items(db):
             marks += '!'
         if item.get('randomSuffixOptions'):
             marks += '~'
+        gain = pack_stats(average(item.get('itemEffects') or []))
         if text or marks:
-            out[item['id']] = text+marks
+            out[item['id']] = text+marks+('*'+gain if gain else '')
     return out
 
 

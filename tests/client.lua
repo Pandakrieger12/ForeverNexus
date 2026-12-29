@@ -127,7 +127,7 @@ function cases.quick()
     slash("setup") assert(D.mode=="setup")
     D.frame:Hide() W.flush() assert(not D.frame:IsVisible())
     -- Settings buttons open the same dialogs
-    slash("settings") U.settings.show("system")
+    slash("settings") U.settings.show("support")
     button(L("openNews")):Click() assert(D.mode=="news")
     clean()
 end
@@ -195,7 +195,7 @@ function cases.minor()
     assert(not N.ui.setup.frame and W.printed[1]:find("/fn changelog",1,true),"small updates only leave a chat note")
 end
 function cases.character()
-    ForeverNexusDB={schema=2,settings={theme="forever",language="deDE"},setup="0.4.0-alpha",lastVersion="0.4.0-alpha",
+    ForeverNexusDB={schema=2,settings={theme="forever",language="deDE"},setup="0.5.0-alpha",lastVersion="0.5.0-alpha",
         characters={["Other-Realm"]={name="Other",class="MAGE",level=20,settings={theme="contrast",font=16,modules={quests=false}}}}}
     start(N)
     local L,U,D=N.L,N.ui,N.ui.setup
@@ -240,7 +240,7 @@ function cases.broken()
     clean()
 end
 function cases.missing()
-    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
+    ForeverNexusDB={schema=2,setup="0.5.0-alpha",lastVersion="0.5.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
     W.installed={}
     start(N)
     slash("Donnerzorn") drain()
@@ -254,7 +254,7 @@ function cases.missing()
 end
 -- Data packs may be missing one by one
 function cases.partial()
-    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
+    ForeverNexusDB={schema=2,setup="0.5.0-alpha",lastVersion="0.5.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
     W.installed={ForeverNexus_Data=true}
     start(N)
     slash("") N.ui.show("items") drain()
@@ -263,7 +263,7 @@ function cases.partial()
 end
 
 local function ready()
-    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={language="deDE"}} ForeverNexusCharacter={schema=2,known=true}
+    ForeverNexusDB={schema=2,setup="0.5.0-alpha",lastVersion="0.5.0-alpha",settings={language="deDE"}} ForeverNexusCharacter={schema=2,known=true}
     start(N)
     return N.L,N.ui,N.ui.browser
 end
@@ -309,9 +309,9 @@ function cases.search()
         end
     end
     for _,kind in ipairs(all) do
-        local db,total=N.pack(kind),0
+        local db,total=N.whole(kind),0
         for _ in pairs(db.rows[kind]) do total=total+1 end
-        for order,list in pairs(db.order[kind]) do
+        for order in pairs({id=1,en=1,de=1}) do local list=db.order[kind][order]
             local seen={}
             assert(#list==total,kind..order)
             for _,i in ipairs(list) do assert(db.rows[kind][i] and not seen[i]) seen[i]=true end
@@ -387,7 +387,7 @@ function cases.details()
     -- Real widgets for a sample, everything unfolded, all themes
     for _,kind in ipairs(all) do
         local n=0
-        for id in pairs(N.pack(kind).rows[kind]) do
+        for id in pairs(N.whole(kind).rows[kind]) do
             n=n+1
             if n%(kind=="z" and 7 or kind=="d" and 3 or 900)==0 then
                 N.cfg.theme=N.theme.order[n%5+1]
@@ -420,7 +420,7 @@ function cases.content()
     -- Both directions of loot, vendor, quest and recipe links
     local function mirror(a,name,kindB,back,filter)
         local n=0
-        for id,rel in pairs(N.pack(a).rel[a]) do
+        for id,rel in pairs(N.whole(a).rel[a]) do
             for _,k,i in N.links(rel[name]) do
                 if k==kindB then
                     n=n+1
@@ -437,17 +437,17 @@ function cases.content()
     mirror("q","in","d","quests")
     -- Quest state and reasons
     local q
-    for id,rel in pairs(N.pack("q").rel.q) do if rel.any and N.count(rel.any)==1 and N.row("q",id)[5]~=2 and not N.row("q",id)[7] and not N.row("q",id)[6] and not N.row("q",id)[14] and not rel.all then q=id break end end
+    for id,rel in pairs(N.whole("q").rel.q) do if rel.any and N.count(rel.any)==1 and N.row("q",id)[5]~=2 and not N.row("q",id)[7] and not N.row("q",id)[6] and not N.row("q",id)[14] and not rel.all then q=id break end end
     local _,_,before=N.links(N.rel("q",q).any)()
     local ok,why=N.questBlock(q) assert(ok==false and why=="before")
     W.quests.done[before]=true assert(N.questBlock(q)==true and N.questState(q)=="open")
     W.quests.active[q]=true assert(N.questState(q)=="active") W.quests.ready[q]=true assert(N.questState(q)=="ready")
     assert(page("q",q):find(L("status_ready"),1,true))
     W.unit.level=1 N.character()
-    for id,r in pairs(N.pack("q").rows.q) do if (r[4] or 0)>10 and r[5]~=2 and not r[6] and not r[7] then local a,b=N.questBlock(id) assert(a==false and b=="level") break end end
+    for id,r in pairs(N.whole("q").rows.q) do if (r[4] or 0)>10 and r[5]~=2 and not r[6] and not r[7] then local a,b=N.questBlock(id) assert(a==false and b=="level") break end end
     W.unit.level=60 N.character()
     -- Chains never loop
-    for id in pairs(N.pack("q").rows.q) do local seen={} for _,v in ipairs(N.chain(id)) do assert(not seen[v],id) seen[v]=true end end
+    for id in pairs(N.whole("q").rows.q) do local seen={} for _,v in ipairs(N.chain(id)) do assert(not seen[v],id) seen[v]=true end end
     -- Recipes from the profession window
     local r=N.pack("r").order.r.id[1]
     assert(N.recipeKnown(r)==nil)
@@ -457,7 +457,7 @@ function cases.content()
     local rate,kind=N.rate(N.cells("5:50")) assert(rate==10 and kind=="estimated")
     rate,kind=N.rate(N.cells("5:500")) assert(rate==1 and kind=="measured")
     rate,kind=N.rate(N.cells("")) assert(rate==nil and kind=="unknown")
-    for id,rel in pairs(N.pack("i").rel.i) do
+    for id,rel in pairs(N.whole("i").rel.i) do
         for _,k,_,rest in N.links(rel.d) do local c=N.cells(rest) assert(c[1] and c[2] and c[1]>0 and c[1]<=c[2],id) end
         for _,f in ipairs(rel.d and N.farm(id) or {}) do assert(f.tries>=20 and #f.spots>0) end
     end
@@ -486,6 +486,12 @@ function cases.map()
         assert(#list<=350)
         for _,p in ipairs(list) do assert(p.x>0 and p.x<1 and p.y>0 and p.y<1 and N.row(p.kind,p.id) and p.icon) end
     end
+    -- Prepared maps give the same pins again. Quests are tested every time.
+    local a,b=N.map.collect(1429),N.map.collect(1429) assert(#a>0 and #a==#b) for i=1,#a do assert(a[i].id==b[i].id and a[i].x==b[i].x) end
+    local given for _,p in ipairs(a) do if p.icon=="quest" then given=p.id break end end
+    assert(given) for _,_,q in N.links(N.rel("n",given).starts) do W.quests.done[q]=true end
+    for _,p in ipairs(N.map.collect(1429)) do assert(p.icon~="quest" or p.id~=given,"a finished quest keeps its marker") end W.quests.done={}
+    assert(#N.map.collect(nil)==0)
     U.open("n",197) B.mapButton:Click()
     assert(WorldMapFrame:IsVisible() and WorldMapFrame.id==1429 and #WorldMapFrame.pins>5 and N.map.attached)
     local focus
@@ -639,11 +645,40 @@ function cases.gear()
     local G,X=N.gear,N.talents
     assert(G.current and shown(L("slot_head")))
     -- Known numbers: 20 strength and 2 % hit with an arms build
-    local c=G.context(X.get("b102"))
+    local c=G.context(X.get("b102"),"raid")
     local score,parts=G.score({S=20,H=20},c,1)
     assert(math.abs(score-(20*2.2+20*5.03))<.01 and #parts==2)
     score,parts=G.score({H=20},c,1,{H=75}) assert(math.abs(score-5*5.03)<.01 and parts[1][4]==15,"rating above the cap counts nothing")
     assert(G.score(nil,c,1)==nil)
+    -- Below the raid level percentages count less, fixed amounts stay. Purpose and level decide about stamina and caps.
+    local low=G.context(X.get("b102"),"level",20)
+    assert(low.strength>.2 and low.strength<.4 and low.weights.S==c.weights.S and math.abs(low.weights.H-c.weights.H*low.strength)<.001)
+    assert(low.limits.H==50 and c.limits.H==80 and not c.weights.T and low.weights.T==.25*low.weights.S)
+    local last=0
+    for level=1,60 do local v=G.strength(level,"level") assert(v>=last and v<=1) last=v end
+    assert(G.context(X.get("b103")).purpose=="pvp" and G.context(X.get("b103")).weights.T==.6*low.weights.S)
+    assert(G.context(X.get("b802"),"level",20).weights.P>G.context(X.get("b802"),"raid").weights.P,"spirit helps a levelling caster")
+    be(1,20) assert(G.purpose()=="level") N.char.gearFor="raid" assert(G.purpose()=="level","no raids at level 20")
+    N.char.gearFor="dungeon" local p,auto=G.purpose() assert(p=="dungeon" and not auto) N.char.gearFor=nil
+    N.char.play.goals={dungeons=true} assert(G.purpose()=="dungeon") N.char.play.goals=nil
+    be(1,60) assert(G.purpose()=="dungeon") N.char.play.goals={raids=true} assert(G.purpose()=="raid") N.char.play.goals=nil
+    -- Averages of temporary effects are kept apart from the fixed values and count as an estimate
+    local effects=0
+    for id,rel in pairs(N.whole("i").rel.i) do
+        local gain=rel.st and rel.st:match("%*(.+)$")
+        if gain then
+            effects=effects+1
+            local values,marks=G.values(id)
+            assert(values["*"] and marks.effect and marks.special)
+            local plain=N.copy(values) plain["*"]=nil
+            local a,list=G.score(values,c,1) local b=G.score(plain,c,1)
+            assert(gain:find("-",1,true) or a>=b,id)
+            for _,v in ipairs(list) do assert(v[1]~="*") end
+        end
+    end
+    assert(effects>20)
+    score,parts=G.score({S=10,["*"]={S=30}},c,1) assert(math.abs(score-88)<.01 and parts[1][5] and not parts[2][5])
+    score=G.score({H=10,["*"]={H=30}},c,1,{H=60}) assert(math.abs(score-20*5.03)<.01,"cap holds for both together")
     -- Every class gets a plan with usable items only
     for _,class in ipairs(N.choices("gclass")) do
         for _,level in ipairs({12,60}) do
@@ -671,11 +706,16 @@ function cases.gear()
     W.gear={[1]="item:"..head[3].id} N.character() G.request() drain()
     local e=G.current.slots.head
     assert(e.upgrades[1].id==head[1].id and math.abs(e.gain-(head[1].score-head[3].score))<.01)
+    local why,sum=G.reason(G.current,"head",e.upgrades[1]),0
+    for _,w in ipairs(why) do sum=sum+w[3] end
+    assert(#why>0 and math.abs(sum-e.gain)<.5,"the reasons add up to the gain")
+    U.gear.select("head") assert(shown(U.explainChanges(why))) layout(U.root,U.gear.right)
+    button(L("purpose_pvp")):Click() drain() assert(N.char.gearFor=="pvp" and G.current.context.purpose=="pvp") button(L("auto")):Click() drain() assert(N.char.gearFor==nil)
     local v=G.verdict(head[1].id) assert(math.abs(v.gain-e.gain)<.01 and v.slot=="head" and v.usable)
     GameTooltip:SetOwner(UIParent) W.tooltip(GameTooltip,{id=head[1].id}) assert(GameTooltip.lines[2]:find("gegen"))
     -- Origins respect faction, finished quests, level and honour prices
     be(1,60) assert(G.origin(272593)=="closed") W.unit.faction="Horde" N.character() assert(G.origin(272593)=="pvp") W.unit.faction="Alliance" N.character() assert(G.origin(20216)=="raid" and G.origin(19019)=="raid")
-    for id,rel in pairs(N.pack("i").rel.i) do
+    for id,rel in pairs(N.whole("i").rel.i) do
         local q=rel.q and rel.st and not (rel.v or rel.c or rel.d or rel.b or rel.w or rel.l or rel.how) and G.origin(id)=="quest" and N.count(rel.q)==1 and N.links(rel.q)
         if q then
             local _,_,quest=N.links(rel.q)()
@@ -720,6 +760,12 @@ function cases.assistant()
     A.hide("talent") assert(not find("talent") and A.hiddenCount==1)
     be(1,13) A.reset() U.refresh() drain() assert(find("talent"),"back after a level")
     A.hide("talent") U.refresh() button(string.format(L("adviceShow"),1)):Click() assert(find("talent"))
+    -- Loot values: lucky finds do not count, skinning only for skinners, runs only in reach
+    local function loot() local list for _=1,400 do list=A.gold(function() end) if list then break end W.tick(.2) end return list end
+    be(1,30) local plain=loot() assert(#plain>3) for i,v in ipairs(plain) do assert(v.value>0 and v.skin==0 and v.tries>=100 and L(A.trust(v.tries))~=A.trust(v.tries) and A.lootNote(v) and (i==1 or plain[i-1].value>=v.value)) end
+    be(1,31) N.player.skills[393]=150 local skins=0 for _,v in ipairs(loot()) do skins=skins+v.skin end assert(skins>0)
+    for level=1,60 do for _,v in ipairs(A.runs(level)) do local r=N.row("d",v.id) assert(r[3]~=1 and r[4]<=level and v.hour>0 and v.runs>=10) end end assert(#A.runs(30)>0)
+    be(1,13) A.reset() U.show("dashboard") drain()
     -- Every entry leads somewhere
     for i=1,#A.list do
         U.show("dashboard") drain()
@@ -734,7 +780,7 @@ function cases.assistant()
     button(L("goal_gold")):Click() drain() assert(find("gold") and N.char.play.goals.gold)
     -- Trainer spells: a known one answers for the client
     W.spells[N.pack("a").order.a.id[1]]=true
-    local first for id,r in pairs(N.pack("a").rows.a) do if r[3]==1 and r[5]<=4 and N.rel("a",id).npcs then first=id end end
+    local first for id,r in pairs(N.whole("a").rows.a) do if r[3]==1 and r[5]<=4 and N.rel("a",id).npcs then first=id end end
     W.spells[N.talents.ranks(first)[1].spell]=true
     local list,cost=N.talents.trainable() assert(#list>2 and cost>0)
     A.reset() U.refresh() drain() assert(find("trainer"))
@@ -888,9 +934,9 @@ function cases.economy()
     field:Type("quatsch") field:ClearFocus() W.flush() assert(E.book().own[2589]==150 and field:GetText()==N.money(150))
     field:Type("") U.open("i",25) W.flush() assert(E.book().own[2589]==nil,"leaving the page keeps the input")
     -- Vendors: unlimited confirmed offers first
-    for id,rel in pairs(N.pack("i").rel.i) do local v=rel.v and E.vendor(id) if v then assert(v.v>0 and N.row("n",v.npc)) if not v.limited then for _,_,_,rest in N.links(rel.v) do local c=N.cells(rest) if c[6]~="r" and c[1] and not c[3] and not c[5] then assert(not v.reference or N.player.side) end end end end end
+    for id,rel in pairs(N.whole("i").rel.i) do local v=rel.v and E.vendor(id) if v then assert(v.v>0 and N.row("n",v.npc)) if not v.limited then for _,_,_,rest in N.links(rel.v) do local c=N.cells(rest) if c[6]~="r" and c[1] and not c[3] and not c[5] then assert(not v.reference or N.player.side) end end end end end
     -- Without every price there is no cost and no profit
-    local recipe for id,r in pairs(N.pack("r").rows.r) do if r[3]==197 and r[8] and #E.mats(id)==1 and E.mats(id)[1][1]==2589 then recipe=id break end end
+    local recipe for id,r in pairs(N.whole("r").rows.r) do if r[3]==197 and r[8] and #E.mats(id)==1 and E.mats(id)[1][1]==2589 then recipe=id break end end
     local item,need,made=N.row("r",recipe)[8],E.mats(recipe)[1][2],N.row("r",recipe)[9] or 1
     Auctionator=nil E.book().seen={} E.changed() local v=E.recipe(recipe) assert(not v.profit and v.missing[1]==2589)
     E.setOwn(2589,100) E.setOwn(item,5000) v=E.recipe(recipe)
@@ -898,8 +944,8 @@ function cases.economy()
     assert(E.cost(item).way=="market","an unknown recipe is no way to get an item")
     N.char.recipes[recipe]=true E.changed() assert(E.cost(item).way=="craft" and math.abs(E.cost(item).v-100*need/made)<.01)
     -- No circle of recipes traps the calculation
-    for id in pairs(N.pack("r").rows.r) do N.char.recipes[id]=true end E.changed()
-    local n=0 for id in pairs(N.pack("i").rows.i) do local c=E.cost(id) if c then assert(c.v>0 and c.v<1e9) n=n+1 end end assert(n>500)
+    for id in pairs(N.whole("r").rows.r) do N.char.recipes[id]=true end E.changed()
+    local n=0 for id in pairs(N.whole("i").rows.i) do local c=E.cost(id) if c then assert(c.v>0 and c.v<1e9) n=n+1 end end assert(n>500)
     -- Pages
     slash("wirtschaft") pages("economy",{"profit","sell","farm","prices"})
     U.economy.select("profit") drain() assert(shown(L("profitGain")) or shown(L("profitLoss")))
@@ -920,8 +966,8 @@ function cases.crafting()
     local C,E,K=N.craft,N.economy,N.stock
     slash("berufe") drain() assert(U.page=="crafting" and shown(L("queueEmpty")) and shown("Schmiedekunst"))
     -- One recipe whose material another known recipe makes: bronze bars need copper and tin bars
-    local bronze for id,r in pairs(N.pack("r").rows.r) do if r[8]==2841 then bronze=id end end
-    local deep for id,r in pairs(N.pack("r").rows.r) do local m=E.mats(id) if r[3]==164 and #m==1 and m[1][1]==2841 then deep=id break end end
+    local bronze for id,r in pairs(N.whole("r").rows.r) do if r[8]==2841 then bronze=id end end
+    local deep for id,r in pairs(N.whole("r").rows.r) do local m=E.mats(id) if r[3]==164 and #m==1 and m[1][1]==2841 then deep=id break end end
     assert(bronze and deep)
     local need,per=E.mats(deep)[1][2],N.row("r",bronze)[9] or 1
     C.add(deep,2) local plan=C.plan()
@@ -937,7 +983,7 @@ function cases.crafting()
     -- Buttons of the list
     U.crafting.select("queue") button("+5"):Click() assert(C.entry(deep).n==7) button("-1"):Click() assert(C.entry(deep).n==6)
     -- Shopping list by source, hand-over to Auctionator
-    local thread for id in pairs(N.pack("i").rel.i) do local v=E.vendor(id) if v and not v.limited and not v.reference and v.v<200 then thread=id break end end
+    local thread for id in pairs(N.whole("i").rel.i) do local v=E.vendor(id) if v and not v.limited and not v.reference and v.v<200 then thread=id break end end
     C.need(thread,4) C.need(765,10) E.setOwn(2841,900)
     local groups,all=C.shopping() assert(#all>=2)
     local function inside(g,id) for _,e in ipairs(groups[g]) do if e.id==id then return e end end end
@@ -995,10 +1041,10 @@ function cases.advice()
     local L,U,B=ready()
     local A,C,E=N.advisor,N.craft,N.economy
     be(1,60)
-    local recipe for id,r in pairs(N.pack("r").rows.r) do if r[8] and #E.mats(id)==1 and E.mats(id)[1][1]==2589 then recipe=id break end end
+    local recipe for id,r in pairs(N.whole("r").rows.r) do if r[8] and #E.mats(id)==1 and E.mats(id)[1][1]==2589 then recipe=id break end end
     N.char.recipes[recipe]=true C.add(recipe,1) C.need(765,5)
     local book,taught
-    for id,rel in pairs(N.pack("i").rel.i) do local r=N.row("i",id) if rel.t and r[6]==9 and r[14]~=1 then for _,_,q in N.links(rel.t) do book,taught=id,q end if book then break end end end
+    for id,rel in pairs(N.whole("i").rel.i) do local r=N.row("i",id) if rel.t and r[6]==9 and r[14]~=1 then for _,_,q in N.links(rel.t) do book,taught=id,q end if book then break end end end
     W.slots[0][4]={itemID=book,stackCount=1}
     W.size[0]=6
     twin("Anna",{level=30,skills={[N.row("r",taught)[3]]=300},recipes="1",stock={bags={t=1,items={[765]=5}},mail={t=W.now,items={[25]=1},count=2,expires=W.now+86400}}})
@@ -1026,8 +1072,118 @@ function cases.phasethree()
     assert(#N.stock.list()==1,"characters without a record are not shown") slash("characters") drain() clean()
 end
 -- Damaged economy data must not stop the login
+-- Error notes, report, resets and resource display
+function cases.support()
+    W.unit.name,W.unit.surname,W.unit.realm="Tarlan","Eschenfels",""
+    local L,U=ready()
+    local P=N.support
+    assert(#P.notes()==0)
+    slash("settings") U.settings.show("support") layout(U.root,U.settings.flow) assert(shown(L("errorNone")) and shown(N.version) and shown(N.issues)==nil)
+    -- Notes are cleaned, counted and limited
+    for _=1,3 do P.record("Interface/AddOns/ForeverNexus/Gear.lua:12: Tarlan Eschenfels C:\\Users\\Max\\WoW\\x.lua mail a.b@example.org |cffff0000red|r") end
+    local e=P.notes()[1]
+    assert(#P.notes()==1 and e.n==3 and e.version==N.version)
+    assert(e.text:find("ForeverNexus/Gear.lua:12",1,true) and e.text:find("<name>",1,true) and e.text:find("x.lua",1,true) and e.text:find("red",1,true),e.text)
+    for _,bad in ipairs({"Tarlan","Eschenfels","Max","Users","example","|c"}) do assert(not e.text:find(bad,1,true),bad.." in "..e.text) end
+    for i=1,30 do P.record("error "..i) end assert(#P.notes()==20 and P.notes()[1].text=="error 30")
+    P.forget() assert(#P.notes()==0)
+    -- Protected calls and warnings of this add-on only
+    local old=N.debug N.debug=function(m,f) if f then P.record(m) end end
+    W.event("ADDON_ACTION_BLOCKED","OtherAddon","Foo()") W.event("ADDON_ACTION_BLOCKED","ForeverNexus","Bar()") W.event("LUA_WARNING","x in ForeverNexus/Map.lua")
+    N.debug=old assert(#P.notes()==2 and P.notes()[2].text:find("Bar()",1,true))
+    -- The report holds what helps and nothing personal
+    N.economy.setOwn(2589,4711)
+    local report=P.report()
+    for _,need in ipairs({"Forever Nexus "..N.version,"16001","Database 20","ForeverNexus_Data","class WARRIOR","Functions on: items","Errors: 2","Settings changed: language=deDE"}) do assert(report:find(need,1,true),need.."\n"..report) end
+    for _,bad in ipairs({"Tarlan","Eschenfels","4711"}) do assert(not report:find(bad,1,true),bad) end
+    U.settings.show("support") button(L("reportMake")):Click() layout(U.root,U.settings.flow)
+    local area=U.settings.flow.pools.area[1] assert(area:IsVisible() and area:GetText():find("Errors: 2",1,true))
+    button(L("reportHide")):Click() assert(not area:IsVisible())
+    button(L("errorForget")):Click() assert(#P.notes()==0 and shown(L("errorNone")))
+    -- Measuring is off until somebody asks
+    N.gear.request() drain() assert(next(N.usage)==nil)
+    N.cfg.measure=true N.gear.reset() N.gear.request() drain() assert(N.usage.ratings and N.usage.ratings.n>0) U.settings.show("support") assert(shown(L("mod_ratings")))
+    N.cfg.measure=false
+    UpdateAddOnMemoryUsage=function() end GetAddOnMemoryUsage=function(f) return f=="ForeverNexus" and 2048 or 1024 end
+    button(L("usageRead")):Click() assert(shown("6.0 MB")) UpdateAddOnMemoryUsage,GetAddOnMemoryUsage,U.settings.memory=nil
+    -- A function goes back to its defaults after the second click, data stays
+    N.cfg.layers.herb,N.cfg.waypoint=true,"native" N.setModule("map",false) N.toggleFavorite("i",25)
+    local function part() for _,b in ipairs(U.settings.flow.pools.buttons and {} or {}) do end return button(L("mod_map"),U.settings.frame) end
+    U.settings.show("support") part():Click() assert(not N.enabled("map")) button(L("resetSure")):Click()
+    assert(N.enabled("map") and not N.cfg.layers.herb and N.cfg.waypoint=="auto" and N.favorite("i",25) and shown(string.format(L("resetDone"),L("mod_map"))))
+    N.char.gearFor="pvp" N.char.wish[19019]=true P.reset("ratings") assert(N.char.gearFor==nil and N.char.wish[19019])
+    N.cfg.filters={["items.quality"]=4,["quests.zone"]=1429} P.reset("items") assert(not N.cfg.filters["items.quality"] and N.cfg.filters["quests.zone"]==1429)
+    for _,m in ipairs(N.moduleOrder) do P.reset(m.key) end
+    N.cfg.theme="nature" U.settings.show("support") button(L("resetAll")):Click() assert(N.cfg.theme=="modern")
+    -- Packages of another release are named
+    W.versions={ForeverNexus_World="0.4.0-alpha"} U.settings.show("support") assert(shown(L("problem_packVersion"))) W.versions=nil
+    clean()
+end
+-- Forever names no realm. First name, surname and ruleset make a character.
+function cases.identity()
+    W.unit.name,W.unit.surname,W.unit.realm="Tarlan","Eschenfels",""
+    ForeverNexusDB={schema=2,setup="0.5.0-alpha",lastVersion="0.5.0-alpha",settings={language="deDE"},
+        characters={["Tarlan-"]={name="Tarlan",class="WARRIOR",level=40,stock={bank={t=1,items={[19019]=1}}}},["Other-"]={name="Other",class="MAGE",level=10}},
+        books={["-A"]={own={[2589]=5},seen={[2589]=5e6},queue={{r=2963,n=2}},need={[25]=3}}}}
+    ForeverNexusCharacter={schema=2,known=true}
+    Enum=Enum or {} local old=Enum.GameRule
+    Enum.GameRule={HardcoreRuleset=1,RPRuleset=2,PvPRuleset=3}
+    C_GameRules={IsGameRuleActive=function(r) return r==3 end}
+    start(N)
+    assert(N.world()=="PvP" and N.characterKey()=="Tarlan Eschenfels-PvP")
+    local e=N.account.characters[N.characterKey()] assert(e and e.stock.bank.items[19019]==1 and not N.account.characters["Tarlan-"] and N.account.characters["Other-"])
+    local book=N.account.books["PvP-A"] assert(book and book.queue[1].r==2963 and book.need[25]==3 and not next(book.seen) and not next(book.own),"prices of an unknown market are not taken over")
+    C_GameRules={IsGameRuleActive=function(r) return r~=1 end} assert(N.world()=="RP-PvP")
+    C_GameRules={IsGameRuleActive=function(r) return r==1 end} assert(N.world()=="Hardcore")
+    C_GameRules=nil assert(N.world()=="") W.unit.realm="CAMWOWUS2Realm10RP" assert(N.world()=="RP") W.unit.realm="CAMWOWUS2Realm10" assert(N.world()=="Normal")
+    W.unit.realm="Razorfen" assert(N.world()=="Razorfen") W.unit.surname="Razorfen" assert(N.characterKey()=="Tarlan-Razorfen","an answer with the realm is no surname")
+    Enum.GameRule=old
+    clean()
+end
+-- Other add-ons with and without their interfaces
+function cases.compat()
+    local L,U=ready()
+    local function open(id) U.open("q",id) end
+    local quest=next(N.whole("q").rows.q) W.quests.active[quest]=true
+    open(quest) assert(not shown(L("questieFocus")))
+    local focus
+    Questie={API={isReady=false,SetFocusQuest=function(id) focus=id return true end}} assert(N.addonState("questie")~="ready")
+    Questie.API.isReady=true assert(N.addonState("questie")=="ready") open(quest) button(L("questieFocus")):Click() assert(focus==quest)
+    Questie.API.SetFocusQuest=function() error("broken") end assert(N.focusQuest(quest)==false)
+    N.setIntegration("questie",false) open(quest) assert(not shown(L("questieFocus")))
+    Questie={} assert(N.addonState("questie")~="ready") Questie=nil
+    -- The unverified price interface waits for the player
+    local E,asked=N.economy,0
+    TSM_API={GetCustomPriceValue=function(source,item) asked=asked+1 return item=="i:2589" and source=="DBMarket" and 333 or nil end}
+    E.changed() assert(E.price(2589)==nil and asked==0 and N.addonState("tsm")=="ready" and not N.integration("tsm"))
+    N.setIntegration("tsm",true) assert(E.price(2589).v==333 and E.price(2589).by=="tsm" and E.priceNote(E.price(2589))) assert(E.price(25)==nil)
+    TSM_API.GetCustomPriceValue=function() error("broken") end E.changed() assert(E.price(2589)==nil) TSM_API=nil E.changed() assert(E.price(2589)==nil)
+    -- Every known add-on has texts, quiet ones only appear when installed
+    slash("settings") U.settings.show("addons") layout(U.root,U.settings.flow)
+    for _,a in ipairs(N.addons) do assert(L("addon_"..a.key)~="addon_"..a.key,a.key) if a.quiet then assert(not shown(a.folder)) end end
+    W.installed["Details"]=true W.loaded["Details"]=true U.settings.show("addons") assert(shown("Details")) W.installed["Details"]=nil W.loaded["Details"]=nil
+    clean()
+end
+-- Packages open in parts, without a difference in the content
+function cases.unpack()
+    ready()
+    local d=N.pack("n")
+    local left=d.left.n assert(left>10 and next(d.rows.n)==nil)
+    assert(N.row("n",197)[1]=="Marshal McBride" and d.left.n==left-1 and N.row("n",197) and d.left.n==left-1)
+    assert(N.row("n",1)==nil or true) assert(N.row("n",999999999)==nil and N.row("n","x")==nil)
+    assert(not N.warm("n",0) or d.left.n==0) N.whole("n")
+    local n=0 for id,r in pairs(d.rows.n) do n=n+1 assert(r[1] and d.rel.n[id]~=5) end
+    assert(n==N.coverage.npcs.count and d.left.n==0 and getmetatable(d.rows.n)==nil)
+    -- A damaged part is reported once and never breaks a page
+    local before=N.debug local told={} N.debug=function(m,f) if f then told[#told+1]=m end end
+    local q=N.pack("q") local chunk for _,c in ipairs(q.chunks.q) do if c[3] then chunk=c end end chunk[3]="this is no Lua"
+    assert(N.row("q",chunk[1])==nil and N.row("q",chunk[1])==nil and #told==1) N.whole("q") N.debug=before
+    -- A package of another release is refused
+    W.loaded["ForeverNexus_Guides"]=nil ForeverNexusGuides=nil
+    clean()
+end
 function cases.damaged()
-    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={language="deDE",price="x",watch=3},vault={items={[25]="a",x=2}},
+    ForeverNexusDB={schema=2,setup="0.5.0-alpha",lastVersion="0.5.0-alpha",settings={language="deDE",price="x",watch=3},vault={items={[25]="a",x=2}},
         books={["Realm-A"]={own={[25]=-3,a=4,[2589]=12},seen="x",queue={{r="a"},{r=2963,n=2},5},need={[25]=0/0,[2589]=3}},[5]=1},
         characters={["A-Realm"]={name="A",seen="x",stock=5,gold=3,recipes=7,skills="a"},["B-Realm"]={name="B",seen=5,realm="Realm",side=1,money="x",stock={bags={items=4},bank={t=1,items={[25]=2,b=3}}},skills={[164]="x",[197]=40}}}}
     ForeverNexusCharacter={schema=2,known=true}

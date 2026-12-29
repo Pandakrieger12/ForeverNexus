@@ -10,12 +10,12 @@ Relations are compact strings, because thousands of small Lua tables cost far mo
 import collections
 import re
 
-NPC = 'en de title titleDe min max rank type side roles evidence respawn health reputation'.split()
+NPC = 'en de title titleDe min max rank type side roles evidence respawn health reputation gold kills'.split()
 OBJECT = 'en de kind skill evidence respawn'.split()
 QUEST = ('en de level min side races classes zone sort flags evidence xp money skill rank '
-         'faction reputation text textDe').split()
-RECIPE = 'en de skill learn yellow green grey item count evidence'.split()
-INSTANCE = 'en de raid min max evidence'.split()
+         'faction reputation text textDe parent given seconds runs').split()
+RECIPE = 'en de skill learn yellow green grey item count evidence origin fee'.split()
+INSTANCE = 'en de raid min max evidence runs minutes money value xp group level'.split()
 ZONE = 'en de parent type low high'.split()
 TYPES = {n: i for i, n in enumerate(('Beast Dragonkin Demon Elemental Giant Undead Humanoid Critter '
                                      'Mechanical').split(), 1)}
@@ -23,8 +23,21 @@ RANKS = {'normal': 0, 'elite': 1, 'rareelite': 2, 'worldboss': 3, 'rare': 4}
 TEST = re.compile(r'\b(DNT|NYI|TEST|UNUSED|PH|DEPRECATED|REUSE|TXT|QA[A-Z]*)\b|\bQAEnchant|^Monster - |^(Test|Deprecated|Unused) '
                   r'|^(Fast|Level \d+|\d+) .*\bTest\b|^(JYoo|Twain|Eric|JEFF)\b.*\b[Tt]est|[Pp]laceholder')
 FACTION_RACES = {1: 77, 2: 178}
+# Relations whose cells are values and not links
+PLAIN = {'pos', 'cast', 'immune', 'w', 'rep', 'how', 'ranks', 'st', 'fx'}
+SCHOOLS = 'physical holy fire nature frost shadow arcane'.split()
+# What a spell does, read from the English description of the Forever client. Shown as an overview of boss abilities.
+EFFECTS = [('s', r'\bstun'), ('f', r'\bfear|\bflee|\bhorrif'), ('q', r'\bsilenc|cannot cast|\binterrupt'), ('h', r'\bheal(s|ing)\b|restores? .{0,30}health'),
+           ('m', r'\bsummon|\bcalls? (for|forth)'), ('k', r'\bknock(s|ed|ing)? ?(back|down|up|away)?'),
+           ('a', r'\bnearby (enem|play|foe)|all (enem|play|foe)|enemies (in|within|around)|in front of|\bcone\b|in an? area|radius'),
+           ('d', r'over \S+ (sec|min)|every \S+ ?(sec|min)?|\bbleed'), ('p', r'\bpoison'), ('i', r'\bdisease|\binfect'), ('c', r'\bcurs'),
+           ('r', r'\bslow|movement speed|\broot|immobili|\bfreez|\bfroz'), ('t', r'\bpolymorph|\btransform|\bsleep|\bcharm|mind control|\bcontrol of'),
+           ('b', r'\bincreas\w+ (its|the caster|their|attack|damage|physical|melee)|\benrage|\bfrenzy')]
+EFFECTS = [(k, re.compile(v, re.I)) for k, v in EFFECTS]
 NODES = {'h': 'herb', 'm': 'ore', 'f': 'pool'}
 SPOTS = 40
+# Reputation takes 5 to 20 percent off a price, a PvP rank another 10 percent.
+DISCOUNTS = (0.95, 0.9, 0.85, 0.8, 0.855, 0.81, 0.765, 0.72)
 
 
 # Developer prefixes such as "OLDThug Belt", "(OLD)Axe", "zzOLD…", "[TMP] …" and "… (DND)"
@@ -50,6 +63,11 @@ def clean(text):
     return ' '.join(text.split()) or None
 
 
+def discounted(low, high):
+    """A price that is lower by exactly one of these steps is no other price."""
+    return low < high and any(abs(high*d-low) <= 1 for d in DISCOUNTS)
+
+
 def label(text):
     return ' '.join(text.replace('|', '/').split()) if text else None
 
@@ -72,7 +90,7 @@ class World:
         self.s, self.db, self.items, self.listed = source, db, items, listed or {}
         self.de = source['loc']['deDE']
         self.nyi = source['nyi']
-        self.zone_names = {}
+        self.zone_names, self.compare = {}, collections.defaultdict(lambda: [0, 0])
         self.maps = {int(k) for k in source['umap']} - {947, 1463, 1464, 2665}
         self.pack = {t: {r['id']: r for r in db.execute(f'select * from {t}s')} for t in ('npc', 'object', 'quest')}
         self.report = collections.Counter()
@@ -191,6 +209,13 @@ class World:
             restock = self.s['vlim'].get(str(npc), {}).get(str(item))
             if restock:
                 row[2], row[3] = row[2] or restock[0], number(restock[1])
+            base = self.items[item][0]
+            if row[0] and base[17] and (row[1] or 1) == (base[18] or 1):
+                # Friendly vendors sell cheaper. The full price is the one that everybody pays.
+                if discounted(row[0], base[17]):
+                    row[0] = base[17]
+                    self.report['vendor prices: discount removed'] += 1
+                self.compare['price: seen at the vendor / client'][row[0] != base[17]] += 1
             order = (row[5] == 'r', npc)
             self.rel['i'+str(item)]['v'].append((*order, fields('n'+str(npc), *row)))
             self.rel['n'+str(npc)]['sells'].append((row[5] == 'r', item, fields('i'+str(item), *row)))
@@ -272,6 +297,12 @@ class World:
                 for code in self.codes(merged):
                     rel[role].append(code)
                     self.rel[code]['starts' if role == 'start' else 'ends'].append('q'+key)
+            for q in {detail[5], *(detail[19] or [])} - {None, i}:  # quests that only lead to another one
+                if q in self.quests:
+                    first, then = (i, q) if q == detail[5] else (q, i)
+                    if f'q{then}' not in self.rel[f'q{first}']['lead']:
+                        self.rel[f'q{first}']['lead'].append(f'q{then}')
+                        self.rel[f'q{then}']['hint'].append(f'q{first}')
             for name, col in (('any', 2), ('all', 3), ('exclusive', 4)):
                 rel[name] = [f'q{q}' for q in detail[col] or [] if q in self.quests]
             if detail[6] in self.quests:
@@ -328,6 +359,9 @@ class World:
             rank = RANKS[p['classification']] if p and p['classification'] else r[4]
             health = [h for h in self.s['nhp'].get(key) or [] if h[1]]
             kind = (self.s['ctype'].get(key) or [None])[0]
+            for n, col in ((2, 'level_min'), (3, 'level_max')):
+                if p and p[col] and r[n]:
+                    self.compare[f"{('min', 'max')[n-2]}: ForeverDB / Data Pack"][p[col] != r[n]] += 1
             low, high = p and p['level_min'] or r[2], p and p['level_max'] or r[3]
             # -1 stands for a skull instead of a level, 9999 for creatures that scale with the player
             low, high = (v if v and 0 < v < 100 else None for v in (low, high))
@@ -336,11 +370,28 @@ class World:
                        low, high, rank, TYPES.get(kind),
                        self.s['nfac'].get(key), ''.join(sorted(service)) or None, level,
                        number(self.s['resp'].get(key)), number(health[0][1]) if health else None,
-                       self.s['nrep'].get(key)],
-                      dict(pos=pos, **{'in': join([f'd{d}' for d in inside], ',')},
-                           cast=join(fields(spell, n, 1 if str(spell) in self.s['nkick'].get(key, {}) else None)
-                                     for spell, n in sorted(self.s['ncast'].get(key, {}).items(), key=lambda v: -v[1])))]
+                       self.s['nrep'].get(key), *self.purse(key)],
+                      dict(pos=pos, **{'in': join([f'd{d}' for d in inside], ',')}, cast=self.casts(key),
+                           immune=join(fields(spell, n) for spell, (n, hit) in sorted(self.s['nimm'].get(key, {}).items(), key=lambda v: -v[1][0])
+                                       if n >= 3 and not hit and (self.s['spell'].get(spell) or {}).get('n')))]
         return out
+
+    def purse(self, key):
+        """Average copper per looted corpse. Fewer than five corpses say nothing."""
+        average, _, _, kills = self.s['gold'].get(key) or [None, None, None, 0]
+        return [average, kills] if average and kills >= 5 else [None, None]
+
+    def casts(self, key):
+        """Seen casts first (spell:count:interrupted). Server references follow without a count, with trigger and pause."""
+        seen, kicked = self.s['ncast'].get(key, {}), self.s['nkick'].get(key, {})
+        listed = {k: v for k, v in self.s['nspell'].get(key, {}).items() if (self.s['spell'].get(k) or {}).get('n')}
+        out = []
+        for spell, count in sorted(seen.items(), key=lambda v: -v[1]):
+            when = listed.pop(spell, [None, None, None])
+            out.append(fields(spell, count, 1 if spell in kicked else None, when[0], number(when[1]), number(when[2])))
+        for spell, when in sorted(listed.items(), key=lambda v: int(v[0])):
+            out.append(fields(spell, None, 1 if spell in kicked else None, when[0], number(when[1]), number(when[2])))
+        return join(out)
 
     def objects(self):
         out = {}
@@ -384,7 +435,9 @@ class World:
             out[i] = [[label(title), label(self.de['quest'].get(key)), lv if lv and lv > 0 else None, number(low), side,
                        races, number(detail[1]), zone, sort, ''.join(sorted(set(flags) & set('bcepx'))) or None, level,
                        number(info.get('xb')) or number(p and p['xp']), number(info.get('m')) or number(p and p['money']),
-                       skill[0], skill[1], rep[0], number(rep[1]), clean(info.get('o') or text.get('o')), clean(german.get('o'))],
+                       skill[0], skill[1], rep[0], number(rep[1]), clean(info.get('o') or text.get('o')), clean(german.get('o')),
+                       detail[16] if detail[16] in self.quests else None, detail[17] if detail[17] in self.items else None,
+                       *(self.s['qwk'].get(key) or [None, None])],
                       dict(**{'in': f'd{inside}' if inside else None})]
         return out
 
@@ -395,8 +448,11 @@ class World:
         for spell, item, count in self.db.execute('select spell,item,count from recipe_reagents'):
             mats[spell][item] = count
         teachers = collections.defaultdict(set)
-        for npc, spell in self.db.execute('select npc,spell from trainers'):
+        fees = {}
+        for npc, spell, cost in self.db.execute('select npc,spell,cost from trainers'):
             teachers[spell].add(npc)
+            if cost > 0:  # discounts by reputation only lower the price
+                fees[spell] = max(cost, fees.get(spell, 0))
         out = {}
         for key, r in self.s['recipe'].items():
             i, p = int(key), packed.get(int(key))
@@ -412,6 +468,8 @@ class World:
                 continue
             agreed = p is not None and p['profession'] == r['s'] and (not p['item'] or p['item'] == item)
             same = agreed and parts == mats[i]
+            if p is not None and parts and mats[i]:
+                self.compare['materials: ForeverDB / Data Pack'][parts != mats[i]] += 1
             if not same:
                 self.report['recipes: materials differ between sources'] += 1
             use = parts if same or p is None else mats[i] or parts
@@ -422,7 +480,7 @@ class World:
             books = sorted(b for b in r.get('i') or [] if b in self.items)
             out[i] = [[title, label(self.de['spell'].get(key) or name and name['name_de']), r['s'], number(r.get('l')),
                        number(r.get('y')), number(r.get('g')), number(r.get('r')), number(item),
-                       number(p and p['item_count']) or (1 if item else None), 'o' if same else 'd'],
+                       number(p and p['item_count']) or (1 if item else None), 'o' if same else 'd', number(r.get('k')), fees.get(i)],
                       dict(mats=join(f'i{k}:{v}' for k, v in sorted(use.items())),
                            trainers=join([f"n{n}{':o' if n in teachers[i] else ''}" for n in trainers], ','),
                            books=join([f'i{b}' for b in books], ','))]
@@ -476,10 +534,58 @@ class World:
             for ui, a, b in entrances:
                 maps[ui] += [a, b]
             out[i] = [[label(r['n']), label(self.de['map'].get(key) or german.get(i)), 1 if r.get('raid') else None,
-                       number(r.get('lv')), max(top, default=None), 'd'],
+                       number(r.get('lv')), max(top, default=None), 'd', *self.runs(key)],
                       dict(pos=join(f"{ui}={','.join(map(str, p))}" for ui, p in sorted(maps.items())),
                            bosses=join(bosses), rares=join([f'n{n}' for n in rares], ','),
                            quests=join([f'q{q}' for q in r.get('q') or [] if q in self.quests], ','))]
+        return out
+
+    def runs(self, key):
+        """Medians of the recorded runs: count, minutes, coins, vendor value, experience, group size, player level."""
+        d = self.s['dstat'].get(key)
+        if not d or d['runs'] < 3:
+            return [None]*7
+        whole = lambda v: number(round(v)) if v else None
+        return [d['runs'], whole(d.get('t') or d.get('ta')), whole(d.get('cp')), whole(d.get('vv')), whole(d.get('xp')), whole(d.get('g')), whole(d.get('lv'))]
+
+    def professions(self):
+        """Skinning rates per creature from Drop Tables. Every listed rate rests on at least three skinned corpses."""
+        for item, rows in self.s['skin'].items():
+            for npc, chance in rows if rows and isinstance(rows[0], list) else zip(rows[::2], rows[1::2]):
+                if int(item) in self.items and self.evidence('n', npc) and chance > 0:
+                    self.rel['i'+item]['skin'].append((-chance, npc, f'n{npc}:{chance}'))
+                    self.rel[f'n{npc}']['skins'].append((-chance, int(item), f'i{item}:{chance}'))
+                    self.report['relations: skinning'] += 1
+
+    def effects(self):
+        for item, rows in self.s['ieff'].items():
+            row = self.items.get(int(item))
+            if row and row[0][7]:
+                self.rel['i'+item]['fx'] = [f'{e[0]}:{e[1]}' for e in rows if e[1] in (0, 1, 2) and (self.s['spell'].get(str(e[0])) or {}).get('n')]
+
+    def spell(self, key):
+        r = self.s['spell'][key]
+        text = ' '.join(r.get(k) or '' for k in ('d', 'ad'))
+        school = r.get('school') or 0
+        # Bit masks with several schools stay empty
+        school = next((n for n in range(7) if school == 1 << n), None)
+        kinds = ''.join(k for k, test in EFFECTS if test.search(text)) or None
+        return [label(r['n']), label(self.de['spell'].get(key)), school, number(r.get('cast')), kinds]
+
+    def disenchants(self):
+        """Client rules joined with the reference loot of Classic servers. The add-on never shows its chances as Forever values."""
+        out = {}
+        for n, (cls, sub, quality, low, high, loot, skill) in self.s['drule'].items():
+            cells = [c for c in self.s['dloot'].get(str(loot)) or [] if c[0] in self.items]
+            if cells:
+                out[n] = [cls, sub, quality, low, high, skill, ';'.join(f'i{i}:{a}:{b}' for i, _, a, b in cells)]
+        return out
+
+    def hotfixes(self):
+        out = {}
+        for n, (day, text, keys) in self.s['hotfix'].items():
+            links = [{'c': 'n'}.get(k[0], k[0])+k[1:] for k in keys]
+            out[n] = [day, label(text), ','.join(links) or None]
         return out
 
     def zones(self, npcs):
@@ -501,7 +607,8 @@ class World:
 
     def names(self, npcs, quests, recipes):
         """Only the skill, faction, category and spell names that exported rows use."""
-        spells = {c.split(':')[0] for _, rel in npcs.values() for c in (rel['cast'] or '').split(';') if c}
+        spells = {c.split(':')[0] for _, rel in npcs.values() for name in ('cast', 'immune') for c in (rel[name] or '').split(';') if c}
+        spells |= {c.split(':')[0] for i in self.items for c in self.rel['i'+str(i)].get('fx', ())}
         skills = {str(r[0][2]) for r in recipes.values()} | {str(r[0][13]) for r in quests.values() if r[0][13]}
         skills |= {str(r[0][11]) for r in self.items.values() if r[0][11]}
         english = {str(r['id']): r['name_en'] for r in self.db.execute('select id,name_en from professions')}
@@ -520,7 +627,8 @@ class World:
             skill={k: [english.get(k), self.de['skill'].get(k)] for k in sorted(skills, key=int) if english.get(k) or self.de['skill'].get(k)},
             faction={k: [v, self.de['faction'].get(k)] for k, v in factions.items()},
             sort={k: [v, german.get(k)] for k, v in sort.items()},
-            spell={k: [self.s['spell'][k]['n'], self.de['spell'].get(k)] for k in sorted(spells, key=int) if k in self.s['spell'] and self.s['spell'][k].get('n')})
+            spell={k: self.spell(k) for k in sorted(spells, key=int) if k in self.s['spell'] and self.s['spell'][k].get('n')},
+            disenchant=self.disenchants(), hotfix=self.hotfixes())
 
     def finish(self, kind, rows):
         """Move collected relations into their rows and drop links to records that were left out."""
@@ -532,7 +640,7 @@ class World:
                 if isinstance(values[0], tuple):
                     values = [v[-1] for v in sorted(values)]
                 rel[name] = join(values, ',' if name in ('start', 'end', 'starts', 'ends', 'for', 'any', 'all', 'exclusive',
-                                                           'next', 'kill', 'use', 'need', 'teaches', 'boss', 'c', 'u', 't', 'l') else ';')
+                                                           'next', 'kill', 'use', 'need', 'teaches', 'boss', 'c', 'u', 't', 'l', 'lead', 'hint') else ';')
             out[i] = [row, {k: v for k, v in sorted(rel.items()) if v}]
         return out
 
@@ -541,6 +649,8 @@ class World:
         self.loot()
         self.vendors()
         self.rewards()
+        self.professions()
+        self.effects()
         instances = self.instances()
         self.quest_links()
         for item, level in self.s['world'].items():
@@ -565,7 +675,7 @@ def prune(kinds, report):
     for rows in kinds.values():
         for _, rel in rows.values():
             for name, text in list(rel.items()):
-                if name in ('pos', 'cast', 'w', 'rep', 'how'):
+                if name in PLAIN:
                     continue
                 if name == 'bosses':
                     groups = []

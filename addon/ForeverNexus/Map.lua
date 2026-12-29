@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "map"
 local L, call = N.L, N.call
 local M = {}
 N.map = M
@@ -48,7 +49,7 @@ M.layers = {
     {key="vendor",kind="n",icon="vendor",color={1,.82,.3},test=function(_,rel,row) return rel.sells or row[10] and row[10]:find("v") end},
     {key="trainer",kind="n",icon="recipe",color={.4,.8,1},test=function(_,rel,row) return rel.teaches or row[10] and row[10]:find("t") end},
     {key="flight",kind="n",icon="right",color={.55,1,.55},test=function(_,_,row) return row[10] and row[10]:find("f") end},
-    {key="quest",kind="n",icon="quest",color={1,.9,.1},test=function(_,rel)
+    {key="quest",kind="n",icon="quest",color={1,.9,.1},live="starts",test=function(_,rel)
         for _,_,q in N.links(rel.starts) do
             if N.questState(q)=="open" and N.questBlock(q)==true then return true end
         end
@@ -65,10 +66,39 @@ local function usable(layer)
     local module=layer.key=="quest" and "quests" or layer.kind=="d" and "dungeons" or "npcs"
     return N.cfg.layers[layer.key] and N.enabled(module)
 end
+-- Pins of a layer on one map. The records never change in a session, so the last maps stay ready. Layers with
+-- live set (quests) keep every candidate and are tested again each time.
+local ready,order={},{}
+local function pins(layer,ui)
+    local page=ready[ui]
+    if not page then
+        page={}
+        ready[ui]=page
+        order[#order+1]=ui
+        if #order>6 then ready[table.remove(order,1)]=nil end
+    end
+    if page[layer.key] then return page[layer.key] end
+    local list,limit={},layer.kind=="o" and 40 or 2
+    for _,kind,id in N.links(N.rel("z",ui)[layer.kind]) do
+        local row,rel=N.row(kind,id),N.rel(kind,id)
+        if row and (layer.live and rel[layer.live] or not layer.live and (not layer.test or layer.test(id,rel,row))) then
+            local n=0
+            for _,s in ipairs(N.spots(rel.pos)) do
+                if s[1]==ui then
+                    list[#list+1]={x=s[2],y=s[3],kind=kind,id=id,icon=layer.icon,color=layer.color,seen=s[4]}
+                    n=n+1
+                    if n>=limit then break end
+                end
+            end
+        end
+    end
+    page[layer.key]=list
+    return list
+end
 -- Plain list of {x, y, kind, id, icon, color, seen}. Kept apart from the frames so tests can check it.
 function M.collect(ui)
     local out={}
-    if not N.enabled("map") then return out end
+    if not ui or not N.enabled("map") then return out end
     local function add(kind,id,icon,color,limit)
         local n=0
         for _,s in ipairs(N.spots(N.rel(kind,id).pos)) do
@@ -96,13 +126,13 @@ function M.collect(ui)
             for _,e in ipairs(focus.list) do add(e.kind,e.id,"pin",{.2,1,.85}) end
         else add(focus.kind,focus.id,"pin",{.2,1,.85}) end
     end
-    local zone
     for _,layer in ipairs(M.layers) do
         if usable(layer) then
-            zone=zone or N.rel("z",ui)
-            for _,kind,id in N.links(zone[layer.kind]) do
-                local row,rel=N.row(kind,id),N.rel(kind,id)
-                if row and (not layer.test or layer.test(id,rel,row)) then add(kind,id,layer.icon,layer.color,layer.kind=="o" and 40 or 2) end
+            local last,fits
+            for _,p in ipairs(pins(layer,ui)) do
+                if #out>=MAX then break end
+                if layer.live and p.id~=last then last,fits=p.id,layer.test(p.id,N.rel(p.kind,p.id)) end
+                if not layer.live or fits then out[#out+1]=p end
             end
         end
     end

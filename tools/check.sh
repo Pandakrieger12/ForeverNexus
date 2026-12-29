@@ -1,4 +1,5 @@
 #!/bin/sh
+# Complete check: package, Python tests, Lua syntax and simulated client sessions. Independent parts run side by side.
 set -eu
 cd "$(dirname "$0")/.."
 export PYTHONPATH=tools
@@ -8,9 +9,11 @@ ADDONS=$(mktemp -d)
 export ADDONS
 trap 'rm -rf "$ADDONS"' EXIT
 cp -R build/AddOns/. "$ADDONS"
-python3 -m unittest discover -s tests -v & units=$!
 find "$ADDONS" -name '*.lua' -exec luac5.1 -p {} + & syntax=$!
+units=
+for name in tests/test_*.py; do
+  python3 -m unittest "tests.$(basename "$name" .py)" & units="$units $!"
+done
 tests/client.sh
-wait "$units"
-wait "$syntax"
+for job in $units $syntax; do wait "$job"; done
 sha256sum dist/ForeverNexus-*.zip

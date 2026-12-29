@@ -303,8 +303,29 @@ function make.input(self)
     e:SetScript("OnEditFocusGained",function() if U.popup then U.popup:Hide() end if e.copy then e:HighlightText() end end)
     return e
 end
+-- Several lines to copy. The field is as high as its text, the pane around it scrolls.
+function make.area(self)
+    local e=make.input(self)
+    e:SetMultiLine(true)
+    e:SetFontObject(T.font("small"))
+    e:SetTextInsets(8,8,6,6)
+    e:SetMaxLetters(0)
+    e:SetScript("OnEnterPressed",nil)
+    return e
+end
+function draw.area(self,e,y)
+    local b=self:take("area")
+    at(b,self,0,y)
+    local lines=0
+    for line in ((e.value or "").."\n"):gmatch("(.-)\n") do lines=lines+math.max(1,math.ceil(#line*N.cfg.font*.55/(self.width-16))) end
+    b:SetSize(self.width,lines*(N.cfg.font+3)+16)
+    if b:GetText()~=(e.value or "") then b:SetText(e.value or "") end
+    b.copy=true
+    return y+lines*(N.cfg.font+3)+22
+end
 function draw.input(self,e,y)
     if e.label then y=paragraph(self,e.label,y,"small","muted")+2 end
+    if e.area then return draw.area(self,e,y) end
     local b=self:take("input")
     at(b,self,0,y)
     b:SetSize(self.width,28)

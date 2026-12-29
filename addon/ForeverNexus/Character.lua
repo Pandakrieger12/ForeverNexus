@@ -10,7 +10,7 @@ N.slots = {
 function N.character()
     if N.combat() then return end
     local p = {gear={},skills={},caps={},stats={},professions={}}
-    p.name, p.realm = call(UnitName,"player"), call(GetRealmName)
+    p.name, p.realm = N.fullName(), N.world()
     p.faction, p.level = call(UnitFactionGroup,"player"), call(UnitLevel,"player")
     p.side = p.faction=="Alliance" and 1 or p.faction=="Horde" and 2 or nil
     p.class, p.token, p.classID = call(UnitClass,"player")

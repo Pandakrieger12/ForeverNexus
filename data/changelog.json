@@ -1,5 +1,94 @@
 [
  {
+  "version": "0.5.0-alpha",
+  "date": "2026-12-29",
+  "kind": "major",
+  "features": [
+   [
+    "Gear ratings follow your level and purpose: levelling, dungeons, raids or PvP. Every upgrade now says what gets better and what gets worse.",
+    "Ausrüstungsbewertung nach Stufe und Zweck: Stufenaufstieg, Dungeons, Raids oder PvP. Jede Verbesserung nennt jetzt, was besser und was schlechter wird."
+   ],
+   [
+    "Talent planner: reasons for the suggested build, points that lie outside of it, and the next best builds.",
+    "Talentplaner: Gründe für den vorgeschlagenen Build, Punkte außerhalb davon und die nächstbesten Builds."
+   ],
+   [
+    "New detail data: boss abilities with interrupt notes, dungeon access, recorded run times, gold per kill, skinning, disenchanting and item effects.",
+    "Neue Detaildaten: Bossfähigkeiten mit Hinweis auf Unterbrechung, Dungeonzugang, gemessene Laufzeiten, Gold je Gegner, Kürschnern, Entzaubern und Gegenstandseffekte."
+   ],
+   [
+    "Settings · Help: versions, recorded errors, a diagnosis report to copy, resources per function and a reset for each function.",
+    "Einstellungen · Hilfe: Versionen, aufgezeichnete Fehler, kopierbarer Diagnosebericht, Ressourcen je Funktion und Zurücksetzen einzelner Funktionen."
+   ],
+   [
+    "The database has a version of its own and shows how complete each category is.",
+    "Die Datenbank hat eine eigene Version und zeigt, wie vollständig jede Kategorie ist."
+   ]
+  ],
+  "improvements": [
+   [
+    "Data packages load several times faster and use much less memory until you really need a record.",
+    "Datenpakete laden um ein Mehrfaches schneller und belegen deutlich weniger Speicher, bis ein Eintrag wirklich gebraucht wird."
+   ],
+   [
+    "Gold tips count coins and skinning, leave out lucky finds, say how well each value is covered and compare dungeon runs.",
+    "Goldtipps zählen Münzen und Kürschnern mit, lassen Glücksfunde weg, nennen die Belegstärke und vergleichen Dungeonläufe."
+   ],
+   [
+    "A quest from your log can be highlighted in Questie. TradeSkillMaster can supply prices if you switch it on.",
+    "Eine Quest aus dem Log lässt sich in Questie hervorheben. TradeSkillMaster kann Preise liefern, wenn du es einschaltest."
+   ],
+   [
+    "Temporary item effects count in the rating with an estimated average.",
+    "Zeitweise Gegenstandseffekte zählen mit einem geschätzten Durchschnitt in der Bewertung."
+   ]
+  ],
+  "fixes": [
+   [
+    "Characters are told apart by first name, surname and ruleset, because Forever no longer names a realm. Your saved character moves over once.",
+    "Charaktere werden nach Vorname, Nachname und Regelwerk unterschieden, weil Forever keinen Realm mehr nennt. Dein gespeicherter Charakter zieht einmalig um."
+   ],
+   [
+    "Discounts for reputation and rank no longer count as normal vendor prices.",
+    "Rabatte durch Ruf und Rang zählen nicht mehr als normale Händlerpreise."
+   ]
+  ],
+  "important": [
+   [
+    "Prices noted so far are dropped once if the game named no realm, because they could belong to another ruleset.",
+    "Bisher gemerkte Preise entfallen einmalig, wenn das Spiel keinen Realm nannte, weil sie zu einem anderen Regelwerk gehören könnten."
+   ],
+   [
+    "The diagnosis report holds no character names, realms or folders. Nothing is ever sent.",
+    "Der Diagnosebericht enthält keine Charakternamen, Realms oder Ordner. Es wird nie etwas gesendet."
+   ],
+   [
+    "Update all five Forever Nexus folders together. Packages of another version are refused.",
+    "Aktualisiere alle fünf Ordner von Forever Nexus gemeinsam. Pakete einer anderen Version werden abgelehnt."
+   ]
+  ],
+  "limitations": [
+   [
+    "Values below level 60 are an own estimate. Simulations only exist for raids at level 60.",
+    "Gewichtungen unter Stufe 60 sind eine eigene Schätzung. Simulationen gibt es nur für Raids auf Stufe 60."
+   ],
+   [
+    "Many boss abilities come from the Classic server reference and are marked as such. About a third of all items still has no known source.",
+    "Viele Bossfähigkeiten stammen aus der Classic-Serverreferenz und sind so gekennzeichnet. Bei etwa einem Drittel der Gegenstände ist noch keine Quelle bekannt."
+   ],
+   [
+    "Not yet accepted on a running game client.",
+    "Noch nicht auf einem laufenden Spielclient abgenommen."
+   ]
+  ],
+  "upcoming": [
+   [
+    "Complete check in the game, corrections and improvements from your feedback.",
+    "Vollständige Prüfung im Spiel, Korrekturen und Verbesserungen nach deinen Rückmeldungen."
+   ]
+  ]
+ },
+ {
   "version": "0.4.0-alpha",
   "date": "2026-12-29",
   "kind": "major",

@@ -11,6 +11,29 @@ verify:
       - dist/ForeverNexus-*.zip
     expire_in: 30 days
 
+# Weekly by a pipeline schedule, or by hand. Delivers a proposal for review: report, patch and test package.
+data_update:
+  stage: test
+  image: python:3.12-slim
+  needs: []
+  resource_group: data-update
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+    - if: '$CI_COMMIT_REF_PROTECTED == "true" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH'
+      when: manual
+      allow_failure: true
+  script:
+    - apt-get update -qq && apt-get install -y --no-install-recommends lua5.1 git
+    - tools/refresh.sh
+  artifacts:
+    when: always
+    paths:
+      - build/update/report.md
+      - build/update/result.json
+      - build/update/data.patch
+      - dist/ForeverNexus-*.zip
+    expire_in: 30 days
+
 release:
   stage: release
   image: registry.gitlab.com/gitlab-org/cli:latest

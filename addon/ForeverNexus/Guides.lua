@@ -1,4 +1,5 @@
 local _, N = ...
+N.area = "guides"
 local L, call = N.L, N.call
 local X, G, A = N.talents, N.gear, N.advisor
 -- Detail pages for talents, abilities, builds and guides. Guide bodies mix texts with named blocks;
@@ -190,7 +191,13 @@ function block.gold(add)
     add.head(L("goldList"))
     if not list then working(add) return end
     if #list==0 then add.text(L("nothingFits"),"muted") end
-    for _,v in ipairs(list) do add.link("n",v.id,N.money(math.floor(v.value+.5)),string.format(L("goldNote"),v.tries).."  ·  "..(N.where("n",v.id) or "")) end
+    for _,v in ipairs(list) do add.link("n",v.id,N.money(math.floor(v.value+.5)),A.lootNote(v).."  ·  "..(N.where("n",v.id) or "")) end
+    local runs=A.runs()
+    if #runs>0 then
+        add.head(L("runGold"))
+        add.text(L("runGoldNote"),"muted","small")
+        for i=1,math.min(5,#runs) do add.link("d",runs[i].id,string.format(L("perHour"),N.money(math.floor(runs[i].hour+.5))),A.runNote(runs[i])) end
+    end
 end
 local gatherers={{182,28},{186,29},{393,30},{356,31}}
 function block.gather(add)
@@ -248,7 +255,7 @@ function block.gathering(add,row)
     block.planner(add,row[5])
     local kind=row[5]==182 and "herb" or "ore"
     local rank=N.player.skills[row[5]]
-    local d=N.pack("o")
+    local d=N.whole("o")
     local list={}
     for id,r in pairs(d and d.rows.o or {}) do if r[3]==kind and r[4] and d.rel.o[id] and d.rel.o[id].pos then list[#list+1]={id,r[4]} end end
     table.sort(list,function(a,b) if a[2]~=b[2] then return a[2]<b[2] end return a[1]<b[1] end)
