@@ -6,7 +6,7 @@
 | --- | --- |
 | [GitHub](https://github.com/Pandakrieger12/ForeverNexus) | Öffentliches Hauptrepository. Der [Workflow](../.github/workflows/build.yml) enthält Tests, ZIP und eine gesonderte Release-Stufe. GitHub startet derzeit keine Jobs, weil das Konto wegen eines [Abrechnungsproblems gesperrt](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52396998686) ist. Die Prüfung läuft deshalb auf GitLab. |
 | [GitLab](https://git.thac.dev/Pandakrieger12/ForeverNexus) | Öffentliches Projekt auf der verbundenen Instanz. Automatischer Pull-Mirror mit anschließender [Pipeline](../.gitlab-ci.yml) eingerichtet und erfolgreich geprüft. Kein Überschreiben abweichender Zweige. Die Spiegelung erfolgt zeitversetzt. |
-| CurseForge | Projekt `1913800` · Die Upload-API hat zuletzt am 29.12.2026 die Beta `v0.4.0-alpha` mit Datei-ID `10697429` angenommen. Die Moderationsentscheidung und die Sichtbarkeit in der App sind noch nicht bestätigt. |
+| CurseForge | Projekt `1913800` · Die Upload-API hat zuletzt am 29.12.2026 die Beta `v0.5.0-alpha` mit Datei-ID `10698667` angenommen. Die Moderationsentscheidung und die Sichtbarkeit in der App sind noch nicht bestätigt. |
 
 ## Automatische Abläufe
 
@@ -41,6 +41,7 @@ Die Veröffentlichung aller Versionen bis einschließlich **v0.5.0-alpha als Bet
 | v0.2.0-alpha | `10691379` | Am 28.12.2026 über den Tag `cf-beta-v0.2.0-alpha` angenommen. Nicht erneut hochladen. |
 | v0.3.0-alpha | `10693148` | Am 29.12.2026 über den Tag `cf-beta-v0.3.0-alpha` angenommen. Nicht erneut hochladen. |
 | v0.4.0-alpha | `10697429` | Am 29.12.2026 über den Tag `cf-beta-v0.4.0-alpha` angenommen. Nicht erneut hochladen. |
+| v0.5.0-alpha | `10698667` | Am 29.12.2026 über den Tag `cf-beta-v0.5.0-alpha` angenommen. Nicht erneut hochladen. |
 
 CurseForge führt WoW Forever 1.60.1 unter der Versions-ID `17053`. Den Moderationsstand zeigt das [Autorenportal](https://authors.curseforge.com/) unter Files.
 

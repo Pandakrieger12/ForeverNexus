@@ -16,6 +16,7 @@
 | Client-Simulation | [33 getrennte Sitzungen](../tests/client.lua), alle bestanden |
 | Kontrast | Alle Textrollen in fünf Themes mindestens 4,5:1 |
 | Leistung | [Leistungsbericht](leistung.md), wiederholbar mit `lua5.1 tests/perf.lua` |
+| GitLab | v0.5.0 bestand in [Pipeline 682](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/682) (Hauptzweig) und [Pipeline 683](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/683) (Beta-Upload). Die ZIP ist bytegleich mit dem lokalen Build, SHA-256 `862e11ea…fc8e7c5` |
 
 Die Sitzungen decken ab:
 

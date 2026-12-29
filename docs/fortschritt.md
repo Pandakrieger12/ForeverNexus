@@ -8,7 +8,7 @@
 | 2 · Verknüpfte Wissensdatenbank, Themes, Einrichtung | Fertig als v0.2.0-alpha |
 | 3 · Spielassistent, Talente, Ausrüstung, Guides | Fertig als v0.3.0-alpha |
 | 4 · Wirtschaft, Berufe, Charakterverwaltung | Fertig als v0.4.0-alpha |
-| 5 · Datenaktualisierung, Optimierung, Veröffentlichung | Umgesetzt als v0.5.0-alpha, automatisiert geprüft. Ingame-Abnahme offen |
+| 5 · Datenaktualisierung, Optimierung, Veröffentlichung | Umgesetzt und als Beta v0.5.0-alpha veröffentlicht, automatisiert geprüft. Ingame-Abnahme offen |
 | 6 · Abnahme im Spiel und Anpassungen nach Rückmeldung | Nicht begonnen. [Testplan](testplan-phase6.md) liegt bereit |
 
 ## Umfang der Phase 5
