@@ -129,13 +129,14 @@ local function ranks(node)
     return 0
 end
 local function match(config,node,class)
-    local entry=type(node.activeEntry)=="table" and node.activeEntry.entryID or type(node.entryIDs)=="table" and node.entryIDs[1]
+    local active,entries=N.is("table",node.activeEntry),N.is("table",node.entryIDs)
+    local entry=active and N.is("number",active.entryID) or entries and N.is("number",entries[1])
     local e=entry and call(C_Traits.GetEntryInfo,config,entry)
-    local definition=type(e)=="table" and e.definitionID
+    local definition=type(e)=="table" and N.is("number",e.definitionID)
     if not definition then return end
     if byDefinition[definition] then return byDefinition[definition] end
     local info=call(C_Traits.GetDefinitionInfo,definition)
-    local spell=type(info)=="table" and (info.spellID or info.overriddenSpellID)
+    local spell=type(info)=="table" and (N.is("number",info.spellID) or N.is("number",info.overriddenSpellID))
     if not spell then return end
     if row(spell) and row(spell)[CLASS]==class then return spell end
     local title=call(C_Spell and C_Spell.GetSpellName,spell)
@@ -153,10 +154,10 @@ function X.read()
         config=call(C_SpecializationInfo.GetCombatConfigIDForSpecGroup,call(C_SpecializationInfo.GetActiveSpecGroup or GetActiveSpecGroup) or 1)
     end
     local info=config and call(C_Traits.GetConfigInfo,config)
-    if type(info)~="table" or type(info.treeIDs)~="table" then return end
+    if type(info)~="table" or not N.is("table",info.treeIDs) then return end
     local state={points={},spent=0,unknown=0,seen=0}
     for _,tree in ipairs(info.treeIDs) do
-        for _,id in ipairs(call(C_Traits.GetTreeNodes,tree) or {}) do
+        for _,id in ipairs(N.is("table",(call(C_Traits.GetTreeNodes,tree))) or {}) do
             local node=call(C_Traits.GetNodeInfo,config,id)
             if type(node)=="table" then
                 state.seen=state.seen+1
@@ -170,7 +171,7 @@ function X.read()
     end
     if state.seen==0 then return end
     local has,a,b=call(C_ClassTalents and C_ClassTalents.HasUnspentTalentPoints)
-    a,b=not N.secret(a) and tonumber(a) or 0,not N.secret(b) and tonumber(b) or 0
+    a,b=N.is("number",a) or 0,N.is("number",b) or 0
     if has==true then state.unspent=math.max(1,a+b)
     elseif has==false then state.unspent=0
     else state.unspent=math.max(0,math.min(X.limit,(N.player.level or 0)-X.first+1)-state.spent-state.unknown) end

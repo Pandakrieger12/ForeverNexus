@@ -73,7 +73,7 @@ function B.labels()
     if f.reverse then down=not down end
     B.down=down
     B.reverse.label:SetText(down and "v" or "^")
-    B.reset.label:SetText(L("reset"))
+    U.fit(B.reset,L("reset"))
 end
 
 -- Positions depend on how many filters the page offers.
@@ -183,8 +183,9 @@ function B.render()
     local recent=B.recent and count>0
     B.count:SetText(count==0 and B.recent and "" or count==0 and L( U.page=="favorites" and B.text=="" and "noFavorites" or "empty")
         or recent and L("recent") or string.format("%d–%d / %d",B.offset+1,math.min(count,B.offset+B.size),count))
+    if B.lost and not B.recent then B.count:SetText(L("partly").."  ·  "..count) end
     B.wide:SetShown(count==0 and B.text~="" and U.page~="search")
-    B.wide.label:SetText(L("everywhere"))
+    U.fit(B.wide,L("everywhere"))
     for _,b in ipairs(B.pager) do b:SetShown(count>B.size) end
 end
 
@@ -235,14 +236,14 @@ function B.show(keep)
     B.title:SetText(N.title(r))
     if kind=="i" then B.title:SetTextColor(T.quality(r[3] or 1,"panel")) else T.role(B.title,"title") end
     local saved=N.favorite(kind,id)
-    B.fav.label:SetText(L(saved and "remove" or "add"))
+    U.fit(B.fav,L(saved and "remove" or "add"))
     U.state(B.fav,saved)
     local placed=N.enabled("map") and N.place(kind,id)~=nil
     -- Records without a position offer something else instead of a waypoint.
     local other=B.actions[kind]
-    B.act.label:SetText(L(kind=="i" and "link" or other and other[1] or "waypoint"))
+    U.fit(B.act,L(kind=="i" and "link" or other and other[1] or "waypoint"))
     U.state(B.act,false,kind=="i" or other~=nil or placed)
-    B.mapButton.label:SetText(L("showMap"))
+    U.fit(B.mapButton,L("showMap"))
     U.state(B.mapButton,false,placed or kind=="z" and N.enabled("map"))
     if keep==nil or not B.context then B.context={open={},filters=chosen()} end
     B.context.filters=chosen()
@@ -280,20 +281,26 @@ function B.search(delay,keep)
         if elapsed<(delay or 0) then return end
         -- The first call may load a data pack, so it waits until the message is visible.
         if not step then
+            local open,lost=0,false
             for _,kind in ipairs(page.kinds) do
-                if N.enabled(N.kindModule[kind]) and not N.pack(kind) then
-                    B.cancel()
-                    B.results={}
-                    B.render()
-                    for _,part in ipairs({B.tile,B.title,B.fav,B.act,B.mapButton}) do part:Hide() end
-                    B.flow:show(function() return {{t="text",text=L(N.combat() and "combat" or "missing")}} end)
-                    return
+                if N.enabled(N.kindModule[kind]) then
+                    if N.pack(kind) then open=open+1 else lost=true end
                 end
+            end
+            -- One missing package must not stop the others. After combat the search runs again.
+            B.lost,B.blocked=lost,lost and N.combat()
+            if lost and open==0 then
+                B.cancel()
+                B.results={}
+                B.render()
+                for _,part in ipairs({B.tile,B.title,B.fav,B.act,B.mapButton}) do part:Hide() end
+                B.flow:show(function() return {{t="text",text=L(N.combat() and "combat" or "missing")}} end)
+                return
             end
             step=N.query(B.text,page,filters,U.page=="favorites")
         end
         local ok,rows=pcall(step)
-        if not ok then B.cancel() N.debug(rows,true) return end
+        if not ok then B.cancel() N.debug(rows,true) B.count:SetText(L("searchFailed")) return end
         if not rows then return end
         B.cancel()
         B.results,B.offset=rows,0

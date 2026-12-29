@@ -222,13 +222,15 @@ function E.sales()
     local api = C_Container
     if not api or N.combat() then return end
     for bag=0,5 do
-        for slot=1,call(api.GetContainerNumSlots,bag) or 0 do
+        for slot=1,math.min(200,N.is("number",(call(api.GetContainerNumSlots,bag))) or 0) do
             local i = call(api.GetContainerItemInfo,bag,slot)
-            if type(i)=="table" and i.itemID and not N.secret(i.itemID) then
-                local key = i.itemID*2+(i.isBound and 1 or 0)
+            local id = type(i)=="table" and N.is("number",i.itemID)
+            if id and N.row("i",id) then
+                local bound = N.is("boolean",i.isBound) or false
+                local key = id*2+(bound and 1 or 0)
                 local e = found[key]
-                if not e then e={id=i.itemID,n=0,bound=i.isBound and true or false,quality=i.quality,worthless=i.hasNoValue} found[key]=e out[#out+1]=e end
-                e.n = e.n+(i.stackCount or 1)
+                if not e then e={id=id,n=0,bound=bound,quality=N.is("number",i.quality),worthless=N.is("boolean",i.hasNoValue)} found[key]=e out[#out+1]=e end
+                e.n = e.n+(N.is("number",i.stackCount) or 1)
             end
         end
     end
@@ -279,14 +281,17 @@ local function note(found)
     if any then N.soon("prices",1,E.changed) end
 end
 E.note = note
+local pages = 0
 local function results(list)
     if type(list)~="table" or #list==0 then return end
-    N.job("prices"..#list,function()
+    pages = pages+1
+    N.job("prices"..pages,function()
         local found = {}
         for n,v in ipairs(list) do
-            local key, price = v.itemKey, tonumber(v.minPrice)
-            local id = type(key)=="table" and key.itemID
-            if id and price and price>0 and (v.totalQuantity or 0)>0 then found[id]=math.min(found[id] or price,price) end
+            v = N.is("table",v) or {}
+            local key, price = N.is("table",v.itemKey), N.is("number",v.minPrice)
+            local id = key and N.is("number",key.itemID)
+            if id and price and price>0 and (N.is("number",v.totalQuantity) or 0)>0 then found[id]=math.min(found[id] or price,price) end
             if n%100==0 then N.pause() end
         end
         return found
@@ -302,7 +307,7 @@ N.on("AUCTION_HOUSE_BROWSE_RESULTS_ADDED",function(added) if watching() then res
 N.on("COMMODITY_SEARCH_RESULTS_UPDATED",function(id)
     if not watching() or type(id)~="number" then return end
     local first = call(C_AuctionHouse and C_AuctionHouse.GetCommoditySearchResultInfo,id,1)
-    local price = type(first)=="table" and tonumber(first.unitPrice)
+    local price = type(first)=="table" and N.is("number",first.unitPrice)
     if price and price>0 then note({[id]=price}) end
 end)
 

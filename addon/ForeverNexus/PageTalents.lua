@@ -263,7 +263,7 @@ function P.draw(keep)
     trees(class,target,P.state)
     P.classButton.label:SetText(N.label("class",class))
     P.buildButton.label:SetText(P.edit and L("planTitle") or b and b.name or "–")
-    P.newButton.label:SetText(L("newPlan"))
+    U.fit(P.newButton,L("newPlan"))
     P.legend:SetText(L(P.edit and "legendEdit" or P.state and "legendBoth" or "legendGoal"))
     P.right:show(side,keep)
 end

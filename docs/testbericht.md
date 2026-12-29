@@ -1,6 +1,6 @@
 # Testbericht und bekannte Grenzen
 
-[Übersicht](../README.md) · 29.12.2026 · v0.5.0-alpha
+[Übersicht](../README.md) · 29.12.2026 · v0.6.0-alpha
 
 **Automatisierte Prüfung bestanden. Die Ingame-Abnahme ist offen.** Es stand kein startbarer WoW-Forever-Client zur Verfügung. Die [Simulation](../tests/wow.lua) prüft Logik, Schnittstellenaufrufe und Anordnung. Darstellung und Schutzmechanismen des echten Spiels kann sie nicht nachweisen.
 
@@ -10,16 +10,21 @@
 | --- | --- |
 | Datenupdate | 15 Tests: Schutz beobachteter Werte, Konflikte, Entscheidungen, größere Stichprobe, Verschwundenes, Rabatte, Sperrschwellen, Wiederherstellung, geänderte Lizenz, schädliche Archive, Statistik. Zusätzlich ein vollständiges Update mit echten Quellen |
 | Datenintegrität | Alle Verweise, Positionen, Anzahlen, Builds, Sets und Zugangsregeln geprüft. [Datenstatistik](datenbestand.md) |
-| Build und Paket | 14 Tests. Zwei Durchläufe ergeben dieselbe ZIP, nur erlaubte Dateiarten, höchste Dateigröße, keine Zugangsdaten im ganzen Projekt. Alle Lua-Dateien mit luac 5.1 übersetzt |
+| Build und Paket | 15 Tests. Zwei Durchläufe ergeben dieselbe ZIP, nur erlaubte Dateiarten, höchste Dateigröße, keine Zugangsdaten, Heimatverzeichnisse oder privaten E-Mail-Adressen im ganzen Projekt. Alle Lua-Dateien mit luac 5.1 übersetzt |
 | CurseForge-Werkzeug | 4 Tests: nur Alpha und Beta, richtige Spielversion, Paketaufbau |
 | Texte | Jeder Text in Deutsch und Englisch, keine fehlenden Schlüssel |
-| Client-Simulation | [33 getrennte Sitzungen](../tests/client.lua), alle bestanden |
+| Client-Simulation | [47 getrennte Sitzungen](../tests/client.lua), alle bestanden |
 | Kontrast | Alle Textrollen in fünf Themes mindestens 4,5:1 |
 | Leistung | [Leistungsbericht](leistung.md), wiederholbar mit `lua5.1 tests/perf.lua` |
 | GitLab | v0.5.0 bestand in [Pipeline 682](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/682) (Hauptzweig) und [Pipeline 683](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/683) (Beta-Upload). Die ZIP ist bytegleich mit dem lokalen Build, SHA-256 `862e11ea…fc8e7c5` |
 
 Die Sitzungen decken ab:
 
+- **Störungen des Clients** (neu) · jede genutzte Funktion fehlt, schweigt, schlägt fehl, liefert falsche Typen oder geschützte Werte, danach Erholung im laufenden Betrieb
+- **Datenqualität** (neu) · Vorschläge aller Klassen auf vielen Stufen ohne unerreichbare Quellen, 216 zufällige Talentverteilungen, gewählte Rolle und PvP haben Vorrang, unbekannte getragene Gegenstände
+- **Oberfläche** (neu) · alle Seiten in beiden Sprachen und zwei Schriftgrößen: keine überlappenden Texte, keine gekürzten festen Schaltflächen, acht Auflösungen mit drei Skalierungen
+- **Update von v0.5.0-alpha** (neu) · Ein mit der alten Version erzeugter Speicherstand behält jeden Wert
+- **Leerlauf, Kampf, fehlende Datenpakete, Texteingabe** (neu) · keine Zeitgeber bei geschlossenem Fenster, Pausen und Fortsetzung
 - **Start** · Ersteinrichtung in beiden Sprachen und allen Themes, Schnelleinrichtung, Abbruch, Login im Kampf, Unterbrechung durch Kampf
 - **Update** · Übernahme eines v0.1-Speicherstands, Neuerungen genau einmal, nur neue Assistentenschritte, stille Hinweise bei kleinen Updates, neuer Charakter mit allen vier Möglichkeiten, neueres Schema nur lesend, beschädigter Speicherstand
 - **Daten** · fehlende und einzelne Datenpakete, alle Detailseiten der über 42.000 Datensätze, Rückverweise in beide Richtungen, jeder angebotene Filterwert, jede Sortierung, Questreihen ohne Schleifen
@@ -46,6 +51,8 @@ In Phase 4 wurden 15 weitere Ansichten geprüft. Eine Route empfahl einem Bergma
 
 In Phase 5 fielen durch Tests und Vorschauen auf: Rabattpreise einzelner Händler galten als Grundpreis, Kürschnerwerte wurden falsch gelesen, die Karte stolperte ohne geöffnete Zone. Alles ist behoben.
 
+In Phase 6 wurden alle Quelldateien durchgesehen, jede genutzte Funktion, jedes Ereignis und jede Vorlage gegen den Forever-UI-Export für Build 71619 abgeglichen und die Datenquellen erneut geladen. Sie sind unverändert, das Datenupdate meldete keine Abweichung. [29 behobene Fehler und offene Punkte](fehlerliste.md)
+
 ## Drei Stufen der Prüfung
 
 | Stufe | Bedeutung | Stand |
@@ -54,7 +61,7 @@ In Phase 5 fielen durch Tests und Vorschauen auf: Rabattpreise einzelner Händle
 | Simuliert | Verhalten mit einem nachgebildeten Client | Bestanden |
 | Im Spiel | Darstellung, Schutzmechanismen, echte Antworten des Clients | **Offen** |
 
-Alle offenen Prüfungen stehen im [Testplan für Phase 6](testplan-phase6.md). Jeder Punkt nennt dort, was bereits simuliert ist.
+Alle offenen Prüfungen stehen nach Wichtigkeit geordnet in der [Prüfliste](testplan-phase6.md). Jeder Punkt nennt dort, was bereits simuliert ist.
 
 ## Bekannte Einschränkungen
 

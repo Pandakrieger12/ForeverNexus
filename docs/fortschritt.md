@@ -1,6 +1,6 @@
 # Entwicklungsfortschritt
 
-[Übersicht](../README.md) · v0.5.0-alpha
+[Übersicht](../README.md) · v0.6.0-alpha
 
 | Phase | Stand |
 | --- | --- |
@@ -8,8 +8,19 @@
 | 2 · Verknüpfte Wissensdatenbank, Themes, Einrichtung | Fertig als v0.2.0-alpha |
 | 3 · Spielassistent, Talente, Ausrüstung, Guides | Fertig als v0.3.0-alpha |
 | 4 · Wirtschaft, Berufe, Charakterverwaltung | Fertig als v0.4.0-alpha |
-| 5 · Datenaktualisierung, Optimierung, Veröffentlichung | Umgesetzt und als Beta v0.5.0-alpha veröffentlicht, automatisiert geprüft. Ingame-Abnahme offen |
-| 6 · Abnahme im Spiel und Anpassungen nach Rückmeldung | Nicht begonnen. [Testplan](testplan-phase6.md) liegt bereit |
+| 5 · Datenaktualisierung, Optimierung, Veröffentlichung | Fertig als v0.5.0-alpha |
+| 6 · Qualitätsprüfung, Fehlerbehebung, Überarbeitung | Technische Prüfung fertig als v0.6.0-alpha. **Abnahme im Spiel offen**, [Prüfliste](testplan-phase6.md) liegt bereit |
+
+## Umfang der Phase 6
+
+| Bereich | Umgesetzt | Offen |
+| --- | --- | --- |
+| Projektprüfung | Alle Quelldateien, API-Abgleich mit Build 71619, Migration. [29 Fehler behoben](fehlerliste.md) | Verhalten im laufenden Client |
+| Empfehlungen | Erreichbare Quellen, unbekannte Werte, Rollen, PvP, Fraktionen | Dein Eindruck auf echten Charakteren |
+| Oberfläche | Überlappungen, gekürzte Texte, Menüs, Auflösungen | Gestaltungswünsche nach deinen Rückmeldungen |
+| Leistung | Längste Pause etwa halbiert. [Vergleich](leistung.md) | Messung im Spiel |
+| Tests | 47 simulierte Sitzungen, 34 Python-Tests | [Prüfliste](testplan-phase6.md) |
+| Veröffentlichung | Beta über CurseForge. [Plattformen](plattformen.md) | Keine stabile Version vor der Abnahme |
 
 ## Umfang der Phase 5
 
@@ -25,4 +36,4 @@
 
 ## Als Nächstes
 
-Phase 6 beginnt erst nach deinen Rückmeldungen aus dem Spiel.
+Die Prüfliste im Spiel durchgehen, beginnend mit Priorität 1. Danach folgen Korrekturen und größere Gestaltungsentscheidungen. Version 1.0 erscheint erst nach bestandener Abnahme.

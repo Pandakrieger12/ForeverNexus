@@ -1,6 +1,6 @@
 # Kompatibilität
 
-[Übersicht](../README.md) · Recherche vom 29.12.2026 · v0.5.0-alpha
+[Übersicht](../README.md) · Recherche vom 29.12.2026 · v0.6.0-alpha
 
 Forever Nexus braucht kein anderes Add-on. Fehlt eine Schnittstelle oder ändert sie sich, nutzt es den Ersatzweg. Jeder Aufruf ist abgesichert, die [Simulation](../tests/client.lua) prüft fehlende, unvollständige und fehlerhafte Schnittstellen. **Das Zusammenspiel im laufenden Spiel ist noch nicht geprüft.**
 
@@ -27,6 +27,10 @@ Forever Nexus braucht kein anderes Add-on. Fehlt eine Schnittstelle oder ändert
 | DBM, BigWigs, Details | Keine Berührungspunkte. Die Lizenzen von DBM und BigWigs erlauben keine Übernahme ihrer Daten |
 
 Einstellungen · Add-ons zeigt den Zustand jedes erkannten Add-ons: nicht installiert, installiert und nicht geladen, erkannt oder Schnittstelle verfügbar.
+
+## Funktionen des Spiels
+
+Jede genutzte Funktion, jedes Ereignis und jede Vorlage ist im Forever-UI-Export für Build 1.60.1.71619 vorhanden. `C_Map.OpenWorldMap` ist dort als eingeschränkt markiert und wird nur außerhalb des Kampfs nach einem Klick aufgerufen. Antworten, die das Spiel schützt, behandelt das Add-on als unbekannt.
 
 ## Regeln
 

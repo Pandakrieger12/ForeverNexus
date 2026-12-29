@@ -208,6 +208,13 @@ function G.worn(context)
     return out,sum
 end
 
+-- Something better than a white item is worn there, but its values are unknown. Then no gain can be named.
+function G.unsure(worn,slot)
+    local w=worn[slot]
+    if w then return w.score==nil and (N.row("i",w.id)[3] or 1)>1 end
+    return N.player.gear[slot]~=nil
+end
+
 -- Candidates -------------------------------------------------------------
 -- Items with values by planner slot. Built once, the numbers stay small.
 local index
@@ -233,6 +240,54 @@ end
 local origins={"quest","vendor","craft","world","mob","dungeon","listed","pvp","raid","later","closed","unknown"}
 G.origins=origins
 local function isRaid(id) local r=N.row("d",id) return r and r[3]==1 end
+-- "raid" or "dungeon" when a quest leads there: by its place, its targets, the things it needs or the quests before it.
+local places={}
+local function questPlace(q,depth)
+    if places[q]~=nil then return places[q] end
+    if depth>8 then return false end
+    places[q]=false
+    local rel,found=N.rel("q",q),false
+    local function add(raid) if raid then found="raid" elseif found~="raid" then found="dungeon" end end
+    local function creature(n)
+        local inside=N.rel("n",n)["in"]
+        if not inside or N.rel("n",n).pos then return end
+        local raid=true
+        for _,_,d in N.links(inside) do raid=raid and isRaid(d) end
+        return raid and "raid" or "dungeon"
+    end
+    -- The easiest place where a thing drops counts.
+    local function thing(i)
+        local item,best=N.rel("i",i),nil
+        if item.v or item.c or item.w or item.q or item.how then return end
+        -- An epic, soulbound thing nobody recorded so far: assume the harder case instead of promising an easy quest.
+        local r=N.row("i",i)
+        if r and (r[3] or 0)>=4 and r[14]==1 and not (item.b or item.d or item.l) then return "raid" end
+        for _,_,_,rest in N.links(item.b) do if not isRaid(tonumber(rest) or 0) then best="dungeon" else best=best or "raid" end end
+        for _,kind,n in N.links(item.d) do
+            local place=kind=="n" and creature(n)
+            if not place then return end
+            if place=="dungeon" then best=place else best=best or place end
+        end
+        return best
+    end
+    for _,_,d in N.links(rel["in"]) do add(isRaid(d)) end
+    for _,kind,n in N.links(rel.kill) do local place=kind=="n" and creature(n) if place then add(place=="raid") end end
+    for _,key in ipairs({"need","start"}) do
+        for _,kind,i in N.links(rel[key]) do local place=kind=="i" and thing(i) if place then add(place=="raid") end end
+    end
+    for _,_,b in N.links(rel.all) do local place=questPlace(b,depth+1) if place then add(place=="raid") end end
+    -- One of several quests before it is enough, so the easiest counts.
+    local any
+    for _,_,b in N.links(rel.any) do
+        local place=questPlace(b,depth+1)
+        if not place then any=nil break end
+        if place=="dungeon" or not any then any=place end
+    end
+    if any then add(any=="raid") end
+    places[q]=found
+    return found
+end
+function G.questPlace(q) return questPlace(q,1) end
 function G.origin(id,level)
     local rel,r,p=N.rel("i",id),N.row("i",id),N.player
     level=level or p.level or 1
@@ -244,15 +299,19 @@ function G.origin(id,level)
             local from=math.max(row[4] or 1,(row[3] or 1)-4)
             if from<=level then
                 -- Rewards of that strength belong to raid quests.
-                if (r[5] or 0)>=66 or (r[3] or 0)>=5 then return "raid",q,rest:sub(-1)=="r" end
-                if rest:sub(-1)~="r" then return "quest",q end
-                maybe=maybe or q
+                local strong=(r[5] or 0)>=66 or (r[3] or 0)>=5
+                local place=strong and "raid" or G.questPlace(q) or "quest"
+                -- The easiest quest counts, a confirmed one before a reference.
+                local weight=(place=="raid" and 4 or place=="dungeon" and 2 or 0)+(rest:sub(-1)=="r" and 1 or 0)
+                if not maybe or weight<maybe[1] then maybe={weight,place,q} end
             else early=true end
         else shut=true end
     end
-    if maybe then return "quest",maybe,true end
+    if maybe then return maybe[2],maybe[3],maybe[1]%2==1 end
     -- Some items name no required level. Then the item level tells when their source is in reach.
-    if (r[4] or 0)==0 and math.min(60,(r[5] or 1)-5)>level then return "later" end
+    -- A few name a level far below their strength.
+    local fair=math.min(60,(r[5] or 1)-5)
+    if ((r[4] or 0)==0 or r[4]+12<fair) and fair>level then return "later" end
     -- Honour and battleground marks are the price of PvP rewards.
     local listed,honor
     local side=p.side==1 and "A" or p.side==2 and "H"
@@ -286,7 +345,7 @@ local firstKey={vendor="v",craft="c",mob="d",dungeon="b",raid="b"}
 function G.sourceText(e)
     local r=N.row("i",e.id)
     local rep=(r[20] or 0)>0 and "  ·  "..N.term("faction",r[20])..": "..L("standing"..(r[21] or 0)) or ""
-    if e.quest then return L("source_q").."  ·  "..N.name("q",e.quest)..(e.reference and "  ·  "..L("reference") or "") end
+    if e.quest then return L("source_q").."  ·  "..N.name("q",e.quest)..(e.origin~="quest" and "  ·  "..L("origin_"..e.origin) or "")..(e.reference and "  ·  "..L("reference") or "")..rep end
     return (N.sourceLine(e.id,firstKey[e.origin]) or L("origin_"..e.origin))..rep
 end
 -- Content choices of the planner: which origins count
@@ -304,6 +363,8 @@ local fits = {
 function G.fits(context,key,id,r)
     local rule=fits[context.style.weapon]
     if rule and not rule(key,r) then return false end
+    -- Auto shot needs a bow, a gun or a crossbow.
+    if key=="ranged" and N.player.classID==3 and r[7]~=2 and r[7]~=3 and r[7]~=18 then return false end
     if key=="off" and r[6]==2 then
         local class,level=N.player.classID,N.player.level or 1
         if not dual[class] or dual[class]>level then return false end
@@ -332,7 +393,9 @@ function G.best(context,key,options)
     local allowed,out=G.content[options.content or "dungeon"],{}
     for n,e in ipairs(found) do
         e.origin,e.quest,e.reference=G.origin(e.id,options.level)
-        if allowed[e.origin] then
+        -- Strong pieces from a mere list or reputation belong to the raid level. Without raids they stay out.
+        local high=e.origin=="listed" and not allowed.raid and (N.row("i",e.id)[5] or 0)>=66
+        if allowed[e.origin] and not high then
             out[#out+1]=e
             if #out>=(options.count or 8) then break end
         end
@@ -376,9 +439,14 @@ function G.plan(options)
         e.upgrades={}
         -- Rings and trinkets replace the weaker of the two.
         local weakest
+        e.vague=true
         for n,w in ipairs(e.worn) do
             local v=w and w.score or 0
-            if not weakest or v<weakest then weakest,e.replace=v,s.slots[n] end
+            if G.unsure(worn,s.slots[n]) then e.unsure=true
+            else
+                e.vague=false
+                if not weakest or v<weakest then weakest,e.replace=v,s.slots[n] end
+            end
         end
         for _,b in ipairs(e.best) do
             b.gain=b.score-(weakest or 0)
@@ -403,13 +471,15 @@ function G.plan(options)
     local kept={}
     for _,b in ipairs(main.upgrades) do if b.gain>0 then kept[#kept+1]=b end end
     table.sort(kept,function(a,b) if a.gain~=b.gain then return a.gain>b.gain end return a.id<b.id end)
+    main.unsure=main.unsure or off.unsure
+    main.vague=main.unsure
     main.upgrades,main.gain=kept,kept[1] and kept[1].gain or 0
     if wornTwo then off.upgrades,off.gain,off.blocked={},0,true end
     local top=math.max(pair,big,holding)
     main.top,off.top=top,0
     main.score,off.score=holding,0
     off.joined=true
-    for _,e in pairs(plan.slots) do plan.total=plan.total+e.score plan.possible=plan.possible+e.top end
+    for _,e in pairs(plan.slots) do if not e.unsure then plan.total=plan.total+e.score plan.possible=plan.possible+e.top end end
     return plan
 end
 -- Why an upgrade of the plan is one: the differences to what it replaces
@@ -434,15 +504,20 @@ function G.request(done)
     if N.combat() or not N.enabled("ratings") then return end
     local want=signature(G.choice())
     if stamp==want then return G.current end
-    if N.busy("gear") and G.wanted==want then return end
+    if G.wanted==want and N.wait("gear") then return end
+    if G.broken==want then return end
     G.wanted=want
     N.job("gear",function() return G.plan({content=G.choice()}) end,function(plan)
         G.current,stamp=plan or nil,want
         if done then done() else N.ui.refresh() end
+    end,function()
+        -- The same request would fail again. A change of equipment, level or settings tries anew.
+        G.broken=want
+        if done then done() else N.ui.refresh() end
     end)
 end
 local previews={}
-function G.reset() stamp,previews=nil,{} end
+function G.reset() stamp,previews,G.broken=nil,{},nil end
 -- A finished quest gives its reward only once.
 N.on("QUEST_TURNED_IN",function() G.reset() end)
 -- One item against the worn one: {score, gain, slot, marks, usable}. Cheap enough for item pages and tooltips.
@@ -455,6 +530,8 @@ function G.verdict(id)
     if not values then return {marks=marks} end
     local worn=G.current and G.current.worn or G.worn(context)
     local out={marks=marks,context=context,usable=G.usable(id,r)}
+    -- Already worn, possibly in the second slot: no gain to promise.
+    for _,w in pairs(worn) do if w.id==id then out.wearing=true end end
     for _,key in ipairs(byType[r[8]]) do
         if G.fits(context,key,id,r) then
             for _,slot in ipairs(G.slot[key].slots) do
@@ -464,7 +541,10 @@ function G.verdict(id)
                 -- A two-handed weapon replaces both hands.
                 if r[8]==17 and worn[17] then old=old+(worn[17].score or 0) end
                 if key=="off" and worn[16] and N.row("i",worn[16].id)[8]==17 then old=nil end
-                if old and (not out.gain or score-old>out.gain) then out.gain,out.score,out.parts,out.slot,out.worn=score-old,score,parts,key,w and w.id end
+                if old and (G.unsure(worn,slot) or r[8]==17 and G.unsure(worn,17)) then
+                    out.unsure=true
+                    if not out.score then out.score,out.parts,out.slot=score,parts,key end
+                elseif old and (not out.gain or score-old>out.gain) then out.gain,out.score,out.parts,out.slot,out.worn=score-old,score,parts,key,w and w.id end
             end
         end
     end

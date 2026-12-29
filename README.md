@@ -1,6 +1,6 @@
 # Forever Nexus
 
-**v0.5.0-alpha · World of Warcraft: Forever 1.60.1 · Interface 16001**
+**v0.6.0-alpha · World of Warcraft: Forever 1.60.1 · Interface 16001**
 
 Persönlicher Spielassistent, Talentplaner, Ausrüstungsplaner, Berufs- und Wirtschaftshilfe, Charakterübersicht, Guides und eine verknüpfte Datenbank mit Weltkarte in einem Fenster, auf Deutsch und Englisch. Alles ist miteinander verknüpft und funktioniert ohne Internetzugriff und ohne zusätzliche Bibliotheken. Das ist eine Vorabversion: Sie ist mit einem simulierten Client automatisiert getestet, die [Abnahme im Spiel](docs/testbericht.md) steht aus.
 
@@ -8,7 +8,7 @@ Persönlicher Spielassistent, Talentplaner, Ausrüstungsplaner, Berufs- und Wirt
 
 ## Installation
 
-1. Den Client schließen und **ForeverNexus-v0.5.0-alpha.zip** entpacken. Aus dem Quellcode entsteht die ZIP erst durch den unten beschriebenen Build.
+1. Den Client schließen und **ForeverNexus-v0.6.0-alpha.zip** entpacken. Aus dem Quellcode entsteht die ZIP erst durch den unten beschriebenen Build.
 2. Alle fünf Ordner nach `World of Warcraft/_forever_/Interface/AddOns/` kopieren: `ForeverNexus`, `ForeverNexus_Data`, `ForeverNexus_World`, `ForeverNexus_Quests` und `ForeverNexus_Guides`. Eine zusätzliche Ordnerebene verhindert das Laden.
 3. Alle fünf Einträge in der Add-on-Liste aktivieren. Die Ordner müssen dieselbe Version haben, ein fremdes Paket lehnt das Add-on mit einem Hinweis ab. Beim ersten Login öffnet sich der Einrichtungsassistent. Die Schnelleinrichtung braucht zwei Klicks.
 
@@ -76,7 +76,7 @@ Der Build braucht kein Netzwerk. Nur `tools/refresh.sh` lädt [neue Quellstände
 
 - [Funktionsumfang und langfristige Ziele](docs/anforderungen.md) · [Architektur](docs/architektur.md)
 - [Quellen und Rechte](docs/datenquellen.md) · [Datenumfang und Import](docs/import.md)
-- [Testplan für Phase 6](docs/testplan-phase6.md) · [Testbericht und bekannte Grenzen](docs/testbericht.md) · [Client- und API-Prüfung](docs/client-pruefung.md)
+- [Prüfliste für die Abnahme im Spiel](docs/testplan-phase6.md) · [Behobene und offene Fehler](docs/fehlerliste.md) · [Testbericht und bekannte Grenzen](docs/testbericht.md) · [Client- und API-Prüfung](docs/client-pruefung.md)
 - [Datenstatistik](docs/datenbestand.md) · [Leistungsbericht](docs/leistung.md) · [Kompatibilität](docs/kompatibilitaet.md)
 - [Plattformen und Veröffentlichung](docs/plattformen.md) · [Fortschritt](docs/fortschritt.md) · [Changelog](CHANGELOG.md)
 

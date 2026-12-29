@@ -29,7 +29,7 @@ end
 N.fold = fold
 
 -- Unpacking --------------------------------------------------------------
--- A pack holds texts of 200 records each: {first id, last id, Lua source}. A text is compiled when one of its records
+-- A pack holds texts of 80 records each: {first id, last id, Lua source}. A text is compiled when one of its records
 -- is needed. That keeps loading short and saves the memory of everything that nobody looks at.
 local compile = loadstring or load
 local function open(db,kind,n)
@@ -82,7 +82,7 @@ local function numbers(text)
     return out
 end
 local function lazy(source,read)
-    return setmetatable({},{__index=function(t,key)
+    return setmetatable({},{source=source,__index=function(t,key)
         local text = source[key]
         if text==nil then return end
         local v = type(text)=="string" and read(text) or text
@@ -90,6 +90,19 @@ local function lazy(source,read)
         rawset(t,key,v)
         return v
     end})
+end
+-- Reads a long list in steps, for searches that spread over several frames. Nothing to do: nil.
+local function reader(lists,key)
+    local source = getmetatable(lists).source
+    if rawget(lists,key) or type(source[key])~="string" then return end
+    local out, n, more = {}, 0, source[key]:gmatch("%d+")
+    return function()
+        for _=1,2500 do
+            local id = more()
+            if not id then source[key]=nil rawset(lists,key,out) return true end
+            n=n+1 out[n]=tonumber(id)
+        end
+    end
 end
 local function prepare(db)
     if db.rows then return end
@@ -255,7 +268,7 @@ function N.term(group,id)
 end
 
 local function fallback(v,id)
-    if not v or v=="" then return "#"..tostring(id or "?") end
+    if type(v)~="string" or v=="" then return "#"..tostring(id or "?") end
     return v
 end
 local creature = {"beast","dragonkin","demon","elemental","giant","undead","humanoid","critter","mechanical"}
@@ -284,7 +297,7 @@ function N.label(key,id)
     end
     if key=="class" or key=="race" then
         local info = C_CreatureInfo and N.call(key=="class" and C_CreatureInfo.GetClassInfo or C_CreatureInfo.GetRaceInfo,id)
-        return fallback(info and (info.className or info.raceName),id)
+        return fallback(type(info)=="table" and (N.is("string",info.className) or N.is("string",info.raceName)),id)
     end
     if labels[key] then return labels[key](id) end
     return L(key.."_"..tostring(id))
@@ -455,7 +468,7 @@ function N.query(q,page,f,favorites)
         if db then
             local order = f.sort or page.sort or "name"
             if order=="name" then order = N.german() and "de" or "en" end
-            local list = db.order[kind][order] or db.order[kind].id
+            local list
             if favorites then
                 list={}
                 for token in pairs(N.char.favorites) do
@@ -465,7 +478,8 @@ function N.query(q,page,f,favorites)
                 local rows=db.rows[kind]
                 table.sort(list,function(a,b) return N.title(rows[a])<N.title(rows[b]) end)
             elseif id then list = db.rows[kind][id] and {id} or {} end
-            sources[#sources+1]={cold=not id and not favorites,kind=kind,list=list,rows=db.rows[kind],rel=db.rel[kind],limits=N.spans[kind] or empty}
+            -- Reading a sorted list takes a few milliseconds, so it waits for its turn.
+            sources[#sources+1]={cold=not list,kind=kind,list=list or {},order=order,orders=db.order[kind],rows=db.rows[kind],rel=db.rel[kind],limits=N.spans[kind] or empty}
         end
     end
     local exact, first, rest = {}, {}, {}
@@ -479,12 +493,14 @@ function N.query(q,page,f,favorites)
         local start = debugprofilestop and debugprofilestop()
         for _=1,900 do
             local s=sources[source]
-            while s and cursor>#s.list do source,cursor=source+1,1 s=sources[source] end
+            while s and not s.cold and cursor>#s.list do source,cursor=source+1,1 s=sources[source] end
             if not s then return finish() end
             if s.cold then
                 -- The first search over a kind unpacks it in small steps.
-                if not N.warm(s.kind,3) then return end
-                s.cold=nil
+                if not N.warm(s.kind,2) then return end
+                s.reader = s.reader or reader(s.orders,s.order)
+                if s.reader and not s.reader() then return end
+                s.list,s.cold = s.orders[s.order] or s.orders.id,nil
                 if start and debugprofilestop()-start>1.8 then return end
             end
             local i = s.list[f.reverse and (#s.list-cursor+1) or cursor]

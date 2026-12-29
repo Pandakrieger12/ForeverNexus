@@ -150,6 +150,13 @@ class BuildTests(unittest.TestCase):
             if path.relative_to(ROOT).parts[0] not in ('.git', 'raw', 'build', 'dist') and path.is_file():
                 self.assertIsNone(token.search(path.read_bytes()), path)
 
+    def test_no_personal_data(self):
+        """Neither home folders nor private addresses of whoever builds the release."""
+        private = re.compile(rb'/home/[a-z]\w+/|C:\\Users\\\w+|[\w.+-]+@(?:gmail|googlemail|gmx|web|outlook|hotmail|yahoo|icloud|proton\w*)\.\w+')
+        for path in ROOT.rglob('*'):
+            if path.relative_to(ROOT).parts[0] not in ('.git', 'raw', 'build', 'dist') and '__pycache__' not in path.parts and path.is_file():
+                self.assertIsNone(private.search(path.read_bytes()), path)
+
     def test_archive(self):
         path = ROOT/'dist'/f'ForeverNexus-v{VERSION}.zip'
         previous = hashlib.sha256(path.read_bytes()).digest()

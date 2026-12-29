@@ -4,6 +4,50 @@ Target: WoW Forever 1.60.1 (Interface 16001).
 
 # Changelog
 
+## 0.6.0-alpha · 2026-12-29
+
+### New features
+
+- The details page now shows the game's own spell tooltip when you point at a spell.
+- The search keeps working when a data package is missing and says that its results are incomplete.
+
+### Improvements
+
+- Gear advice names realistic sources: quest rewards from raids and dungeons no longer count as easy quests, and strong reputation items are only offered for raids.
+- Source lines prefer places your faction can use and confirmed information. Everything else is marked.
+- Searches start without a noticeable hitch: the longest pause fell to about half.
+- Long names continue on a second line and buttons stay readable at every font size.
+- Menus close with a second click or a click elsewhere.
+
+### Fixes
+
+- A quest that is only accepted no longer counts as a finished requirement.
+- Calculations that fail now say so instead of showing "calculating" forever.
+- Your own price is always saved for the item you typed it for, and typing is no longer interrupted.
+- A ring or trinket you already wear is no longer offered as an upgrade for the other slot.
+- If the values of a worn item are unknown, the gear page says so instead of rating it 0 % and promising a gain.
+- Hunters are only offered bows, crossbows and guns as ranged weapons.
+- Recipes of an unlearned profession no longer count as known.
+- Bags are recorded even if the reagent bag gives no answer.
+- Several auction pages of the same size no longer replace each other.
+- Values the game protects and damaged saved entries no longer cause errors.
+
+### Important changes
+
+- Your settings, builds, prices and characters are kept.
+- Update all five Forever Nexus folders together. Packages of another version are refused.
+
+### Known limitations
+
+- Not yet accepted on a running game client.
+- Below about level 15 few items can be rated, because simple white items have no known values.
+- Values below level 60 are an own estimate. Simulations only exist for raids at level 60.
+- About a third of all items still has no known source.
+
+### Planned next
+
+- Corrections and improvements from the check in the game and from your feedback.
+
 ## 0.5.0-alpha · 2026-12-29
 
 ### New features

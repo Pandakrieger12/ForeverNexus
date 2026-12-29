@@ -57,6 +57,9 @@ SlashCmdList.FOREVERNEXUS=function(text)
         if N.combat() then print("Forever Nexus · "..N.L("combat")) return end
         U.setup.dismiss()
         N.safe(command=="setup" and U.setup.open or U.setup.news)
+    elseif command=="help" or command=="hilfe" or command=="?" then
+        U.settings.tab="support"
+        N.safe(U.toggle,"settings")
     elseif pages[command] then N.safe(U.toggle,pages[command])
     elseif text~="" then
         N.safe(U.toggle,"search")

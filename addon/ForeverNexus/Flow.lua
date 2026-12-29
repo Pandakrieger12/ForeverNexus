@@ -149,15 +149,13 @@ function draw.link(self,e,y)
     at(b,self,e.indent or 0,y)
     local width=self.width-(e.indent or 0)
     b:SetSize(width,high)
-    b.kind,b.id,b.go=e.kind,e.id,e.go
+    b.kind,b.id,b.go,b.spell=e.kind,e.id,e.go,e.spell
     local row=e.kind and N.row(e.kind,e.id)
     local picture=e.image or N.picture(e.kind,row)
     b.shade:SetShown(e.active==true)
     b.image:SetShown(picture and true or false)
     b.glyph:SetShown(not picture)
     if picture then b.image:SetTexture(picture) else b.glyph:SetTexture(N.media..(type(e.icon)=="string" and e.icon or N.kindIcon[e.kind] or "item")) end
-    b.label:SetHeight(high)
-    b.right:SetHeight(high)
     b.label:SetText(e.text or row and N.title(row) or "#"..tostring(e.id))
     if e.kind=="i" and row then b.label:SetTextColor(T.quality(row[3],self.surface))
     else T.role(b.label,e.role or "ink") end
@@ -166,14 +164,21 @@ function draw.link(self,e,y)
     pin=e.act~=nil or pin
     b.pin.glyph:SetTexture(N.media..(e.act and e.act.icon or "pin"))
     b.pin:SetShown(pin and true or false)
-    b.pin:SetHeight(high)
     b.right:SetText(e.right or "")
     local side=e.right and math.min(width*.55,b.right:GetStringWidth()+6) or 0
     local edge=pin and 22 or 2
     b.right:SetWidth(math.max(1,side))
     b.right:ClearAllPoints()
     b.right:SetPoint("TOPRIGHT",b,"TOPRIGHT",-edge,0)
-    b.label:SetWidth(math.max(40,width-24-side-edge-6))
+    local room=math.max(40,width-24-side-edge-6)
+    -- Long names continue on a second line instead of being cut.
+    local long=b.label:GetUnboundedStringWidth()>room
+    if long then high=math.floor(N.cfg.font*2.6+5) end
+    b.label:SetWordWrap(long)
+    b.label:SetSize(room,high)
+    b.right:SetHeight(high)
+    b.pin:SetHeight(high)
+    b:SetHeight(high)
     y=y+high
     if e.note then y=paragraph(self,e.note,y,"small","muted",(e.indent or 0)+22)+3 end
     return y
@@ -293,12 +298,7 @@ function make.input(self)
         e.dirty=true
         if e.typed then e.typed(text) end
     end)
-    e:SetScript("OnEditFocusLost",function()
-        local commit,text=e.commit,e:GetText()
-        -- Redrawing hides the field and takes its focus, so the text is handed over afterwards.
-        if e.dirty and commit then N.soon("commit",0,function() N.safe(commit,text) self:refresh() end) end
-        e.dirty=nil
-    end)
+    e:SetScript("OnEditFocusLost",function() if not e.redraw then self:commit(e) end end)
     -- A finished text is only there to be copied.
     e:SetScript("OnEditFocusGained",function() if U.popup then U.popup:Hide() end if e.copy then e:HighlightText() end end)
     return e
@@ -327,6 +327,7 @@ function draw.input(self,e,y)
     if e.label then y=paragraph(self,e.label,y,"small","muted")+2 end
     if e.area then return draw.area(self,e,y) end
     local b=self:take("input")
+    b.name=(e.label or "").."\n"..tostring(e.key or "")
     at(b,self,0,y)
     b:SetSize(self.width,28)
     if b:GetText()~=(e.value or "") then b:SetText(e.value or "") end
@@ -335,14 +336,25 @@ function draw.input(self,e,y)
     return y+34
 end
 
+-- Hands a finished text over. Later, because taking it may redraw the list that is still being built.
+function Flow:commit(e)
+    local commit,text=e.commit,e:GetText()
+    if e.dirty and commit then N.soon("commit",0,function() N.safe(commit,text) self:refresh() end) end
+    e.dirty=nil
+end
 function Flow:refresh() if self.source then self:show(self.source,true) end end
 -- source: function returning entries. keep: stay at the current scroll position.
 function Flow:show(source,keep)
     self.source=source
-    local typing
+    -- Events redraw the list at any time. Whoever is typing keeps text, cursor and focus.
+    local typing,text,cursor,name
     for i=1,self.used.input or 0 do
         local b=self.pools.input[i]
-        if b.typed and b:HasFocus() then typing=b end
+        if b:HasFocus() then typing,text,cursor,name=b,b:GetText(),b:GetCursorPosition(),b.name end
+    end
+    if typing then
+        typing.redraw=true
+        typing.kept={commit=typing.commit,dirty=typing.dirty,GetText=function() return text end}
     end
     for kind,pool in pairs(self.pools) do
         for i=1,self.used[kind] or 0 do pool[i]:Hide() end
@@ -352,7 +364,19 @@ function Flow:show(source,keep)
     if not ok then N.debug(entries,true) entries={{t="text",text=L("failed")}} end
     local y=0
     for _,e in ipairs(entries) do y=draw[e.t](self,e,y) end
-    if typing and typing.typed and typing:IsShown() then typing:SetFocus() end
+    if typing then
+        if typing:IsShown() and typing.name==name then
+            if typing.commit and typing.dirty then typing:SetText(text) end
+            typing:SetFocus()
+            if not typing.copy then typing:SetCursorPosition(cursor) end
+        else
+            -- The list shows something else now, the text still belongs to the old entry.
+            typing.dirty=nil
+            typing:ClearFocus()
+            self:commit(typing.kept)
+        end
+        typing.redraw,typing.kept=nil,nil
+    end
     self.scroll:Content(y+8)
     if not keep then self.scroll:To(0) end
     self.entries=entries

@@ -55,7 +55,7 @@ local function menu()
             table.sort(names)
             if #names>0 then
                 if not any then any=true list[#list+1]={t="head",text=L("otherCharacters")} end
-                list[#list+1]={t="link",icon="npc",text=c.data.name or c.key,note=table.concat(names,", ")..(c.reach and "" or "  ·  "..L("outOfReach")),go=function() U.characters.key=c.key U.show("characters") end}
+                list[#list+1]={t="link",icon="npc",text=c.data.name or c.key,note=table.concat(names,", ")..(c.reach and "" or "  ·  "..L("outOfReach")),go=function() U.characters.select(c.key) U.show("characters") end}
             end
         end
     end

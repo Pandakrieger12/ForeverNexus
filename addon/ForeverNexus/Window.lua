@@ -97,7 +97,7 @@ end
 -- Pages ------------------------------------------------------------------
 local function labels()
     for i,b in ipairs(nav) do
-        b.label:SetText(L(b.page))
+        U.fit(b,L(b.page),36)
         U.state(b,U.page==b.page)
     end
     local y=84
@@ -243,7 +243,8 @@ function U.refresh()
     if view and view.refresh then view.refresh() end
     if B.frame:IsVisible() then
         local f=N.filters[U.page] or {}
-        if f.wearable or f.status or f.known or f.learn then B.search(nil,true) elseif B.size then B.render() end
+        if B.blocked and not N.combat() then N.retry() B.search()
+        elseif f.wearable or f.status or f.known or f.learn then B.search(nil,true) elseif B.size then B.render() end
         if B.kind then B.show(true) end
     end
 end

@@ -67,7 +67,7 @@ local function dungeons(plan)
                             if slot.worn[2]~=nil then worst=math.min(worst,slot.worn[2] and slot.worn[2].score or 0) end
                             if key=="main" and row[8]==17 then worst=plan.hands.worn end
                             local score=G.score(G.values(i),plan.context,G.slot[key].slots[1],w and w.used)
-                            if score and score>worst*1.02+.5 then
+                            if score and not slot.vague and score>worst*1.02+.5 then
                                 if entry.upgrades[#entry.upgrades]~=i then entry.upgrades[#entry.upgrades+1]=i end
                                 break
                             end
@@ -178,7 +178,7 @@ A.source("gear","ratings",nil,function(add,facts)
     local list={}
     for _,s in ipairs(G.slots) do
         local e=plan.slots[s.key]
-        if e.upgrades[1] then list[#list+1]={slot=s,e=e,best=e.upgrades[1]} end
+        if e.upgrades[1] and not e.vague then list[#list+1]={slot=s,e=e,best=e.upgrades[1]} end
     end
     -- An easy source counts more than the last point of rating.
     local ease={quest=1.3,vendor=1.3,craft=1.1,mob=.9,world=.6,dungeon=1,listed=.5,raid=.5,pvp=.5}
@@ -233,7 +233,8 @@ A.source("profession","recipes","professions",function(add)
             end
         end
     end
-    if main<2 and level()>=5 and N.enabled("guides") then
+    -- Without any answer about skills nothing can be said about missing professions.
+    if main<2 and next(N.player.skills)~=nil and level()>=5 and N.enabled("guides") then
         add{key="nojob",priority=34,icon="recipe",kind="g",id=9,title=L(main==0 and "adv_nojob" or "adv_onejob"),reason=L("adv_nojob_why")}
     end
 end)
@@ -333,7 +334,7 @@ function A.runNote(v) return string.format(L("runNote"),v.minutes,v.runs) end
 function A.gold(done)
     local at=level()
     if gold[at] then return gold[at] end
-    if N.busy("gold") or N.combat() then return end
+    if N.wait("gold") or N.combat() then return end
     N.job("gold",function() return A.loot(at,function(_,item) return item[17] or 0 end) end,function(list) gold[at]=list done() end)
 end
 
@@ -382,14 +383,17 @@ end
 -- Starts the work in the background and calls done when the list is new.
 function A.request(done)
     if N.combat() then return end
-    if N.enabled("ratings") and not G.request(function() stale=true A.request(done) end) and N.busy("gear") then A.pending=true return end
-    if not stale and A.found then return end
-    if N.busy("advisor") then return end
-    stale,A.pending=false,true
+    if N.enabled("ratings") and not G.request(function() stale=true A.request(done) end) and N.wait("gear") then A.pending=true return end
+    if not stale and (A.found or A.broken) then return end
+    if N.wait("advisor") then return end
+    stale,A.pending,A.broken=false,true,nil
     N.job("advisor",collect,function(facts)
         A.pending=nil
         A.found,A.facts=facts.found,facts
         A.arrange()
+        done()
+    end,function()
+        A.pending,A.broken=nil,true
         done()
     end)
 end

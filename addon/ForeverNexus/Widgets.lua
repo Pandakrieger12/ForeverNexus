@@ -53,6 +53,7 @@ end
 -- Items use the game's tooltip, everything else shows a short summary.
 function U.recordTip(button)
     button:SetScript("OnEnter",function(self)
+        if self.spell then N.safe(N.spellTip,self.spell,self) return end
         if not self.id then return end
         if self.kind=="i" then N.safe(N.tooltip,self,self.id) return end
         local row=N.row(self.kind,self.id)
@@ -78,11 +79,28 @@ function U.button(parent,x,y,w,h,fn,align,glyph)
     T.skin(glow,"fill","accent",nil,{alpha=.16})
     if glyph then b.glyph=U.glyph(b,(w-18)/2,(h-18)/2,18,glyph,"ink","soft") end
     b:SetScript("OnClick",function(self,button)
+        -- A second click on the same button only closes its menu.
+        U.closed=U.popup and U.popup:IsShown() and U.popup.anchor or nil
         if U.popup then U.popup:Hide() end
         if fn then N.safe(fn,self,button) end
     end)
     return b
 end
+-- Fixed buttons: a label that does not fit at large font sizes uses the small font and the padding.
+local fitted={}
+local function fit(b)
+    local label,font=b.label,T.font("body")
+    label:SetFontObject(font)
+    local tight=(label:GetUnboundedStringWidth() or 0)>b:GetWidth()-b.inset-8
+    if tight then label:SetFontObject(T.font("small")) end
+    label:SetPoint("BOTTOMRIGHT",b,"BOTTOMRIGHT",tight and -3 or -8,0)
+end
+function U.fit(b,text,inset)
+    if not fitted[b] then fitted[b]=true b.inset=inset or 8 end
+    b.label:SetText(text)
+    fit(b)
+end
+T.listeners[#T.listeners+1]=function() for b in pairs(fitted) do fit(b) end end
 function U.state(button,active,enabled)
     T.role(button.fill,active and "active" or "soft")
     if enabled~=nil then
@@ -111,6 +129,7 @@ end
 local ROWS=12
 function U.menu(anchor,values,format,choose,current)
     local p=U.popup
+    if U.closed==anchor or #values==0 then U.closed=nil return end
     if not p then
         p=CreateFrame("Frame",nil,UIParent)
         U.popup=p
@@ -141,9 +160,16 @@ function U.menu(anchor,values,format,choose,current)
             p:SetSize(250,3+math.min(ROWS,#p.values)*25+(long and 20 or 0))
         end
         p:SetScript("OnMouseWheel",function(_,d) p.page(-d*3) end)
+        -- A click anywhere else closes the menu. Its own button decides for itself.
+        p:SetScript("OnEvent",function()
+            if not p:IsMouseOver() and not (p.anchor and p.anchor:IsMouseOver()) then p:Hide() end
+        end)
+        p:SetScript("OnShow",function() pcall(p.RegisterEvent,p,"GLOBAL_MOUSE_DOWN") end)
+        p:SetScript("OnHide",function() pcall(p.UnregisterEvent,p,"GLOBAL_MOUSE_DOWN") end)
+        p:Hide()
     end
     p:SetScale(U.root and U.root:GetScale() or 1)
-    p.values,p.format,p.choose,p.start,p.current=values,format,choose,1,current
+    p.values,p.format,p.choose,p.start,p.current,p.anchor=values,format,choose,1,current,anchor
     p:ClearAllPoints()
     p:SetPoint("TOPLEFT",anchor,"BOTTOMLEFT",0,-2)
     p.page(0)

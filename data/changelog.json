@@ -1,5 +1,118 @@
 [
  {
+  "version": "0.6.0-alpha",
+  "date": "2026-12-29",
+  "kind": "major",
+  "features": [
+   [
+    "The details page now shows the game's own spell tooltip when you point at a spell.",
+    "Auf der Detailseite erscheint beim Zeigen auf einen Zauber jetzt der Spieltooltip."
+   ],
+   [
+    "The search keeps working when a data package is missing and says that its results are incomplete.",
+    "Die Suche läuft weiter, wenn ein Datenpaket fehlt, und nennt ihre Ergebnisse dann unvollständig."
+   ]
+  ],
+  "improvements": [
+   [
+    "Gear advice names realistic sources: quest rewards from raids and dungeons no longer count as easy quests, and strong reputation items are only offered for raids.",
+    "Ausrüstungsvorschläge nennen realistische Quellen: Questbelohnungen aus Raids und Dungeons gelten nicht mehr als einfache Quests, starke Rufgegenstände werden nur für Raids angeboten."
+   ],
+   [
+    "Source lines prefer places your faction can use and confirmed information. Everything else is marked.",
+    "Quellenangaben bevorzugen Orte deiner Fraktion und bestätigte Angaben. Alles andere ist gekennzeichnet."
+   ],
+   [
+    "Searches start without a noticeable hitch: the longest pause fell to about half.",
+    "Suchen starten ohne spürbaren Ruckler: Die längste Pause hat sich etwa halbiert."
+   ],
+   [
+    "Long names continue on a second line and buttons stay readable at every font size.",
+    "Lange Namen laufen in einer zweiten Zeile weiter, Schaltflächen bleiben in jeder Schriftgröße lesbar."
+   ],
+   [
+    "Menus close with a second click or a click elsewhere.",
+    "Menüs schließen sich mit einem zweiten Klick oder einem Klick daneben."
+   ]
+  ],
+  "fixes": [
+   [
+    "A quest that is only accepted no longer counts as a finished requirement.",
+    "Eine nur angenommene Quest gilt nicht mehr als erfüllte Voraussetzung."
+   ],
+   [
+    "Calculations that fail now say so instead of showing \"calculating\" forever.",
+    "Fehlgeschlagene Berechnungen werden gemeldet, statt endlos \"Wird berechnet\" anzuzeigen."
+   ],
+   [
+    "Your own price is always saved for the item you typed it for, and typing is no longer interrupted.",
+    "Ein eigener Preis landet immer bei dem Gegenstand, für den du ihn eingibst, und die Eingabe wird nicht mehr unterbrochen."
+   ],
+   [
+    "A ring or trinket you already wear is no longer offered as an upgrade for the other slot.",
+    "Ein bereits getragener Ring oder Schmuck wird nicht mehr als Verbesserung für den anderen Platz angeboten."
+   ],
+   [
+    "If the values of a worn item are unknown, the gear page says so instead of rating it 0 % and promising a gain.",
+    "Sind die Werte eines angelegten Gegenstands unbekannt, sagt die Ausrüstungsseite das, statt ihn mit 0 % zu bewerten und einen Gewinn zu versprechen."
+   ],
+   [
+    "Hunters are only offered bows, crossbows and guns as ranged weapons.",
+    "Jäger bekommen als Distanzwaffe nur noch Bögen, Armbrüste und Schusswaffen vorgeschlagen."
+   ],
+   [
+    "Recipes of an unlearned profession no longer count as known.",
+    "Rezepte eines verlernten Berufs gelten nicht mehr als bekannt."
+   ],
+   [
+    "Bags are recorded even if the reagent bag gives no answer.",
+    "Taschen werden auch dann erfasst, wenn die Reagenzientasche keine Antwort liefert."
+   ],
+   [
+    "Several auction pages of the same size no longer replace each other.",
+    "Mehrere gleich große Auktionsseiten überschreiben sich nicht mehr gegenseitig."
+   ],
+   [
+    "Values the game protects and damaged saved entries no longer cause errors.",
+    "Vom Spiel geschützte Werte und beschädigte gespeicherte Einträge lösen keine Fehler mehr aus."
+   ]
+  ],
+  "important": [
+   [
+    "Your settings, builds, prices and characters are kept.",
+    "Deine Einstellungen, Builds, Preise und Charaktere bleiben erhalten."
+   ],
+   [
+    "Update all five Forever Nexus folders together. Packages of another version are refused.",
+    "Aktualisiere alle fünf Ordner von Forever Nexus gemeinsam. Pakete einer anderen Version werden abgelehnt."
+   ]
+  ],
+  "limitations": [
+   [
+    "Not yet accepted on a running game client.",
+    "Noch nicht auf einem laufenden Spielclient abgenommen."
+   ],
+   [
+    "Below about level 15 few items can be rated, because simple white items have no known values.",
+    "Unter etwa Stufe 15 lassen sich nur wenige Gegenstände bewerten, weil zu einfachen weißen Gegenständen keine Werte bekannt sind."
+   ],
+   [
+    "Values below level 60 are an own estimate. Simulations only exist for raids at level 60.",
+    "Gewichtungen unter Stufe 60 sind eine eigene Schätzung. Simulationen gibt es nur für Raids auf Stufe 60."
+   ],
+   [
+    "About a third of all items still has no known source.",
+    "Bei etwa einem Drittel der Gegenstände ist noch keine Quelle bekannt."
+   ]
+  ],
+  "upcoming": [
+   [
+    "Corrections and improvements from the check in the game and from your feedback.",
+    "Korrekturen und Verbesserungen nach der Prüfung im Spiel und deinen Rückmeldungen."
+   ]
+  ]
+ },
+ {
   "version": "0.5.0-alpha",
   "date": "2026-12-29",
   "kind": "major",

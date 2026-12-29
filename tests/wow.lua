@@ -25,6 +25,7 @@ function region:SetShown(v) assert(type(v)=="boolean","SetShown needs a boolean"
 function region:IsShown() return self.shown end
 function region:IsVisible() return self.shown and (not self.parent or self.parent:IsVisible()) end
 function region:SetAlpha(v) assert(type(v)=="number") self.alpha=v end
+function region:IsMouseOver() return W.over==self end
 function region:GetParent() return self.parent end
 function region:fire(key,...) if self.scripts and self.scripts[key] then self.scripts[key](self,...) end end
 local fx={LEFT=0,TOPLEFT=0,BOTTOMLEFT=0,CENTER=.5,TOP=.5,BOTTOM=.5,RIGHT=1,TOPRIGHT=1,BOTTOMRIGHT=1}
@@ -122,6 +123,7 @@ function frame:SetScript(k,fn) assert(fn==nil or type(fn)=="function") self.scri
 function frame:GetScript(k) return self.scripts[k] end
 function frame:HookScript(k,fn) local old=self.scripts[k] self.scripts[k]=function(...) if old then old(...) end fn(...) end end
 function frame:RegisterEvent(k) self.events[k]=true end
+function frame:UnregisterEvent(k) self.events[k]=nil end
 function frame:SetScale(v) self.scale=v end
 function frame:GetScale() return self.scale or 1 end
 function frame:GetEffectiveScale() return self.scale or 1 end
@@ -140,6 +142,8 @@ function edit:ClearFocus() if W.focus==self then W.focus=nil self:fire("OnEditFo
 function edit:Hide() region.Hide(self) self:ClearFocus() end
 function edit:SetText(v) self.text=v self:fire("OnTextChanged",false) end
 function edit:GetText() return self.text or "" end
+function edit:GetCursorPosition() return self.cursor or #(self.text or "") end
+function edit:SetCursorPosition(v) assert(type(v)=="number") self.cursor=v end
 function edit:Type(v) self:SetFocus() self.text=v self:fire("OnTextChanged",true) end
 local scroll=class(frame)
 function scroll:SetScrollChild(v) self.child=v v.scrollOwner=self end
@@ -207,6 +211,7 @@ function W.tick(dt)
     for i=1,#W.frames do local f=W.frames[i] if f.scripts and f.scripts.OnUpdate and f:IsVisible() then f:fire("OnUpdate",dt or .2) end end
 end
 W.root=(os.getenv("ADDONS") or "build/AddOns").."/"
+W.version=io.open(W.root.."ForeverNexus/ForeverNexus.toc"):read("*a"):match("## Version: (%S+)")
 function W.load(folder,ns)
     local dir=W.root..folder.."/"
     local function run(file) assert(loadfile(dir..file))(folder,ns) end
@@ -228,7 +233,7 @@ C_AddOns={LoadAddOn=function(f)
         if not W.loaded[f] then W.loaded[f]=true W.load(f,{}) end
         return true
     end,
-    GetAddOnMetadata=function(f,key) return key=="Version" and (W.versions and W.versions[f] or W.installed[f] and "0.5.0-alpha") or nil end,
+    GetAddOnMetadata=function(f,key) return key=="Version" and (W.versions and W.versions[f] or W.installed[f] and W.version) or nil end,
     IsAddOnLoaded=function(f) return W.loaded[f]==true end,DoesAddOnExist=function(f) return W.installed[f]==true end}
 -- Character
 W.unit={name="Test",realm="Realm",class={"Krieger","WARRIOR",1},race={"Mensch","Human",1},faction="Alliance",level=60}

@@ -119,6 +119,9 @@ function S.defaults()
     T.apply()
     U.place()
     U.placeMini()
+    N.economy.changed()
+    N.gear.reset()
+    N.map.refresh()
 end
 -- Characters whose own settings can be copied.
 function S.sources()
@@ -240,7 +243,7 @@ function S.support()
     if S.told then list[#list+1]={t="text",text=S.told,role="accent"} S.told=nil end
     list[#list+1]={t="head",text=L("versions")}
     list[#list+1]={t="field",label="Forever Nexus",value=N.version}
-    list[#list+1]={t="field",label=L("client"),value=(version or "?").." ("..(build or "?")..", "..(interface or "?")..")"}
+    list[#list+1]={t="field",label=L("client"),value=string.format("%s (%s, %s)",tostring(version or "?"),tostring(build or "?"),tostring(interface or "?"))}
     local db=N.database or N.pack("i") and N.database
     list[#list+1]={t="field",label=L("homeData"),value=db and (db.version or "?") or L("missing")}
     if db then list[#list+1]={t="text",text="ForeverDB (Fatedfr) "..db.date.."  ·  WowAddons Community "..db.pack,role="muted",font="small"} end
@@ -265,7 +268,7 @@ function S.support()
     else
         for i=1,math.min(5,#errors) do
             local e=errors[i]
-            list[#list+1]={t="text",text=e.n.." ×  "..(date and date("%d.%m. %H:%M",e.at) or "").."  ·  "..e.version.."\n"..e.text,role="muted",font="small"}
+            list[#list+1]={t="text",text=e.n.." ×  "..(date and e.at>0 and date("%d.%m. %H:%M",e.at) or "?").."  ·  "..e.version.."\n"..e.text,role="muted",font="small"}
         end
         list[#list+1]={t="buttons",list={{label=L("errorForget"),run=P.forget}}}
     end
@@ -283,9 +286,12 @@ function S.support()
 end
 
 function S.show(tab)
-    if tab then S.tab=tab end
+    if tab then
+        if tab~=S.tab then S.sure,S.told=nil,nil end
+        S.tab=tab
+    end
     for _,b in ipairs(S.buttons) do
-        b.label:SetText(L("tab_"..b.key))
+        U.fit(b,L("tab_"..b.key))
         U.state(b,b.key==S.tab)
     end
     S.flow:show(function() return S[S.tab]() end,tab==nil)

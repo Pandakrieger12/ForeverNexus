@@ -429,7 +429,7 @@ end
 
 -- Recommendations --------------------------------------------------------
 local function text(key,...) return string.format(L(key),...) end
-local function page(name,key) return function() local v=N.ui.views[name] v.key=key or v.key N.ui.show(name) end end
+local function page(name,key) return function() local v=N.ui.views[name] v.key=key or v.key if v.text then v.text="" end N.ui.show(name) end end
 A.source("queue","crafting","professions",function(add)
     for _,e in ipairs(C.queue()) do
         local n = math.min(e.n,C.possible(e.r))
@@ -447,7 +447,8 @@ A.source("twinks","characters",nil,function(add)
     for _,e in ipairs(N.enabled("crafting") and C.plan().lines or {}) do
         if e.away>0 then
             local c = K.count(e.id)
-            local who = c.vault>0 and L("place_vault") or c.others[1] and c.others[1].name
+            local who = c.vault>0 and L("place_vault")
+            for _,o in ipairs(c.others) do who = who or o.reach and o.name end
             if who then add{key="fetch"..e.id,priority=46,kind="i",id=e.id,title=text("adv_fetch",e.away,N.name("i",e.id)),reason=text("adv_fetch_why",who),go=page("crafting","queue")} end
             break
         end

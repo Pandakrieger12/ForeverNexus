@@ -33,7 +33,7 @@ local function advice()
     local list={{t="title",text=L("adviceTitle")}}
     if N.combat() then list[2]={t="text",text=L("combat"),role="muted"} return list end
     local entries=A.list
-    if not entries then list[2]={t="text",text=L("working"),role="muted"} return list end
+    if not entries then list[2]={t="text",text=L(A.broken and "failed" or "working"),role="muted"} return list end
     list[2]={t="text",text=L(#entries>0 and "adviceNote" or "adviceEmpty"),role="muted",font="small",after=8}
     for n,e in ipairs(entries) do
         if n>14 then break end

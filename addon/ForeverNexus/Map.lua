@@ -92,7 +92,8 @@ local function pins(layer,ui)
             end
         end
     end
-    page[layer.key]=list
+    -- A package that could not be loaded in combat must not leave an empty layer behind.
+    if N.loaded("z") and N.loaded(layer.kind) then page[layer.key]=list end
     return list
 end
 -- Plain list of {x, y, kind, id, icon, color, seen}. Kept apart from the frames so tests can check it.

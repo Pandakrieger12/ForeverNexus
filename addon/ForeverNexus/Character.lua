@@ -1,5 +1,7 @@
 local _, N = ...
 local call = N.call
+local function number(v) return N.is("number",v) end
+local function text(v) return N.is("string",v) end
 N.player = {gear={}, skills={}, stats={}, professions={}}
 N.slots = {
     [1]={1},[2]={2},[3]={3},[4]={4},[5]={5},[6]={6},[7]={7},[8]={8},[9]={9},[10]={10},
@@ -11,32 +13,35 @@ function N.character()
     if N.combat() then return end
     local p = {gear={},skills={},caps={},stats={},professions={}}
     p.name, p.realm = N.fullName(), N.world()
-    p.faction, p.level = call(UnitFactionGroup,"player"), call(UnitLevel,"player")
+    p.faction, p.level = text((call(UnitFactionGroup,"player"))), number((call(UnitLevel,"player")))
     p.side = p.faction=="Alliance" and 1 or p.faction=="Horde" and 2 or nil
     p.class, p.token, p.classID = call(UnitClass,"player")
     p.race, p.raceToken, p.raceID = call(UnitRace,"player")
+    p.class, p.token, p.classID = text(p.class), text(p.token), number(p.classID)
+    p.race, p.raceToken, p.raceID = text(p.race), text(p.raceToken), number(p.raceID)
     for slot=1,19 do
-        p.gear[slot] = call(GetInventoryItemLink,"player",slot) or call(GetInventoryItemID,"player",slot)
+        p.gear[slot] = text((call(GetInventoryItemLink,"player",slot))) or number((call(GetInventoryItemID,"player",slot)))
     end
     for i=1,5 do
         local _, value = call(UnitStat,"player",i)
-        if not N.secret(value) and type(value)=="number" then p.stats[i]=value end
+        p.stats[i] = number(value)
     end
     local _,armor = call(UnitArmor,"player")
-    if not N.secret(armor) and type(armor)=="number" then p.armor=armor end
+    p.armor = number(armor)
     if C_SkillInfo then
-        for i=1,call(C_SkillInfo.GetNumSkillLines) or 0 do
-            local line=call(C_SkillInfo.GetSkillLineInfo,i)
-            if line and not line.isHeader and line.skillID then p.skills[line.skillID]=line.rank end
+        for i=1,math.min(500,number((call(C_SkillInfo.GetNumSkillLines))) or 0) do
+            local line = N.is("table",(call(C_SkillInfo.GetSkillLineInfo,i)))
+            local id = line and not N.is("boolean",line.isHeader) and number(line.skillID)
+            if id then p.skills[id]=number(line.rank) end
         end
     end
     local prof = {call(GetProfessions)}
     for i=1,6 do
         if prof[i] then
             local title,_,rank,cap,_,_,line = call(GetProfessionInfo,prof[i])
-            if title then
-                table.insert(p.professions,title.." "..(rank or "?"))
-                if line then p.skills[line],p.caps[line] = rank,cap end
+            if text(title) then
+                table.insert(p.professions,title.." "..(number(rank) or "?"))
+                if number(line) then p.skills[line],p.caps[line] = number(rank),number(cap) end
             end
         end
     end

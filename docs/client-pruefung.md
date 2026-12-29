@@ -4,7 +4,7 @@
 
 ## Gewählte Zielversion
 
-Die Alpha verwendet Interface 16001 für Forever 1.60.1. Alle genutzten Funktionen wurden in der API-Referenz für Build 71619 und im [Forever-UI-Export](https://github.com/Gethe/wow-ui-source/tree/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns) nachgeschlagen. Das belegt ihre Existenz, nicht ihr Verhalten im laufenden Spiel.
+Die Alpha verwendet Interface 16001 für Forever 1.60.1. Alle genutzten Funktionen, Ereignisse und Vorlagen wurden zuletzt für v0.6.0-alpha in der API-Referenz für Build 71619 und im [Forever-UI-Export](https://github.com/Gethe/wow-ui-source/tree/2b3f09328bec9bc7ccc08aa3a15090d0307d86ac/Interface/AddOns) nachgeschlagen. Das belegt ihre Existenz, nicht ihr Verhalten im laufenden Spiel.
 
 | Bereich | Genutzte Schnittstelle | Ersatz bei Ausfall |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Die Alpha verwendet Interface 16001 für Forever 1.60.1. Alle genutzten Funktion
 | Datenabschnitte | `loadstring` | Ohne diese Funktion keine Daten, Hinweis auf der Seite |
 | Design | `CreateFont`, `BackdropTemplate`, `NineSliceUtil`, Atlas `QuestBG-Parchment` | Einfacher Rahmen, Papierfarbe |
 
-Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md), die Abnahme im Spiel der [Testplan für Phase 6](testplan-phase6.md).
+Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md), die Abnahme im Spiel die [Prüfliste](testplan-phase6.md).
 
 ## Was bereits bekannt ist
 
@@ -54,7 +54,7 @@ Die ersten vier Prüfungen beeinflussen bereits das Grundsystem. Weitere Bereich
 
 ## Richtlinien und Grenzen
 
-Die [Blizzard-Richtlinie für UI-Add-ons](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642) verlangt unter anderem kostenlose Bereitstellung, einsehbaren Code und Rücksicht auf die Spielleistung. Sie schließt Werbung und Spendenaufrufe im Add-on aus. Vor der Veröffentlichung den aktuellen Stand erneut prüfen.
+Die [Blizzard-Richtlinie für UI-Add-ons](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642) verlangt unter anderem kostenlose Bereitstellung, einsehbaren Code und Rücksicht auf die Spielleistung. Sie schließt Werbung und Spendenaufrufe im Add-on aus. Geprüft für v0.6.0-alpha: kostenlos, offener und lesbarer Code, keine Werbung oder Spendenaufrufe, keine automatischen Spielhandlungen, keine Umgehung von Sperren.
 
 **Entscheidung seit v0.3.0 · keine automatische Talentvergabe.** Der UI-Export enthält Funktionen zum Kaufen und Übernehmen von Talenten. Ob Add-ons sie in Forever ohne Sperre aufrufen dürfen und ob das den Richtlinien entspricht, ist nicht nachgewiesen. Das Add-on ruft deshalb keine davon auf.
 

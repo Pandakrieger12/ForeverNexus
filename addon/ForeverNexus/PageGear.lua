@@ -74,7 +74,7 @@ local function slots()
             local r=id and N.row("i",id)
             if r then names[#names+1]=N.title(r) image=image or N.picture("i",r) end
         end
-        local right=e and (e.joined and "" or percent(e.score,e.top)) or ""
+        local right=e and (e.joined and "" or e.unsure and L("unknown") or percent(e.score,e.top)) or ""
         entry(s.key,L("slot_"..s.key),right,"item",image,#names>0 and table.concat(names,", ") or L("slotEmpty"))
     end
     return list
@@ -148,7 +148,7 @@ local function slot()
         list[#list+1]={t="choice",label=L("gearLevel"),options=options,value=P.level or 0,set=function(v) P.level=v>0 and v or nil end}
     end
     if not plan then
-        list[#list+1]={t="text",text=L(N.combat() and "combat" or "working"),role="muted"}
+        list[#list+1]={t="text",text=L(N.combat() and "combat" or G.broken and "failed" or "working"),role="muted"}
         return list
     end
     if P.level and P.level>(N.player.level or 1) then
@@ -181,9 +181,10 @@ local function slot()
     end
     list[#list+1]={t="head",text=L("upgrades")}
     if #e.upgrades==0 then list[#list+1]={t="text",text=L(#e.best>0 and "gearBest" or "gearNothing"),role="muted"} end
+    if e.vague and #e.upgrades>0 then list[#list+1]={t="text",text=L("gearVague"),role="accent",font="small"} end
     for i,b in ipairs(e.upgrades) do
         if i>8 then break end
-        upgrade(list,b,"+"..number(b.gain),i<=4 and G.reason(plan,key,b) or nil)
+        upgrade(list,b,e.vague and number(b.score) or "+"..number(b.gain),i<=4 and not e.vague and G.reason(plan,key,b) or nil)
         if b.pair then list[#list+1]={t="text",text=L("withOff"),role="muted",font="small",indent=22} end
     end
     list[#list+1]={t="buttons",refresh=false,list={{label=L("gearAll"),run=function()

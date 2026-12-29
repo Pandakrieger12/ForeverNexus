@@ -69,7 +69,7 @@ end
 
 local function builder(ctx)
     local out={}
-    local add={out=out}
+    local add={out=out,ctx=ctx}
     function add.text(text,role,font) if text and text~="" then out[#out+1]={t="text",text=text,role=role,font=font} end end
     function add.head(text) out[#out+1]={t="head",text=text} end
     function add.field(key,value) if value~=nil and value~="" then out[#out+1]={t="field",label=L(key),value=value} end end
@@ -93,7 +93,7 @@ local function builder(ctx)
         end
     end
     function add.spell(spell,right,note)
-        out[#out+1]={t="link",icon="star",text=N.term("spell",spell),right=right,note=note,go=function() N.spellTip(spell) end}
+        out[#out+1]={t="link",icon="star",text=N.term("spell",spell),right=right,note=note,spell=spell,go=function() N.spellTip(spell) end}
     end
     function add.links(key,title,text,right)
         local rows={}
@@ -141,7 +141,7 @@ local function vendorRight(cell,item)
         local currency=code:match("^c(%d+)")
         if currency then
             local info=call(C_CurrencyInfo and C_CurrencyInfo.GetCurrencyInfo,tonumber(currency))
-            out[#out+1]=n.." "..(type(info)=="table" and info.name or L("currency").." #"..currency)
+            out[#out+1]=n.." "..(N.is("table",info) and N.is("string",info.name) or L("currency").." #"..currency)
         else out[#out+1]=n.." × "..N.name("i",tonumber(code)) end
     end
     return #out>0 and table.concat(out," + ") or L("priceUnknown")
@@ -169,10 +169,10 @@ end
 local function clientLines(id)
     if not C_TooltipInfo or N.combat() then return end
     local data=call(C_TooltipInfo.GetItemByID,id)
-    if not data or N.secret(data.lines) or type(data.lines)~="table" then return end
+    if type(data)~="table" or N.secret(data.lines) or type(data.lines)~="table" then return end
     local lines={}
     for _,line in ipairs(data.lines) do
-        if not N.secret(line) and not N.secret(line.type) and
+        if N.is("table",line) and not N.secret(line.type) and
             (line.type==0 or line.type==43 or line.type==44 or line.type==45 or line.type==46) then
             local a,b=line.leftText,line.rightText
             if not N.secret(a) and type(a)=="string" and a~="" then
@@ -211,9 +211,13 @@ N.describe=describe
 function describe.i(add,id,r,rel)
     local api=C_Item or {}
     local name,link,quality,ilvl,level,kind,sub,_,_,_,sell,_,_,binding,_,set = call(api.GetItemInfo,id)
+    local function number(v) return N.is("number",v) end
+    local function word(v) return N.is("string",v) end
+    name,link,kind,sub = word(name),word(link),word(kind),word(sub)
+    quality,ilvl,level,sell,binding,set = number(quality),number(ilvl),number(level),number(sell),number(binding),number(set)
     N.currentLink=link
     add.text("#"..id.."   ·   "..N.label("quality",quality or r[3]).."   ·   "..L("ilvl").." "..(ilvl or r[5] or "?"),"muted")
-    add.text((kind or N.label("type",r[6])).."  ·  "..(sub or call(api.GetItemSubClassInfo,r[6],r[7]) or "#"..tostring(r[7]))..(r[8] and r[8]>0 and "  ·  "..N.label("slot",r[8]) or ""))
+    add.text((kind or N.label("type",r[6])).."  ·  "..(sub or word((call(api.GetItemSubClassInfo,r[6],r[7]))) or "#"..tostring(r[7]))..(r[8] and r[8]>0 and "  ·  "..N.label("slot",r[8]) or ""))
     if name and name~=N.title(r) then add.field("cache",name) end
     if not link then add.text(L("waiting"),"muted","small") end
     local b=binding or r[14]
@@ -245,8 +249,8 @@ function describe.i(add,id,r,rel)
             if worn then
                 any=true
                 local title,oldLink,_,oldLevel=call(api.GetItemInfo,worn)
-                add.field("equipped",title or tostring(worn))
-                if oldLevel and (ilvl or r[5]) then add.field("ilvl",string.format("%+d",(ilvl or r[5])-oldLevel)) end
+                add.field("equipped",word(title) or tostring(worn))
+                if number(oldLevel) and (ilvl or r[5]) then add.field("ilvl",string.format("%+d",(ilvl or r[5])-oldLevel)) end
                 local old=stats(oldLink)
                 if old and current then add.text(statList(current,old)) end
             end
@@ -418,10 +422,12 @@ function describe.market(add,id)
     end
     local source=N.craft.source(id)
     if source then add.link("o",source.o,L("skill").." "..(source.skill or "?"),nil,{text=L("way_gather")..":  "..N.name("o",source.o)}) end
-    add.out[#add.out+1]={t="input",label=L("ownPrice"),value=own and N.money(own) or "",commit=function(text)
+    add.out[#add.out+1]={t="input",label=L("ownPrice"),value=own and N.money(own) or "",key=id,commit=function(text)
         local v=E.parse(text)
-        if v or text=="" then E.setOwn(id,v) end
+        add.ctx.wrong=not v and text:find("%S") and text or nil
+        if not add.ctx.wrong then E.setOwn(id,v) end
     end}
+    if add.ctx.wrong then add.text(string.format(L("priceWrong"),add.ctx.wrong),"accent","small") end
     local buttons={}
     if N.enabled("crafting") then
         local need=E.book().need[id] or 0
@@ -452,7 +458,7 @@ function describe.rating(add,id)
     add.head(L("ratingTitle"))
     if v.score then
         add.field("ratingFor",v.context.build.name.."  ·  "..L("purpose_"..v.context.purpose)..", "..L("level").." "..v.context.level)
-        add.field("ratingScore",string.format("%.1f",v.score).."   ("..L("slot_"..v.slot)..", "..string.format(L("ratingGain"),v.gain)..")")
+        add.field("ratingScore",string.format("%.1f",v.score).."   ("..L("slot_"..v.slot)..", "..(v.wearing and L("equipped") or v.gain and string.format(L("ratingGain"),v.gain) or L("wornVague"))..")")
         if v.parts[1] then add.text(N.ui.explainStats(v.parts),"muted","small") end
         if not v.usable then add.text(L("ratingUnusable"),"accent","small") end
     else add.text(L(v.context and "ratingUnfit" or "noValues"),"muted","small") end
@@ -831,22 +837,36 @@ function N.link()
     local insert = ChatFrameUtil and ChatFrameUtil.InsertLink or ChatEdit_InsertLink
     if not N.currentLink or not call(insert,N.currentLink) then print("Forever Nexus · "..L("chat")) end
 end
-function N.spellTip(id)
-    GameTooltip:SetOwner(UIParent,"ANCHOR_CURSOR")
+function N.spellTip(id,owner)
+    GameTooltip:SetOwner(owner or UIParent,owner and "ANCHOR_RIGHT" or "ANCHOR_CURSOR")
     if not call(GameTooltip.SetSpellByID,GameTooltip,id) then GameTooltip:SetText(N.term("spell",id)) end
     GameTooltip:Show()
 end
 -- First known source as a single line. first: relation to prefer
 function N.sourceLine(id,first)
     local rel=N.rel("i",id)
+    local side=N.player.side
     for _,key in ipairs({first or "d","d","skin","v","b","q","c"}) do
-        local _,kind,i,rest=N.links(rel[key])()
+        -- The first entry this character can use counts. Unconfirmed ones and the other faction only stand in.
+        local kind,i,rest,mark,best
+        for _,k,n,r in N.links(rel[key]) do
+            local cell,row,other=N.cells(r),(key=="v" or key=="q") and N.peek(k,n),nil
+            if row and side and key=="v" and row[9] and not row[9]:find(side==1 and "A" or "H",1,true) then other=side==1 and 2 or 1
+            elseif row and side and key=="q" and row[5] and row[5]~=side then other=row[5] end
+            local reference=key=="v" and cell[6]=="r" or key=="q" and cell[3]=="r"
+            local weight=(other and 2 or 0)+(reference and 1 or 0)
+            if not best or weight<best then
+                best,kind,i,rest=weight,k,n,r
+                mark=(other and "  ·  "..N.label("side",other) or "")..(reference and "  ·  "..L("reference") or "")
+                if weight==0 then break end
+            end
+        end
         if kind then
             local name=N.peek(kind,i)
             local text=L("source_"..key)..(name and "  ·  "..N.title(name) or "")
             if key=="d" then text=text.."  ·  "..lootNote(N.cells(rest),N.peek("i",id),rel) end
             local n=N.count(rel[key])
-            return text..(n>1 and "  (+"..(n-1)..")" or "")
+            return text..mark..(n>1 and "  (+"..(n-1)..")" or "")
         end
     end
     for _,kind,i in N.links(rel.l) do

@@ -1,8 +1,8 @@
-# Testplan für Phase 6
+# Prüfliste für die Abnahme im Spiel
 
-[Übersicht](../README.md) · Vorbereitung vom 29.12.2026 · Gilt für v0.5.0-alpha
+[Übersicht](../README.md) · 29.12.2026 · Gilt für v0.6.0-alpha
 
-**Noch kein Punkt dieses Plans ist im Spiel geprüft.** Bisher gibt es zwei Nachweisarten, die dritte kommt mit Phase 6:
+**Noch kein Punkt dieses Plans ist im Spiel geprüft.** Bisher gibt es zwei Nachweisarten, die dritte trägst du ein:
 
 | Kürzel | Bedeutung |
 | --- | --- |
@@ -19,7 +19,17 @@
 4. Ergebnis je Zeile eintragen: **ok**, **Fehler** oder **eingeschränkt**. Bei Fehlern den Diagnosebericht kopieren und als [Issue](https://github.com/Pandakrieger12/ForeverNexus/issues) mit der Nummer der Zeile melden.
 5. Nach einem Spielpatch die Zeilen mit **S** oder **–** wiederholen.
 
-**Reihenfolge, falls die Zeit knapp ist:** 1.1, 2.1, 3.1, 5.1, 6.1, 7.1, 9.1, 10.1, 11.1, 13.1. Diese Zeilen treffen die größten Annahmen über den Client.
+## Reihenfolge nach Wichtigkeit
+
+| Priorität | Zeilen | Warum | Dauer etwa |
+| --- | --- | --- | ---: |
+| **1 · Zuerst** | 1.1, 1.3, 1.8, 5.1, 5.4, 11.1, 13.1, 13.2 | Startet das Add-on, bleiben Daten erhalten, sperrt das Spiel etwas? Ein Fehler hier blockiert alles Weitere | 30 min |
+| **2 · Kernfunktionen** | 2.1, 2.2, 3.1, 3.8, 4.1, 6.1, 6.4, 7.1, 7.8, 9.1, 10.1, 11.2, 14.1 | Diese Zeilen treffen die größten Annahmen über Antworten des Clients | 90 min |
+| **3 · Datenqualität** | 3.2 bis 3.4, 4.2, 4.5, 5.2, 7.3, 7.5, 9.2, 10.4 | Stichproben, ob Angaben in Forever stimmen | nebenbei beim Spielen |
+| **4 · Zusammenspiel** | 12.1 bis 12.8, 13.4, 13.6 | Nur mit installierten Add-ons | 45 min |
+| **5 · Rest** | alle übrigen | Randfälle und persönliche Eindrücke | nebenbei |
+
+Die Zeiten sind grobe Schätzungen.
 
 Hilfreich sind drei Charaktere: einer unter Stufe 20, einer um Stufe 40 mit Beruf und einer auf Stufe 60, dazu einer der Gegenfraktion.
 
@@ -28,11 +38,11 @@ Hilfreich sind drei Charaktere: einer unter Stufe 20, einer um Stufe 40 mit Beru
 | Nr. | Handlung | Erwartet | Bisher | Ergebnis |
 | --- | --- | --- | :-: | --- |
 | 1.1 | ZIP entpacken, alle fünf Ordner aktivieren, anmelden | Keine Fehlermeldung, der Einrichtungsassistent öffnet sich nach etwa zwei Sekunden | S | |
-| 1.2 | Über die CurseForge-App mit Kanal Beta installieren | Fünf Ordner in `Interface/AddOns`, Version 0.5.0-alpha | – | |
+| 1.2 | Über die CurseForge-App mit Kanal Beta installieren | Fünf Ordner in `Interface/AddOns`, Version 0.6.0-alpha | – | |
 | 1.3 | Mit gespeichertem Stand einer früheren Version aktualisieren | Einstellungen, Favoriten, Wunschliste, Builds und Bestände bleiben. Die Neuerungen erscheinen einmal | S | |
 | 1.4 | Nach dem Update `/fn charaktere` öffnen | Der Charakter steht mit Vor- und Nachname da, nicht doppelt. Alte Bestände sind noch da | S | |
 | 1.5 | Einen Datenordner in der Add-on-Liste ausschalten, zugehörige Seite öffnen | Verständlicher Hinweis, keine Lua-Fehler, übrige Seiten arbeiten | S | |
-| 1.6 | Einen Datenordner aus v0.4.0 dazwischenmischen | Hinweis auf eine andere Version. Einstellungen · Hilfe zeigt sie | S | |
+| 1.6 | Einen Datenordner aus v0.5.0 dazwischenmischen | Hinweis auf eine andere Version. Einstellungen · Hilfe zeigt sie | S | |
 | 1.7 | `/reload`, Abmelden, Spiel neu starten | Alle Einstellungen bleiben | S | |
 | 1.8 | Während eines Kampfes anmelden oder neu laden | Kein Fenster im Kampf, keine blockierte Aktion | S | |
 
@@ -47,6 +57,8 @@ Hilfreich sind drei Charaktere: einer unter Stufe 20, einer um Stufe 40 mit Beru
 | 2.5 | Client auf Deutsch und auf Englisch starten | Texte in der Clientsprache, Umlaute richtig | S | |
 | 2.6 | Eigene Einstellungen für einen Charakter anlegen, von einem anderen kopieren | Änderungen betreffen nur den gewählten Charakter | S | |
 | 2.7 | Einzelne Funktionen ausschalten | Seite, Tooltip und Kartenpunkte verschwinden, nach dem Einschalten sind die Daten wieder da | S | |
+| 2.9 | Menü öffnen, denselben Knopf erneut oder daneben klicken | Menü schließt sich | S | |
+| 2.10 | Talentplan mit langen Talentnamen ansehen | Namen laufen in die zweite Zeile, Symbole passen dazu | S | |
 | 2.8 | Neuerungen über Einstellungen · Hilfe öffnen, Anzeige auf „Nicht zeigen“ stellen | Text lesbar, Einstellung wirkt | S | |
 
 ## 3 · Item-Datenbank
@@ -108,6 +120,8 @@ Hilfreich sind drei Charaktere: einer unter Stufe 20, einer um Stufe 40 mit Beru
 | 7.4 | Wertung bei einem Gegenstand mit Zufallswerten | Die tatsächlichen Werte des Clients zählen | S | |
 | 7.5 | Quelle von drei Vorschlägen aufsuchen | Gegenstand dort erhältlich | A | |
 | 7.6 | Einhand mit Schildhand gegen Zweihandwaffe | Beide Hände werden zusammen verglichen | S | |
+| 7.8 | Einen grünen oder besseren Gegenstand tragen, bei dem „keine Werte bekannt“ steht | „unbekannt“ statt Prozent, kein versprochener Gewinn | S | |
+| 7.9 | Belohnung einer Raid- oder Dungeonquest in den Vorschlägen öffnen | Der Ort steht in der Quelle | S | |
 | 7.7 | Persönlicher Eindruck: Ist der beste Vorschlag unter Stufe 60 sinnvoll? | Rückmeldung mit Klasse, Stufe und Gegenstand | – | |
 
 ## 8 · Guides und Assistent
@@ -129,6 +143,7 @@ Hilfreich sind drei Charaktere: einer unter Stufe 20, einer um Stufe 40 mit Beru
 | 9.3 | Zehn Herstellungen beobachten | Farben und Fertigkeitspunkte liegen in der Größenordnung der Schätzung | – | |
 | 9.4 | Auftrag anlegen, Materialien in Taschen und Bank verteilen | Bedarf zieht den Bestand richtig ab | S | |
 | 9.5 | Sammelroute starten und fünf Punkte ablaufen | Vorkommen dort vorhanden, nächster Punkt per Klick | A | |
+| 9.7 | Einen Beruf verlernen | Dessen Rezepte gelten nicht mehr als bekannt | S | |
 | 9.6 | Kampf während der Berufsseite | Seite pausiert ohne Fehler | S | |
 
 ## 10 · Wirtschaft
@@ -138,6 +153,7 @@ Hilfreich sind drei Charaktere: einer unter Stufe 20, einer um Stufe 40 mit Beru
 | 10.1 | Im Auktionshaus selbst suchen, danach die Preise ansehen | Niedrigster Stückpreis übernommen, Quelle „Eigene Suchen“ | S | |
 | 10.2 | In einem neutralen Auktionshaus suchen | Nichts wird übernommen | S | |
 | 10.3 | Eigenen Preis eintragen und löschen | Er hat Vorrang, danach gilt wieder die alte Quelle | S | |
+| 10.7 | Eigenen Preis tippen, während Taschen sich ändern | Eingabe bleibt erhalten, der Preis gehört zum richtigen Gegenstand | S | |
 | 10.4 | Gewinn einer Herstellung nachrechnen | Material, 5 % Gebühr und Menge stimmen. Ohne Preis kein Gewinn | A | |
 | 10.5 | Verkaufsliste mit den Taschen vergleichen | Keine gebundenen oder benötigten Gegenstände als Marktware | S | |
 | 10.6 | Einen Dungeonlauf mit dem Wert je Stunde vergleichen | Größenordnung plausibel | – | |

@@ -18,11 +18,13 @@ local function measure(name,fn)
     collectgarbage("restart")
     rows[#rows+1] = {name,ms,(kb()-before)/1024}
 end
-ForeverNexusDB = {schema=3,settings={setup="0.5.0-alpha",known="0.5.0-alpha"}}
+ForeverNexusDB = {schema=2,setup=W.version,lastVersion=W.version,settings={language="deDE",news="off"}}
+ForeverNexusCharacter = {schema=2,known=true}
 measure("Kern-Add-on laden und anmelden",function() X.start(N) end)
 local base = kb()
-local function search(text) local step = N.query(text,N.ui.pages.search,{}) local done repeat local at = clock() done = step() longest = math.max(longest,(clock()-at)*1000) until done end
-N.cfg.setup, N.cfg.news, N.cfg.measure = N.version, "off", true
+local function search(text) local at = clock() local step = N.query(text,N.ui.pages.search,{}) local done repeat done = step() longest = math.max(longest,(clock()-at)*1000) at = clock() until done end
+local function many(n,fn) return function() for _=1,n do fn() end end end
+N.cfg.measure = true
 X.be(1,34)
 local U, drain = N.ui, X.drain
 measure("Datenpaket Gegenstände und Rezepte laden",function() N.pack("i") end)
@@ -40,6 +42,15 @@ measure("Karte sammeln, erneut",function() N.map.collect(1434) end)
 for _,page in ipairs({"items","quests","npcs","guides","talents","gear"}) do
     measure("Seite "..N.L(page),function() U.show(page) drain() end)
 end
+-- What happens all the time while playing, with the window closed and open
+local function event(name) return function() W.event(name) W.flush() end end
+U.root:Hide()
+measure("100 × Taschen geändert, Fenster zu",many(100,event("BAG_UPDATE_DELAYED")))
+measure("100 × Quest angenommen, Fenster zu",many(100,event("QUEST_ACCEPTED")))
+measure("1000 × Gegenstands-Tooltip",function() for i=1,1000 do GameTooltip:SetOwner(UIParent) N.extendTooltip(GameTooltip,{id=N.pack("i").order.i.id[i*9]}) end end)
+U.toggle() U.show("quests") drain()
+measure("100 × Quest angenommen, Questseite offen",many(100,function() event("QUEST_ACCEPTED")() drain() end))
+measure("100 × Fenster auf und zu",many(100,function() U.root:Hide() U.toggle() drain() end))
 local top = {}
 for area,u in pairs(N.usage) do top[#top+1] = {area,u} end
 table.sort(top,function(a,b) return a[2].ms>b[2].ms end)

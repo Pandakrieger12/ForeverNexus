@@ -30,12 +30,14 @@ local function entry() return N.enabled("characters") and not N.readOnly and N.a
 local function read(bag,items)
     local api = C_Container
     local size = api and call(api.GetContainerNumSlots,bag)
-    if type(size)~="number" then return end
+    -- Without a slot for a reagent bag the client may not answer for it at all.
+    if size==nil and bag==5 then size=0 end
+    if type(size)~="number" or size>200 then return end
     local free = 0
     for slot=1,size do
         local info = call(api.GetContainerItemInfo,bag,slot)
-        local id = type(info)=="table" and info.itemID
-        if id and not N.secret(id) then items[id]=(items[id] or 0)+(info.stackCount or 1)
+        local id = type(info)=="table" and N.is("number",info.itemID)
+        if id then items[id]=(items[id] or 0)+(N.is("number",info.stackCount) or 1)
         elseif call(api.HasContainerItem,bag,slot) then return
         else free=free+1 end
     end
@@ -110,16 +112,17 @@ end
 function K.mail()
     if not K.atMail or not any() or N.combat() then return end
     local shown, total = call(GetInboxNumItems)
-    if type(shown)~="number" then return end
+    if type(shown)~="number" or shown>1000 then return end
     local items, money, first, count = {}, 0, nil, 0
     for i=1,shown do
         local _,_,_,_,gold,cod,days,n = call(GetInboxHeaderInfo,i)
         local value = false
+        gold, cod, n = N.is("number",gold), N.is("number",cod), N.is("number",n)
         if (cod or 0)==0 then
             if (gold or 0)>0 then money=money+gold value=true end
             for a=1,(n or 0)>0 and 16 or 0 do
                 local _,id,_,have = call(GetInboxItem,i,a)
-                if type(id)=="number" then items[id]=(items[id] or 0)+(have or 1) value=true end
+                if type(id)=="number" then items[id]=(items[id] or 0)+(N.is("number",have) or 1) value=true end
             end
         end
         if value then

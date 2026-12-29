@@ -27,7 +27,9 @@ function N.questBlock(id)
     if row[14] and p.skills[row[14]] and p.skills[row[14]]<(row[15] or 0) then return false,"skill" end
     if rel.all then
         for _,_,q in N.links(rel.all) do
-            if N.questState(q)=="open" then return false,"before" end
+            -- A quest that is only in the log does not count yet.
+            local s=N.questState(q)
+            if s and s~="done" then return false,"before" end
         end
     end
     if rel.any then
@@ -44,11 +46,15 @@ end
 
 -- Learned recipes: the profession window answers completely, the spell book only for single spells.
 function N.recipeKnown(id)
-    if N.char.recipes[id] then return true end
+    -- A given up profession takes its recipes along. The notes stay, in case the client only lacks the skill list.
+    local row, skills = N.row("r",id), N.player.skills
+    local gone = row and next(skills)~=nil and skills[row[3]]==nil
+    if N.char.recipes[id] and not gone then return true end
     local info = C_TradeSkillUI and call(C_TradeSkillUI.GetRecipeInfo,id)
-    if type(info)=="table" and not N.secret(info.learned) and info.learned~=nil then
-        if info.learned then N.char.recipes[id]=true end
-        return info.learned and true or false
+    local learned = type(info)=="table" and N.is("boolean",info.learned)
+    if type(learned)=="boolean" and type(info)=="table" then
+        if learned then N.char.recipes[id]=true end
+        return learned
     end
     if C_SpellBook and call(C_SpellBook.IsSpellKnown,id) then return true end
 end
@@ -61,8 +67,8 @@ local function scan()
     if type(ids)~="table" then return end
     for _,id in ipairs(ids) do
         local info = call(api.GetRecipeInfo,id)
-        if type(info)=="table" and not N.secret(info.learned) and info.learned~=nil then
-            N.char.recipes[id] = info.learned and true or nil
+        if type(info)=="table" and N.is("boolean",info.learned)~=nil then
+            N.char.recipes[id] = info.learned or nil
         end
     end
 end

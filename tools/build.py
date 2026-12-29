@@ -11,7 +11,7 @@ from import_data import KINDS, ROOT, SCHEMA, SCHEMAS, unique
 from import_world import LINK, PLAIN
 import stats
 
-VERSION = '0.5.0-alpha'
+VERSION = '0.6.0-alpha'
 
 
 def lua(value):
@@ -269,7 +269,7 @@ def quote(text):
 
 
 # Records per text. Unpacking one text has to stay well below the time of a single frame.
-CHUNK, FILE = 200, 20
+CHUNK, FILE = 80, 50
 
 
 def generate(data, base):

@@ -1,5 +1,5 @@
 local name, N = ...
-N.version = "0.5.0-alpha"
+N.version = "0.6.0-alpha"
 N.schema = 2      -- saved settings
 N.dataSchema = 3  -- data packages
 N.issues = "https://github.com/Pandakrieger12/ForeverNexus/issues"
@@ -146,15 +146,22 @@ local function migrateCharacter(db)
     local favorites = {}
     for key,on in pairs(type(db.favorites)=="table" and db.favorites or {}) do
         -- v0.1 keyed favourites by plain item id
-        if on then favorites[type(key)=="number" and "i"..key or key]=true end
+        key = type(key)=="number" and "i"..key or key
+        if on and type(key)=="string" and key:find("^[inqdrzotabg]%d+$") then favorites[key]=true end
     end
     db.favorites = favorites
-    db.recipes = type(db.recipes)=="table" and db.recipes or {}
+    local recipes = {}
+    for id,on in pairs(type(db.recipes)=="table" and db.recipes or {}) do if type(id)=="number" and on==true then recipes[id]=true end end
+    db.recipes = recipes
     db.play = type(db.play)=="table" and db.play or {}
     -- Up to v0.2 the spec was a placeholder name of the client. Now it is the number of a talent tree.
     if type(db.play.spec)~="number" then db.play.spec=nil end
     if type(db.build)~="string" then db.build=nil end
-    for _,k in ipairs({"wish","hidden"}) do db[k]=type(db[k])=="table" and db[k] or {} end
+    for k,kinds in pairs({wish={"number","boolean"},hidden={"string","number"}}) do
+        local list = {}
+        for key,v in pairs(type(db[k])=="table" and db[k] or {}) do if type(key)==kinds[1] and type(v)==kinds[2] then list[key]=v end end
+        db[k] = list
+    end
     db.known = db.known==true or schema==1
     db.schema = N.schema
     return db
@@ -320,10 +327,26 @@ end
 function N.secret(v)
     return issecretvalue and issecretvalue(v)
 end
+-- Protected values never leave this function: a protected first answer counts as no answer, later ones become nil.
+local function open(n,v,...)
+    if n==0 then return end
+    if N.secret(v) then v=nil end
+    return v,open(n-1,...)
+end
+local function answer(ok,first,...)
+    if not ok or N.secret(first) then return end
+    local n = select("#",...)
+    if n==0 then return first end
+    return first,open(n,...)
+end
 function N.call(fn,...)
     if type(fn) ~= "function" then return end
-    local ok,a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p = pcall(fn,...)
-    if ok and not N.secret(a) then return a,b,c,d,e,f,g,h,i,j,k,l,m,n,o,p end
+    return answer(pcall(fn,...))
+end
+-- A field of a table the client returned: the value when it has the expected type, otherwise nil.
+function N.is(kind,v)
+    if N.secret(v) or type(v)~=kind then return end
+    return v
 end
 
 -- Events -----------------------------------------------------------------
@@ -357,19 +380,27 @@ local areas = {gear="ratings",preview="ratings",advisor="assistant",gold="econom
 function N.pause()
     if coroutine.running() and (not debugprofilestop or debugprofilestop()-started>2) then coroutine.yield() end
 end
-function N.job(key,fn,done)
-    jobs[key] = {run=coroutine.create(fn),done=done,area=areas[key] or "economy"}
+-- failed runs instead of done after an error. A replaced or awaited job refreshes the open page at the end.
+function N.job(key,fn,done,failed)
+    jobs[key] = {run=coroutine.create(fn),done=done,failed=failed,again=jobs[key]~=nil,area=areas[key] or "economy"}
     worker:SetScript("OnUpdate",function()
         local current, job = next(jobs)
         if not current then worker:SetScript("OnUpdate",nil) return end
         started = debugprofilestop and debugprofilestop() or 0
         local ok, result = N.track(job.area,coroutine.resume,job.run)
-        if not ok then jobs[current]=nil N.debug(result,true)
-        elseif coroutine.status(job.run)=="dead" then
-            if jobs[current]==job then jobs[current]=nil end
-            if job.done then N.safe(job.done,result) end
-        end
+        if ok and coroutine.status(job.run)~="dead" then return end
+        if jobs[current]==job then jobs[current]=nil end
+        if not ok then
+            N.debug(result,true)
+            if job.failed then N.safe(job.failed) end
+        elseif job.done then N.safe(job.done,result) end
+        if job.again then N.safe(N.ui.refresh) end
     end)
+end
+-- Someone else needs the result of a running job as well. Answers false when nothing runs.
+function N.wait(key)
+    if jobs[key] then jobs[key].again=true end
+    return jobs[key]~=nil
 end
 function N.busy(key) return jobs[key]~=nil end
 

@@ -38,7 +38,11 @@ local function notes()
     if not N.account then return {} end
     if type(N.account.errors)~="table" then N.account.errors={} end
     local list = N.account.errors
-    for i=#list,1,-1 do local e=list[i] if type(e)~="table" or type(e.text)~="string" then table.remove(list,i) end end
+    for i=#list,1,-1 do
+        local e = list[i]
+        if type(e)~="table" or type(e.text)~="string" then table.remove(list,i)
+        else e.n, e.at, e.version = tonumber(e.n) or 1, tonumber(e.at) or 0, tostring(e.version or "?") end
+    end
     return list
 end
 P.notes = notes

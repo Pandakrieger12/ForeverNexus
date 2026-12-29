@@ -1,6 +1,6 @@
 # Architektur
 
-[Zur Übersicht](../README.md) · v0.5.0-alpha · 29.12.2026
+[Zur Übersicht](../README.md) · v0.6.0-alpha · 29.12.2026
 
 ## Aufbau
 
@@ -29,7 +29,7 @@
 | [Settings.lua](../addon/ForeverNexus/Settings.lua), [Setup.lua](../addon/ForeverNexus/Setup.lua) | Einstellungen, Einrichtungsassistent, neue Charaktere, Neuerungen |
 | [Tooltip.lua](../addon/ForeverNexus/Tooltip.lua), [Main.lua](../addon/ForeverNexus/Main.lua) | Tooltip-Zusatz, Modulliste, Start, Befehle |
 
-**Daten.** Vier Pakete laden erst bei Bedarf über `C_AddOns.LoadAddOn`: `ForeverNexus_Data` mit Gegenständen und Rezepten, `ForeverNexus_World` mit NPCs, Objekten, Dungeons und Zonen, `ForeverNexus_Quests` mit Quests, `ForeverNexus_Guides` mit Talenten, Fähigkeiten, Builds, Guides, Verzauberungen und Vergleichssets. Beziehungen sind kompakte Zeichenketten wie `n103:3:4`, die erst beim Anzeigen zerlegt werden. Jedes Paket enthält Textabschnitte zu je 200 Einträgen, die erst bei Bedarf übersetzt werden. `N.row` und `N.rel` erledigen das von selbst. Schleifen über alles müssen `N.whole(kind)` verwenden, sonst sehen sie nur ausgepackte Einträge. `N.dataSchema` muss zum Paket passen. Der [Build](../tools/build.py) prüft jeden Verweis und jede Position und berechnet Rückverweise, Folgequests und Zonenlisten.
+**Daten.** Vier Pakete laden erst bei Bedarf über `C_AddOns.LoadAddOn`: `ForeverNexus_Data` mit Gegenständen und Rezepten, `ForeverNexus_World` mit NPCs, Objekten, Dungeons und Zonen, `ForeverNexus_Quests` mit Quests, `ForeverNexus_Guides` mit Talenten, Fähigkeiten, Builds, Guides, Verzauberungen und Vergleichssets. Beziehungen sind kompakte Zeichenketten wie `n103:3:4`, die erst beim Anzeigen zerlegt werden. Jedes Paket enthält Textabschnitte zu je 80 Einträgen, die erst bei Bedarf übersetzt werden. `N.row` und `N.rel` erledigen das von selbst. Schleifen über alles müssen `N.whole(kind)` verwenden, sonst sehen sie nur ausgepackte Einträge. `N.dataSchema` muss zum Paket passen. Der [Build](../tools/build.py) prüft jeden Verweis und jede Position und berechnet Rückverweise, Folgequests und Zonenlisten.
 
 **Suche.** Vorberechnete Reihenfolgen ersetzen das Sortieren im Spiel. Eine Suche verarbeitet pro Frame höchstens 900 Kandidaten und bricht nach etwa 1,8 ms ab. Eine neue Eingabe ersetzt die laufende Suche. Normalisierte Namen bleiben im Speicher und werden beim Sprachwechsel verworfen.
 

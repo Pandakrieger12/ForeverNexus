@@ -2,7 +2,7 @@
 ## Title: Forever Nexus
 ## Notes: Assistant, talents, gear, professions, economy, characters, guides and a linked database for Forever.
 ## Notes-deDE: Spielassistent, Talente, Ausrüstung, Berufe, Wirtschaft, Charaktere, Guides und verknüpfte Datenbank für Forever.
-## Version: 0.5.0-alpha
+## Version: 0.6.0-alpha
 ## Author: Forever Nexus contributors
 ## IconTexture: Interface\AddOns\ForeverNexus\Icon
 ## SavedVariables: ForeverNexusDB
