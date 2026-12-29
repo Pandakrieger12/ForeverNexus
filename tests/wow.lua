@@ -128,10 +128,18 @@ function frame:GetEffectiveScale() return self.scale or 1 end
 local button=class(frame)
 function button:SetEnabled(v) assert(type(v)=="boolean") self.disabled=not v end
 function button:Click(key) assert(not self.disabled,"button disabled") assert(self:IsVisible(),"button hidden") self:fire("OnClick",key or "LeftButton") end
-local edit=class(frame,{SetFontObject=text.SetFontObject,SetTextColor=text.SetTextColor,ClearFocus=none,SetNumeric=none})
+local edit=class(frame,{SetFontObject=text.SetFontObject,SetTextColor=text.SetTextColor,SetNumeric=none})
+function edit:HasFocus() return W.focus==self end
+function edit:SetFocus()
+    if W.focus==self then return end
+    if W.focus then W.focus:ClearFocus() end
+    W.focus=self self:fire("OnEditFocusGained")
+end
+function edit:ClearFocus() if W.focus==self then W.focus=nil self:fire("OnEditFocusLost") end end
+function edit:Hide() region.Hide(self) self:ClearFocus() end
 function edit:SetText(v) self.text=v self:fire("OnTextChanged",false) end
 function edit:GetText() return self.text or "" end
-function edit:Type(v) self.text=v self:fire("OnTextChanged",true) end
+function edit:Type(v) self:SetFocus() self.text=v self:fire("OnTextChanged",true) end
 local scroll=class(frame)
 function scroll:SetScrollChild(v) self.child=v v.scrollOwner=self end
 function scroll:SetVerticalScroll(v) assert(type(v)=="number") self.scroll=v end
@@ -197,7 +205,7 @@ end
 function W.tick(dt)
     for i=1,#W.frames do local f=W.frames[i] if f.scripts and f.scripts.OnUpdate and f:IsVisible() then f:fire("OnUpdate",dt or .2) end end
 end
-W.root="build/AddOns/"
+W.root=(os.getenv("ADDONS") or "build/AddOns").."/"
 function W.load(folder,ns)
     local dir=W.root..folder.."/"
     local function run(file) assert(loadfile(dir..file))(folder,ns) end
@@ -254,6 +262,27 @@ C_Item={
     GetItemStats=function(link) return {Strength=link=="item:25" and 3 or 8} end}
 C_Item.GetItemCount=function(i) return W.bags[i] or 0 end
 W.bags={}
+-- Bags, bank, mail and money. W.slots[bag][slot]={itemID=,stackCount=,isBound=,quality=}, W.size[bag]=slots
+W.slots,W.size={[0]={}},{[0]=16}
+C_Container={GetContainerNumSlots=function(bag) return W.size[bag] or 0 end,
+    GetContainerItemInfo=function(bag,slot) local v=W.slots[bag] and W.slots[bag][slot] return v and v.itemID and v or nil end,
+    HasContainerItem=function(bag,slot) return W.slots[bag]~=nil and W.slots[bag][slot]~=nil end}
+W.bank={open=false,tabs={[0]={6},[2]={15}},money=0}
+C_Bank={CanViewBank=function(kind) return W.bank.open and W.bank.tabs[kind]~=nil end,FetchPurchasedBankTabIDs=function(kind) return W.bank.tabs[kind] end,
+    FetchDepositedMoney=function() return W.bank.money end}
+W.mail={}
+function GetInboxNumItems() return #W.mail,W.mail.total or #W.mail end
+function GetInboxHeaderInfo(i) local m=W.mail[i] return nil,nil,m.from,"",m.money or 0,m.cod or 0,m.days,m.items and #m.items or 0 end
+function GetInboxItem(i,a) local v=W.mail[i].items and W.mail[i].items[a] if v then return "",v[1],nil,v[2] end end
+W.money,W.now=123456,1798540000
+function GetMoney() return W.money end
+function GetServerTime() return W.now end
+function UnitXP() return 250 end
+function UnitXPMax() return 1000 end
+function GetXPExhaustion() return 500 end
+function GetAverageItemLevel() return 42.25 end
+W.auction={}
+C_AuctionHouse={GetBrowseResults=function() return W.auction end,GetCommoditySearchResultInfo=function(id) return W.commodity and {itemID=id,unitPrice=W.commodity} end}
 C_PlayerInfo={CanUseItem=function() return true end}
 C_TooltipInfo={GetItemByID=function(id) if W.cached[id] then return {lines={{type=0,leftText="42 - 78 Schaden",rightText="Tempo 1,90"}}} end end}
 ChatFrameUtil={InsertLink=function(l) W.link=l return true end}

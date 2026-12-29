@@ -220,8 +220,13 @@ function block.rank(add,row)
     if rank then add.out[#add.out+1]={t="bar",label=N.term("skill",row[5]),value=rank/300,text=rank.." / 300"}
     else add.text(L("notLearnedJob"),"muted") end
 end
+function block.planner(add,skill)
+    if not N.enabled("crafting") or not N.player.skills[skill] then return end
+    add.out[#add.out+1]={t="buttons",refresh=false,list={{label=L("jobPlanner"),run=function() N.ui.crafting.key=skill N.ui.show("crafting") end}}}
+end
 function block.profession(add,row)
     block.rank(add,row)
+    block.planner(add,row[5])
     local skill=row[5]
     local r=A.recipes(skill)
     local rows={}
@@ -240,6 +245,7 @@ function block.profession(add,row)
 end
 function block.gathering(add,row)
     block.rank(add,row)
+    block.planner(add,row[5])
     local kind=row[5]==182 and "herb" or "ore"
     local rank=N.player.skills[row[5]]
     local d=N.pack("o")

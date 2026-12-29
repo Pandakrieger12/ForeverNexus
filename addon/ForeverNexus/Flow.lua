@@ -286,11 +286,19 @@ function draw.bar(self,e,y)
     b.fill:SetWidth(math.max(1,self.width*share))
     return y+34
 end
--- One line of text. set receives every change, copy selects the whole text on click.
+-- One line of text. set receives every change, commit the finished text, copy selects everything on click.
 function make.input(self)
     local e
-    e=U.edit(self.parent,0,0,10,28,false,function(text) if e.typed then e.typed(text) end end)
-    e:SetMaxLetters(200)
+    e=U.edit(self.parent,0,0,10,28,false,function(text)
+        e.dirty=true
+        if e.typed then e.typed(text) end
+    end)
+    e:SetScript("OnEditFocusLost",function()
+        local commit,text=e.commit,e:GetText()
+        -- Redrawing hides the field and takes its focus, so the text is handed over afterwards.
+        if e.dirty and commit then N.soon("commit",0,function() N.safe(commit,text) self:refresh() end) end
+        e.dirty=nil
+    end)
     -- A finished text is only there to be copied.
     e:SetScript("OnEditFocusGained",function() if U.popup then U.popup:Hide() end if e.copy then e:HighlightText() end end)
     return e
@@ -301,7 +309,8 @@ function draw.input(self,e,y)
     at(b,self,0,y)
     b:SetSize(self.width,28)
     if b:GetText()~=(e.value or "") then b:SetText(e.value or "") end
-    b.typed,b.copy=e.set,e.copy
+    b:SetMaxLetters(e.copy and 0 or 200)
+    b.typed,b.copy,b.commit=e.set,e.copy,e.commit
     return y+34
 end
 
@@ -309,6 +318,11 @@ function Flow:refresh() if self.source then self:show(self.source,true) end end
 -- source: function returning entries. keep: stay at the current scroll position.
 function Flow:show(source,keep)
     self.source=source
+    local typing
+    for i=1,self.used.input or 0 do
+        local b=self.pools.input[i]
+        if b.typed and b:HasFocus() then typing=b end
+    end
     for kind,pool in pairs(self.pools) do
         for i=1,self.used[kind] or 0 do pool[i]:Hide() end
         self.used[kind]=0
@@ -317,6 +331,7 @@ function Flow:show(source,keep)
     if not ok then N.debug(entries,true) entries={{t="text",text=L("failed")}} end
     local y=0
     for _,e in ipairs(entries) do y=draw[e.t](self,e,y) end
+    if typing and typing.typed and typing:IsShown() then typing:SetFocus() end
     self.scroll:Content(y+8)
     if not keep then self.scroll:To(0) end
     self.entries=entries

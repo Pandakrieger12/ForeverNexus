@@ -1,6 +1,6 @@
 # Client- und API-Prüfplan
 
-[Zur Übersicht](../README.md) · Stand 28.12.2026 · Die Lua-Simulation ist abgeschlossen. Lokale Ingame-Prüfungen stehen aus.
+[Zur Übersicht](../README.md) · Stand 29.12.2026 · Die Lua-Simulation ist abgeschlossen. Lokale Ingame-Prüfungen stehen aus.
 
 ## Gewählte Zielversion
 
@@ -16,6 +16,9 @@ Die Alpha verwendet Interface 16001 für Forever 1.60.1. Alle genutzten Funktion
 | Talente | `C_ClassTalents.GetActiveConfigID`, `HasUnspentTalentPoints`, `C_Traits.GetConfigInfo`, `GetTreeNodes`, `GetNodeInfo`, `GetEntryInfo`, `GetDefinitionInfo` | Planung ohne eigene Punkte, Hinweis auf der Seite |
 | Fähigkeiten | `C_SpellBook.IsSpellKnown`, `C_Spell.GetSpellDescription` | Kein Status „bekannt“, keine Beschreibung |
 | Werte getragener Gegenstände | `C_Item.GetItemStats`, `GetItemCount` | Werte aus dem Datenpaket |
+| Bestände | `C_Container.GetContainerNumSlots`, `GetContainerItemInfo`, `HasContainerItem`, `C_Bank.CanViewBank`, `FetchPurchasedBankTabIDs`, `FetchDepositedMoney`, `GetInboxNumItems`, `GetInboxHeaderInfo`, `GetInboxItem`, `GetMoney` | Letzter gespeicherter Stand mit Zeitpunkt |
+| Auktionshaus, nur lesend | `C_AuctionHouse.GetBrowseResults`, `GetCommoditySearchResultInfo` nach Suchen des Spielers | Auctionator oder eigene Preise |
+| Auctionator | `API.v1.GetAuctionPriceByItemID`, `GetAuctionAgeByItemID`, `RegisterForDBUpdate`, `ConvertToSearchString`, `CreateShoppingList` | Eigene Notizen, Liste als Text |
 | Design | `CreateFont`, `BackdropTemplate`, `NineSliceUtil`, Atlas `QuestBG-Parchment` | Einfacher Rahmen, Papierfarbe |
 
 Den erreichten Prüfstand beschreibt der [Testbericht](testbericht.md).
@@ -48,9 +51,15 @@ Die ersten vier Prüfungen beeinflussen bereits das Grundsystem. Weitere Bereich
 
 Die [Blizzard-Richtlinie für UI-Add-ons](https://eu.forums.blizzard.com/en/wow/t/wow-user-interface-add-on-development-policy/1642) verlangt unter anderem kostenlose Bereitstellung, einsehbaren Code und Rücksicht auf die Spielleistung. Sie schließt Werbung und Spendenaufrufe im Add-on aus. Vor der Veröffentlichung den aktuellen Stand erneut prüfen.
 
-**Entscheidung für v0.3.0 · keine automatische Talentvergabe.** Der UI-Export enthält Funktionen zum Kaufen und Übernehmen von Talenten. Ob Add-ons sie in Forever ohne Sperre aufrufen dürfen und ob das den Richtlinien entspricht, ist nicht nachgewiesen. Das Add-on ruft deshalb keine davon auf.
+**Entscheidung seit v0.3.0 · keine automatische Talentvergabe.** Der UI-Export enthält Funktionen zum Kaufen und Übernehmen von Talenten. Ob Add-ons sie in Forever ohne Sperre aufrufen dürfen und ob das den Richtlinien entspricht, ist nicht nachgewiesen. Das Add-on ruft deshalb keine davon auf.
 
 Für automatische Talentvergabe wären eine ausdrücklich unterstützte Schnittstelle, der Nachweis der zulässigen Bedienung einschließlich etwaiger Nutzereingaben und die Prüfung der geltenden Regeln erforderlich. Die bloße Existenz einer Funktion reicht dafür nicht aus. Bis zur Klärung bleiben Talentänderungen beim Spieler. Geschützte Aktionen, verborgene Optionen und Zugriffsbeschränkungen werden nicht umgangen.
+
+**Entscheidung für v0.4.0 · keine Handlung ohne Klick.** Das Add-on startet keine Suche im Auktionshaus, kauft, verkauft und stellt nichts her, verschickt keine Post und bewegt nichts zwischen Taschen und Bank. Es liest nur Ergebnisse, die der Spieler selbst aufruft. Sammelrouten setzen je Klick einen Wegpunkt.
+
+**Auctionator.** Die Forever-Version ist auf CurseForge gelistet. Ihr Quelltext ist nicht öffentlich zugänglich. Die Signaturen stammen aus drei unabhängigen Forever-Add-ons, die dieselben Funktionen aufrufen. Jeder Aufruf ist abgesichert, das Verhalten im Spiel ist offen.
+
+**Bank.** Die Taschennummern 6 bis 14 (Charakterbank) und ab 15 (Accountbank) stammen aus dem UI-Export. Gelesen wird nur, was der Client als gekauft und sichtbar meldet.
 
 ## Nachweis und Messung
 

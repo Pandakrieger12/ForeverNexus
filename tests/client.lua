@@ -15,7 +15,7 @@ end
 local function clean() assert(#errors==0,table.concat(errors,"\n")) end
 local function busy()
     if N.ui.browser.frame and N.ui.browser.frame.scripts.OnUpdate and N.ui.browser.frame:IsVisible() then return true end
-    for _,key in ipairs({"gear","advisor","gold","preview"}) do if N.busy(key) then return true end end
+    for _,key in ipairs({"gear","advisor","gold","preview","profit","route","farm"}) do if N.busy(key) then return true end end
 end
 local function drain()
     local n=0
@@ -62,18 +62,18 @@ function cases.fresh()
     start(N)
     local L,U,D=N.L,N.ui,N.ui.setup
     assert(not N.readOnly and N.account.schema==2 and not U.root and not next(W.loaded),"nothing is loaded at login")
-    assert(D.frame:IsVisible() and D.mode=="setup" and #D.list==8)
+    assert(D.frame:IsVisible() and D.mode=="setup" and #D.list==9)
     layout(D.frame,D.flow)
     -- Walk through every step in both languages
     button(L("custom")):Click()
-    for i=2,8 do
+    for i=2,9 do
         assert(D.index==i)
         for _,code in ipairs({"enUS","deDE"}) do
             N.cfg.language=code U.relabel()
             layout(D.frame,D.flow)
             for _,theme in ipairs(N.theme.order) do N.theme.set("theme",theme) D.flow:refresh() end
         end
-        if i<8 then button(L("next")):Click() end
+        if i<9 then button(L("next")):Click() end
     end
     button(L("back")):Click()
     assert(D.list[D.index].key=="addons")
@@ -81,7 +81,7 @@ function cases.fresh()
     -- Correct an earlier step from the summary
     for _,b in ipairs(D.flow.pools.button) do if b:IsVisible() and b.label.text==L("edit") then b:Click() break end end
     assert(D.list[D.index].key=="language")
-    D.index=8 D.render()
+    D.index=9 D.render()
     N.theme.set("theme","modern")
     button(L("finishOpen")):Click()
     assert(N.account.setup==N.version and N.char.known and U.root:IsVisible() and D.mode=="intro")
@@ -169,7 +169,7 @@ function cases.upgrade()
     assert(shown(L("mod_quests")) and not shown(L("mod_items")),"only new functions are offered")
     button(L("newsSetup")):Click()
     local keys={} for _,s in ipairs(D.list) do keys[#keys+1]=s.key end
-    assert(table.concat(keys," ")=="design play assistant modules addons finish",table.concat(keys," "))
+    assert(table.concat(keys," ")=="design play assistant economy modules addons finish",table.concat(keys," "))
     D.quick() D.finish()
     assert(ForeverNexusDB.schema==2 and ForeverNexusDB.lastVersion==N.version)
     W.event("PLAYER_ENTERING_WORLD") W.flush()
@@ -195,7 +195,7 @@ function cases.minor()
     assert(not N.ui.setup.frame and W.printed[1]:find("/fn changelog",1,true),"small updates only leave a chat note")
 end
 function cases.character()
-    ForeverNexusDB={schema=2,settings={theme="forever",language="deDE"},setup="0.3.0-alpha",lastVersion="0.3.0-alpha",
+    ForeverNexusDB={schema=2,settings={theme="forever",language="deDE"},setup="0.4.0-alpha",lastVersion="0.4.0-alpha",
         characters={["Other-Realm"]={name="Other",class="MAGE",level=20,settings={theme="contrast",font=16,modules={quests=false}}}}}
     start(N)
     local L,U,D=N.L,N.ui,N.ui.setup
@@ -240,7 +240,7 @@ function cases.broken()
     clean()
 end
 function cases.missing()
-    ForeverNexusDB={schema=2,setup="0.3.0-alpha",lastVersion="0.3.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
+    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
     W.installed={}
     start(N)
     slash("Donnerzorn") drain()
@@ -254,7 +254,7 @@ function cases.missing()
 end
 -- Data packs may be missing one by one
 function cases.partial()
-    ForeverNexusDB={schema=2,setup="0.3.0-alpha",lastVersion="0.3.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
+    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={start="search"}} ForeverNexusCharacter={schema=2,known=true}
     W.installed={ForeverNexus_Data=true}
     start(N)
     slash("") N.ui.show("items") drain()
@@ -263,7 +263,7 @@ function cases.partial()
 end
 
 local function ready()
-    ForeverNexusDB={schema=2,setup="0.3.0-alpha",lastVersion="0.3.0-alpha",settings={language="deDE"}} ForeverNexusCharacter={schema=2,known=true}
+    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={language="deDE"}} ForeverNexusCharacter={schema=2,known=true}
     start(N)
     return N.L,N.ui,N.ui.browser
 end
@@ -464,6 +464,7 @@ function cases.content()
     -- Auctionator is only asked when it is there and allowed
     local asked=0
     Auctionator={API={v1={GetAuctionPriceByItemID=function(who,id) asked=asked+1 return 12345 end}}}
+    N.economy.changed()
     assert(page("i",2589):find("1G 23S 45K",1,true) and asked>0)
     N.setIntegration("auctionator",false) asked=0 page("i",25) assert(asked==0)
     N.setIntegration("auctionator",true) Auctionator.API.v1.GetAuctionPriceByItemID=function() error("broken") end page("i",25)
@@ -773,6 +774,268 @@ function cases.guides()
     clean()
 end
 -- Saved by v0.2.0-alpha
+-- Phase 4: stock, prices, crafting, characters --------------------------------
+local GOLD=10000
+local function bags(list,bag)
+    bag=bag or 0
+    W.slots[bag]={}
+    for i,v in ipairs(list) do W.slots[bag][i]={itemID=v[1],stackCount=v[2] or 1,isBound=v[3],quality=v[4] or 1} end
+    W.size[bag]=16
+end
+local function settle() W.event("BAG_UPDATE_DELAYED") W.flush() end
+local function twin(name,e)
+    e=N.copy(e) e.name,e.realm,e.side,e.class,e.className,e.seen=name,e.realm or "Realm",e.side or 1,"MAGE","Magier",e.seen or W.now-90000
+    N.account.characters[name.."-"..e.realm]=e
+    N.stock.sets=nil
+    return name.."-"..e.realm
+end
+local function pages(name,keys)
+    local U,view=N.ui,N.ui.views[name]
+    U.show(name)
+    for _,key in ipairs(keys) do
+        view.select(key) drain()
+        for _,code in ipairs({"enUS","deDE"}) do
+            N.cfg.language=code U.relabel() drain()
+            layout(U.root,view.left) layout(U.root,view.right)
+            for _,f in ipairs(W.frames) do if f.kind=="FontString" and f.text and f:IsVisible() then assert(not W.plain(f.text):find("%d+%.%d%d%d%d") and not f.text:find("nil") and not f.text:find("%%[ds]"),key..": "..f.text) end end
+        end
+    end
+end
+function cases.stock()
+    bags({{2589,20},{2589,5},{25,1,true}})
+    local L,U,B=ready()
+    local K=N.stock
+    local me=N.account.characters[N.characterKey()]
+    assert(K.count(2589).bags==25 and me.stock.bags.items[2589]==25 and me.money==123456 and me.free==13 and me.skills[164]==123 and me.xp==.25)
+    assert(not me.stock.bank,"an unread bank stays unknown")
+    -- The bank is only read while it is open. Closing it never clears what is known.
+    W.slots[6],W.size[6]={{itemID=2592,stackCount=40}},98
+    W.slots[15],W.size[15]={{itemID=4306,stackCount=7}},98
+    settle() assert(K.count(2592).own==0)
+    W.bank.open,W.bank.money=true,5*GOLD W.event("BANKFRAME_OPENED") W.flush()
+    assert(K.count(2592).bank==40 and K.vault(4306)==7 and N.account.vault.money==5*GOLD)
+    W.bank.open=false W.event("BANKFRAME_CLOSED") W.size[6],W.size[15]=0,0 settle()
+    assert(K.count(2592).bank==40 and K.vault(4306)==7)
+    -- Even a closing bank that still answers with empty tabs changes nothing
+    W.event("BANKFRAME_OPENED") W.flush() assert(K.count(2592).bank==40 and K.vault(4306)==7) W.event("BANKFRAME_CLOSED")
+    -- Bags that are still loading are not taken for empty ones
+    W.slots[0][3]={stackCount=1} settle() assert(K.count(2589).bags==25) bags({{2589,20}}) settle() assert(K.count(2589).bags==20)
+    -- Mail: cash on delivery does not count, the first expiry is kept
+    W.mail={{from="A",money=300,days=20.5,items={{2589,3}}},{from="B",cod=500,days=1,items={{2589,99}}},{from="C",days=2},total=60}
+    W.event("MAIL_SHOW") W.event("MAIL_INBOX_UPDATE") W.flush() W.event("MAIL_CLOSED")
+    local mail=me.stock.mail
+    assert(mail.items[2589]==3 and mail.money==300 and mail.count==1 and mail.more==57 and math.abs(mail.expires-(W.now+20.5*86400))<2)
+    -- Other characters: same realm and faction count, others are only shown
+    local a=twin("Anna",{level=30,money=2*GOLD,skills={[197]=150},recipes="2963",stock={bags={t=W.now-90000,items={[2589]=11}}}})
+    local b=twin("Bert",{realm="Fern",level=60,money=9*GOLD,stock={bank={t=W.now,items={[2589]=50}}}})
+    local c=K.count(2589)
+    assert(c.own==23 and c.away==11 and #c.others==2 and c.total==34)
+    assert(K.gold()==123456+2*GOLD and #K.friends()==1 and K.knows(K.friends()[1],2963) and #K.list()==3 and K.list()[1].own)
+    assert(K.line(2589):find("Anna 11") and not K.line(2589):find("Bert"))
+    slash("") drain() GameTooltip:SetOwner(UIParent) W.tooltip(GameTooltip,{id=2589}) local seen=table.concat(GameTooltip.lines,"\n") assert(seen:find("Anna 11"))
+    N.cfg.stockTip=false GameTooltip:SetOwner(UIParent) W.tooltip(GameTooltip,{id=2589}) assert(not table.concat(GameTooltip.lines,"\n"):find("Anna")) N.cfg.stockTip=true
+    -- Gold history
+    me.gold[math.floor(W.now/86400)-8]=100000 local _,change=K.gold(7) assert(change==23456)
+    -- Page: every character, the account bank and the search
+    slash("charaktere") drain() assert(U.page=="characters" and shown("Anna") and shown("Bert"))
+    pages("characters",{N.characterKey(),a,b,"vault"})
+    local entry for _,e in ipairs(U.characters.left.pools.input) do if e:IsVisible() then entry=e end end
+    entry:Type("leinen") W.flush() assert(shown(L("findTitle")) and shown(N.name("i",2589)) and entry:HasFocus())
+    settle() assert(entry:HasFocus() and entry:GetText()=="leinen","updates do not interrupt typing")
+    entry:Type("gibtesnicht") W.flush() assert(shown(L("findNone"))) entry:Type("") W.flush()
+    -- Item page lists every place
+    U.open("i",2589) assert(shown(L("stockTitle")) and shown("Anna:"))
+    -- Deleting asks once more and keeps settings
+    N.account.characters[a].settings={theme="contrast"}
+    U.show("characters") U.characters.select(a) button(L("forgetCharacter")):Click() assert(N.account.characters[a].stock) button(L("deleteSure")):Click()
+    assert(not N.account.characters[a].stock and N.account.characters[a].settings and not shown("Anna"))
+    K.forget(N.characterKey()) assert(me.stock,"the own character cannot be deleted")
+    -- Combat: nothing is read, everything follows afterwards
+    W.combat=true bags({{2589,1}}) settle() assert(K.count(2589).bags==20) W.combat=false W.event("PLAYER_REGEN_ENABLED") W.flush() assert(K.count(2589).bags==1)
+    -- Switched off: nothing is recorded or shown
+    for _,m in ipairs({"characters","crafting","economy"}) do N.setModule(m,false) end
+    local before=me.stock.bags.t W.now=W.now+100 settle() assert(me.stock.bags.t==before and #K.list()==0 and not U.available("characters"))
+    U.open("i",2589) assert(not shown(L("stockTitle")) and not shown(L("marketTitle")))
+    clean()
+    -- The next login starts with the known bank
+    N.setModule("characters",true) assert(K.count(2592).bank==40)
+end
+function cases.economy()
+    bags({{2589,20},{25,1,true},{2592,5}})
+    local L,U,B=ready()
+    local E=N.economy
+    for text,v in pairs({["1g 20s"]=12000,["2G 5K"]=20005,["35 s"]=3500,["1g2s3c"]=10203}) do assert(E.parse(text)==v,text) end
+    for _,text in ipairs({"","abc","12","g","1g x","-5s","0c"}) do assert(E.parse(text)==nil,text) end
+    assert(E.parse(N.money(123456))==123456 and E.price(2589)==nil and next(N.account.books[E.market()].seen)==nil)
+    -- Results of own searches are noted, the lowest price of one evening counts
+    local function browse(list) W.auction={} for i,v in ipairs(list) do W.auction[i]={itemKey={itemID=v[1]},minPrice=v[2],totalQuantity=v[3] or 1} end W.event("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED") W.tick() W.flush() W.tick() W.flush() end
+    W.map=1453 W.event("AUCTION_HOUSE_SHOW")
+    browse({{2589,150},{2589,140},{2592,900},{4306,0},{19019,5,0}})
+    assert(E.price(2589).v==140 and E.price(2589).by=="seen" and E.price(2589).age<.05 and E.price(2592).v==900 and not E.price(4306) and not E.price(19019))
+    browse({{2589,170}}) assert(E.price(2589).v==140) W.now=W.now+2*86400 E.changed() assert(math.floor(E.price(2589).age+.05)==2) browse({{2589,170}}) assert(E.price(2589).v==170)
+    W.commodity=1234 W.event("COMMODITY_SEARCH_RESULTS_UPDATED",2592) W.flush() assert(E.price(2592).v==1234)
+    -- Neutral houses and the switch
+    W.map=1446 W.event("AUCTION_HOUSE_SHOW") browse({{2589,1}}) assert(E.price(2589).v==170) W.map=1453 W.event("AUCTION_HOUSE_SHOW")
+    N.cfg.watch=false browse({{2589,1}}) assert(E.price(2589).v==170) N.cfg.watch=true
+    -- Auctionator, the choice of source and the own price
+    Auctionator={API={v1={GetAuctionPriceByItemID=function(_,id) return id==2589 and 200 or nil end,GetAuctionAgeByItemID=function() return 5 end}}} E.changed()
+    assert(E.price(2589).by=="seen","the fresher source wins") N.cfg.price="auctionator" E.changed() assert(E.price(2589).v==200 and E.price(2589).age==5 and not E.price(2592)) N.cfg.price="auto" E.changed()
+    E.setOwn(2589,77) assert(E.price(2589).by=="own" and E.price(2589).v==77) E.setOwn(2589) assert(E.price(2589).by=="seen")
+    -- The field on the item page takes the finished text only
+    U.open("i",2589) assert(shown(L("marketTitle")))
+    local field for _,e in ipairs(B.flow.pools.input) do if e:IsVisible() then field=e end end
+    field:Type("1s 5") field:Type("1s 50k") assert(not E.book().own[2589]) field:fire("OnEnterPressed") W.flush() assert(E.book().own[2589]==150 and field:GetText()==N.money(150))
+    field:Type("quatsch") field:ClearFocus() W.flush() assert(E.book().own[2589]==150 and field:GetText()==N.money(150))
+    field:Type("") U.open("i",25) W.flush() assert(E.book().own[2589]==nil,"leaving the page keeps the input")
+    -- Vendors: unlimited confirmed offers first
+    for id,rel in pairs(N.pack("i").rel.i) do local v=rel.v and E.vendor(id) if v then assert(v.v>0 and N.row("n",v.npc)) if not v.limited then for _,_,_,rest in N.links(rel.v) do local c=N.cells(rest) if c[6]~="r" and c[1] and not c[3] and not c[5] then assert(not v.reference or N.player.side) end end end end end
+    -- Without every price there is no cost and no profit
+    local recipe for id,r in pairs(N.pack("r").rows.r) do if r[3]==197 and r[8] and #E.mats(id)==1 and E.mats(id)[1][1]==2589 then recipe=id break end end
+    local item,need,made=N.row("r",recipe)[8],E.mats(recipe)[1][2],N.row("r",recipe)[9] or 1
+    Auctionator=nil E.book().seen={} E.changed() local v=E.recipe(recipe) assert(not v.profit and v.missing[1]==2589)
+    E.setOwn(2589,100) E.setOwn(item,5000) v=E.recipe(recipe)
+    assert(v.cost==100*need and math.abs(v.market-5000*made*.95)<.01 and math.abs(v.profit-(5000*made*.95-100*need))<.01)
+    assert(E.cost(item).way=="market","an unknown recipe is no way to get an item")
+    N.char.recipes[recipe]=true E.changed() assert(E.cost(item).way=="craft" and math.abs(E.cost(item).v-100*need/made)<.01)
+    -- No circle of recipes traps the calculation
+    for id in pairs(N.pack("r").rows.r) do N.char.recipes[id]=true end E.changed()
+    local n=0 for id in pairs(N.pack("i").rows.i) do local c=E.cost(id) if c then assert(c.v>0 and c.v<1e9) n=n+1 end end assert(n>500)
+    -- Pages
+    slash("wirtschaft") pages("economy",{"profit","sell","farm","prices"})
+    U.economy.select("profit") drain() assert(shown(L("profitGain")) or shown(L("profitLoss")))
+    local list=E.profitList assert(list.known>1000 and #list.list>0 and list.unpriced>0) for i=2,#list.list do assert(list.list[i-1].profit>=list.list[i].profit) end
+    -- Selling: bound items go to vendors, planned materials are kept back
+    local s=E.sales() for _,e in ipairs(s) do if e.bound then assert(e.market==0) end if e.id==2589 then assert(math.abs(e.market-20*100*.95)<.01) end end
+    N.craft.need(2589,5) for _,e in ipairs(E.sales()) do assert((e.id==2589)==(e.keep==true)) end
+    U.economy.select("farm") drain() assert(#E.farmList>5) for i=2,#E.farmList do assert(E.farmList[i-1].value>=E.farmList[i].value) end
+    -- Markets are separate, old notes disappear at login
+    local first=E.market() W.unit.faction="Horde" N.character() assert(E.market()~=first and not E.book().own[2589]) W.unit.faction="Alliance" N.character()
+    E.note({[25]=10}) W.now=W.now+50*86400 E.note({[2592]=10}) E.start() assert(not E.book().seen[25] and E.book().seen[2592])
+    N.setModule("economy",false) assert(not U.available("economy")) W.event("AUCTION_HOUSE_BROWSE_RESULTS_UPDATED") W.tick() W.flush()
+    clean()
+end
+function cases.crafting()
+    bags({{2589,20},{2840,3}})
+    local L,U,B=ready()
+    local C,E,K=N.craft,N.economy,N.stock
+    slash("berufe") drain() assert(U.page=="crafting" and shown(L("queueEmpty")) and shown("Schmiedekunst"))
+    -- One recipe whose material another known recipe makes: bronze bars need copper and tin bars
+    local bronze for id,r in pairs(N.pack("r").rows.r) do if r[8]==2841 then bronze=id end end
+    local deep for id,r in pairs(N.pack("r").rows.r) do local m=E.mats(id) if r[3]==164 and #m==1 and m[1][1]==2841 then deep=id break end end
+    assert(bronze and deep)
+    local need,per=E.mats(deep)[1][2],N.row("r",bronze)[9] or 1
+    C.add(deep,2) local plan=C.plan()
+    local function line(id) for _,e in ipairs(C.plan().lines) do if e.id==id then return e end end end
+    assert(line(2841).missing==2*need and #plan.steps==1)
+    N.char.recipes[bronze]=true C.changed() assert(line(2841).missing==0 and line(2841).made==2*need and #C.plan().steps==2 and C.plan().steps[1].r==bronze)
+    local times=math.ceil(2*need/per) assert(C.plan().steps[1].n==times and line(2840).need==times and line(2840).own==math.min(3,times))
+    N.cfg.subcraft=false C.changed() assert(line(2841).missing==2*need) N.cfg.subcraft=true C.changed()
+    -- Stock is only used once, twinks and the account bank count
+    twin("Anna",{level=30,skills={[164]=200},stock={bags={t=1,items={[2841]=2}}}}) C.changed() assert(line(2841).away==2)
+    N.account.vault={t=1,items={[2841]=1}} C.changed() assert(line(2841).away==3) N.account.vault=nil N.account.characters["Anna-Realm"]=nil C.changed()
+    assert(C.possible(deep)==0)
+    -- Buttons of the list
+    U.crafting.select("queue") button("+5"):Click() assert(C.entry(deep).n==7) button("-1"):Click() assert(C.entry(deep).n==6)
+    -- Shopping list by source, hand-over to Auctionator
+    local thread for id in pairs(N.pack("i").rel.i) do local v=E.vendor(id) if v and not v.limited and not v.reference and v.v<200 then thread=id break end end
+    C.need(thread,4) C.need(765,10) E.setOwn(2841,900)
+    local groups,all=C.shopping() assert(#all>=2)
+    local function inside(g,id) for _,e in ipairs(groups[g]) do if e.id==id then return e end end end
+    assert(inside("vendor",thread) and inside("gather",765),"silverleaf without a price is gathered")
+    E.setOwn(765,50) groups=C.shopping() assert(inside("market",765).cost==500)
+    local sent Auctionator={API={v1={GetAuctionPriceByItemID=function() end,ConvertToSearchString=function(_,t) return t.searchString.."/"..t.quantity end,CreateShoppingList=function(who,name,list) sent={who,name,list} end}}}
+    U.crafting.select("buy") button(L("sendAuctionator")):Click() assert(sent[2]=="Forever Nexus" and #sent[3]==#all)
+    Auctionator=nil U.crafting.refresh()
+    -- Routes: complete, in order, only with reachable recipes
+    local pagesList={"queue","buy","pairs",164}
+    for _,skill in ipairs(C.skills) do
+        for _,from in ipairs({1,140,290}) do
+            N.player.skills[skill]=from
+            local route=C.route(skill,300,function() end) drain() route=route or C.route(skill,300,function() end)
+            local at=from
+            for _,s in ipairs(route.list) do
+                local r=s.r and N.row("r",s.r)
+                assert(s.from==at and s.to>s.from and (s.gap or s.crafts>=s.to-s.from and r[3]==skill and N.learnAt(r)<=s.from and s.from<r[7] and not C.slow[s.r] and (s.how~="book" or s.book) and (not s.cost or s.priced)),skill.." "..at)
+                at=s.to
+            end
+            assert(at==300,skill..": every rank is a step or a named gap")
+        end
+    end
+    N.player.skills={[164]=100,[182]=120,[186]=90,[333]=60}
+    for _,k in ipairs({182,186,333}) do pagesList[#pagesList+1]=k end
+    pages("crafting",pagesList)
+    -- Gathering: every zone has reachable nodes, a tour visits each point once
+    for _,skill in ipairs({182,186}) do
+        local fields=C.fields(skill) assert(#fields>5)
+        for _,z in ipairs(fields) do
+            for o in pairs(z.nodes) do assert((N.row("o",o)[4] or 1)<=N.player.skills[skill]) end
+            local tour,seen=C.tour(z.zone,z.nodes),{}
+            assert(#tour>0 and #tour<=60)
+            for _,p in ipairs(tour) do assert(not seen[p]) seen[p]=true end
+        end
+        C.travel(fields[1].zone,fields[1].nodes) assert(W.point.uiMapID==fields[1].zone)
+        local first=W.point.x..W.point.y
+        if #C.trip.points>1 then C.go(1) assert(W.point.x..W.point.y~=first) C.go(-1) assert(W.point.x..W.point.y==first) end
+        U.crafting.select(skill) button(L("showMap")):Click() assert(WorldMapFrame:IsVisible() and WorldMapFrame.id==fields[1].zone and #WorldMapFrame.pins>0)
+        button(L("tripEnd")):Click() assert(not C.trip)
+    end
+    for _,class in ipairs({1,8,11}) do be(class,60) local list=C.pairs() assert(#list>=5) for _,c in ipairs(list) do assert(c.share<=1 and (not c.partner or N.advisor.primary[c.partner])) end end
+    be(1,60)
+    -- Take over a route, clear both lists
+    N.player.skills={[164]=100} U.crafting.select(164) drain() button(L("routeAll")):Click() assert(#C.queue()>1 and U.crafting.key=="queue")
+    button(L("listsClear")):Click() assert(#C.queue()==0 and next(E.book().need)==nil)
+    -- Record pages
+    U.open("r",deep) assert(shown(L("costTitle"))) button("+5"):Click() assert(C.entry(deep).n==5) button(L("queueRemove")):Click() assert(not C.entry(deep))
+    U.open("i",2841) button("+20"):Click() assert(E.book().need[2841]==20) button(string.format(L("buyRemove"),20)):Click() assert(not E.book().need[2841])
+    N.setModule("crafting",false) U.open("r",deep) assert(not shown(L("queueTitle"))) clean()
+end
+-- What the assistant says about it
+function cases.advice()
+    bags({{2589,30},{2589,1},{25,1,true}})
+    local L,U,B=ready()
+    local A,C,E=N.advisor,N.craft,N.economy
+    be(1,60)
+    local recipe for id,r in pairs(N.pack("r").rows.r) do if r[8] and #E.mats(id)==1 and E.mats(id)[1][1]==2589 then recipe=id break end end
+    N.char.recipes[recipe]=true C.add(recipe,1) C.need(765,5)
+    local book,taught
+    for id,rel in pairs(N.pack("i").rel.i) do local r=N.row("i",id) if rel.t and r[6]==9 and r[14]~=1 then for _,_,q in N.links(rel.t) do book,taught=id,q end if book then break end end end
+    W.slots[0][4]={itemID=book,stackCount=1}
+    W.size[0]=6
+    twin("Anna",{level=30,skills={[N.row("r",taught)[3]]=300},recipes="1",stock={bags={t=1,items={[765]=5}},mail={t=W.now,items={[25]=1},count=2,expires=W.now+86400}}})
+    settle() slash("") drain()
+    local function find(key) for _,e in ipairs(A.list) do if e.key==key then return e end end end
+    A.reset() U.show("dashboard") drain()
+    local keys={} for _,e in ipairs(A.list) do keys[#keys+1]=e.key assert(not e.title:find("nil") and not (e.reason or ""):find("nil") and not e.title:find("_")) end
+    for _,key in ipairs({"craft"..recipe,"fetch765","mailAnna-Realm","book"..book,"bags"}) do assert(find(key),key.." missing in "..table.concat(keys," ")) end
+    find("mailAnna-Realm").go() assert(U.page=="characters" and U.characters.key=="Anna-Realm")
+    find("craft"..recipe).go() assert(U.page=="crafting" and U.crafting.key=="queue")
+    find("bags").go() assert(U.page=="economy" and U.economy.key=="sell") drain()
+    clean()
+end
+-- Saved data of v0.3.0
+function cases.phasethree()
+    ForeverNexusDB={schema=2,setup="0.3.0-alpha",lastVersion="0.3.0-alpha",settings={language="deDE",theme="forever",modules={quests=false}},builds={},characters={["Other-Realm"]={name="Other",class="MAGE",level=20}}}
+    ForeverNexusCharacter={schema=2,known=true,favorites={i19019=true},play={spec=11}}
+    start(N)
+    local D=N.ui.setup
+    assert(D.mode=="news" and shown(N.L("mod_economy_tip")) and not shown(N.L("mod_guides_tip")) and N.cfg.theme=="forever" and not N.enabled("quests") and N.enabled("economy") and N.char.favorites.i19019 and N.char.play.spec==11)
+    button(N.L("newsSetup")):Click()
+    local keys={} for _,s in ipairs(D.list) do keys[#keys+1]=s.key end
+    assert(table.concat(keys," ")=="economy modules finish",table.concat(keys," "))
+    layout(D.frame,D.flow) D.quick() D.finish()
+    assert(#N.stock.list()==1,"characters without a record are not shown") slash("characters") drain() clean()
+end
+-- Damaged economy data must not stop the login
+function cases.damaged()
+    ForeverNexusDB={schema=2,setup="0.4.0-alpha",lastVersion="0.4.0-alpha",settings={language="deDE",price="x",watch=3},vault={items={[25]="a",x=2}},
+        books={["Realm-A"]={own={[25]=-3,a=4,[2589]=12},seen="x",queue={{r="a"},{r=2963,n=2},5},need={[25]=0/0,[2589]=3}},[5]=1},
+        characters={["A-Realm"]={name="A",seen="x",stock=5,gold=3,recipes=7,skills="a"},["B-Realm"]={name="B",seen=5,realm="Realm",side=1,money="x",stock={bags={items=4},bank={t=1,items={[25]=2,b=3}}},skills={[164]="x",[197]=40}}}}
+    ForeverNexusCharacter={schema=2,known=true}
+    start(N)
+    assert(N.cfg.price=="auto" and N.cfg.watch==true and N.economy.book().own[2589]==12 and not N.economy.book().own[25] and N.economy.book().need[2589]==3)
+    slash("characters") drain() for _,c in ipairs(N.stock.list()) do N.ui.characters.select(c.key) end
+    slash("economy") drain() slash("professions") drain() N.ui.open("i",25) clean()
+end
 function cases.phasetwo()
     ForeverNexusDB={schema=2,setup="0.2.0-alpha",lastVersion="0.2.0-alpha",settings={theme="forever",font=14,language="deDE",modules={quests=false},filters={["items.quality"]=4}},characters={}}
     ForeverNexusCharacter={schema=2,known=true,favorites={i19019=true},recipes={[2660]=true},play={spec="Furor",role="tank",content="pve",goals={gold=true}}}
@@ -784,10 +1047,10 @@ function cases.phasetwo()
     assert(D.mode=="news") layout(D.frame,D.flow) assert(shown(L("mod_assistant")) and not shown(L("mod_quests")))
     button(L("newsSetup")):Click()
     local keys={} for _,s in ipairs(D.list) do keys[#keys+1]=s.key end
-    assert(table.concat(keys," ")=="assistant modules finish",table.concat(keys," "))
+    assert(table.concat(keys," ")=="assistant economy modules finish",table.concat(keys," "))
     layout(D.frame,D.flow) assert(shown(L("spec")))
     button(L("start_search")):Click() button("Furor"):Click() assert(N.char.play.spec==12 and N.cfg.start=="search")
-    button(L("next")):Click() button(L("next")):Click() assert(shown("Furor")) button(L("finishOpen")):Click()
+    button(L("next")):Click() layout(D.frame,D.flow) button(L("next")):Click() button(L("next")):Click() assert(shown("Furor")) button(L("finishOpen")):Click()
     assert(U.page=="search" and N.account.setup==N.version)
     clean()
 end

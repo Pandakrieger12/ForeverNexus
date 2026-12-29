@@ -2,7 +2,7 @@ local _, N = ...
 local U, T, L = N.ui, N.theme, N.L
 local B, S = U.browser, U.settings
 local w, h = 1120, 700
-local nav, planned, step = {}, {}, 34
+local nav, planned, step = {}, {}, 33
 
 function U.place()
     if not U.root then return end
@@ -113,6 +113,7 @@ local function labels()
         end
     end
     y=y+6
+    U.planned:SetShown(#planned>0)
     U.planned:ClearAllPoints()
     U.planned:SetPoint("TOPLEFT",U.root,"TOPLEFT",20,-y)
     U.planned:SetText(L("planned"))

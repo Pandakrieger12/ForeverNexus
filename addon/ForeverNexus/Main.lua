@@ -15,8 +15,10 @@ N.module("assistant",{since="0.3.0",start=reset})
 N.module("classes",{since="0.3.0",start=reset,stop=reset})
 N.module("ratings",{since="0.3.0",start=reset,stop=reset})
 N.module("guides",{since="0.3.0",start=reset,stop=reset})
-N.module("economy",{planned=true})
-N.module("characters",{planned=true})
+local function stock() N.stock.restore() reset() end
+N.module("crafting",{since="0.4.0",start=stock,stop=reset})
+N.module("economy",{since="0.4.0",start=function() stock() N.economy.start() end,stop=reset})
+N.module("characters",{since="0.4.0",start=stock,stop=reset})
 
 local function refresh()
     if not N.cfg then return end
@@ -43,7 +45,7 @@ N.on("ITEM_DATA_LOAD_RESULT",function(id,ok)
     if ok and B.kind=="i" and id==B.id and B.frame and B.frame:IsVisible() then B.show(true) end
 end)
 
-local pages={settings="settings",favorites="favorites",assistant="dashboard",assistent="dashboard",talents="talents",talente="talents",gear="gear",["ausrüstung"]="gear",guides="guides"}
+local pages={settings="settings",favorites="favorites",assistant="dashboard",assistent="dashboard",talents="talents",talente="talents",gear="gear",["ausrüstung"]="gear",guides="guides",professions="crafting",berufe="crafting",economy="economy",wirtschaft="economy",characters="characters",charaktere="characters"}
 SLASH_FOREVERNEXUS1="/fn"
 SLASH_FOREVERNEXUS2="/forevernexus"
 SlashCmdList.FOREVERNEXUS=function(text)

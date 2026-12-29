@@ -1,6 +1,6 @@
 # Datenquellen und Datenqualität
 
-[Zur Übersicht](../README.md) · Recherche vom 28.12.2026
+[Zur Übersicht](../README.md) · Recherche vom 29.12.2026
 
 Geprüft wurden öffentlich zugängliche Beschreibungen, Lizenzangaben und Nutzungsbedingungen. Für Phase 1 wurden zwei Datenbestände extern abgeglichen. Es gab keinen kostenpflichtigen Zugang und keinen Abgleich im Spiel. Vor einer Auslieferung zählen die Bedingungen der konkret verwendeten Version und ihrer Vorquellen.
 
@@ -21,6 +21,8 @@ Der [Import](import.md) verwendet weiterhin zwei Bestände: die GPLv3-Kompilatio
 | Gegenstände und Fundorte aus der WoWSims-Datenbank | Nur wenn der Forever-Client den Gegenstand ebenfalls kennt. Fundorte als „gelistet“, ohne Chance |
 | Builds aus TalentPath und Wowhead | Ausgelassen, keine ausreichende Erlaubnis zur Weitergabe |
 | Alte Classic-Talente in ForeverDB | Ausgelassen, Forever hat eigene Talentbäume |
+| Marktpreise | Nicht enthalten. Sie entstehen nur lokal aus Auctionator, eigenen Suchen oder Eingaben |
+| Rezepte mit unplausiblem Lernwert (mindestens 80 unter der gelben Schwelle) | Die gelbe Schwelle ersetzt den Wert, die Rezeptseite zeigt das |
 | Vollständige Questtexte | Ausgelassen, nur die kurze Zielbeschreibung |
 
 Es ist kein Bibliothekscode eingebettet. Native Frames und Ereignisse reichen aus.

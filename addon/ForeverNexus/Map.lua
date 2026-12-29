@@ -180,7 +180,7 @@ function M.show(kind,id,list)
     M.focus = {kind=kind,id=id,list=list}
     local s
     if list then s=N.place(list[1].kind,list[1].id) else s=N.place(kind,id) end
-    if kind=="z" then s={id} M.focus=nil end
+    if kind=="z" then s={id} if not list then M.focus=nil end end
     if not s then return end
     if C_Map and C_Map.OpenWorldMap then call(C_Map.OpenWorldMap,s[1])
     elseif OpenWorldMap then call(OpenWorldMap,s[1]) end

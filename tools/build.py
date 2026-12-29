@@ -9,7 +9,7 @@ import zipfile
 from import_data import KINDS, ROOT, SCHEMAS, unique
 from import_world import LINK
 
-VERSION = '0.3.0-alpha'
+VERSION = '0.4.0-alpha'
 
 
 def lua(value):

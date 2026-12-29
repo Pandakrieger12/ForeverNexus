@@ -1,6 +1,6 @@
 # Architektur
 
-[Zur Übersicht](../README.md) · v0.3.0-alpha · 28.12.2026
+[Zur Übersicht](../README.md) · v0.4.0-alpha · 29.12.2026
 
 ## Aufbau
 
@@ -17,8 +17,12 @@
 | [Talents.lua](../addon/ForeverNexus/Talents.lua) | Talentregeln, Erkennung, Builds, Reihenfolge je Stufe, Import und Export, Klassenfähigkeiten |
 | [Gear.lua](../addon/ForeverNexus/Gear.lua) | Werte, Bewertung, Bezugswege, Verbesserungen, Verzauberungen, Vergleichssets, Hintergrundarbeit |
 | [Advisor.lua](../addon/ForeverNexus/Advisor.lua) | Empfehlungen sammeln, ordnen, ausblenden |
+| [Stock.lua](../addon/ForeverNexus/Stock.lua) | Taschen, Bank, Accountbank, Post, Gold und Berufe aller Charaktere |
+| [Economy.lua](../addon/ForeverNexus/Economy.lua) | Preise, Kosten, Gewinn, Verkauf, Goldfarmen, Notizen aus eigenen Suchen, Auctionator |
+| [Craft.lua](../addon/ForeverNexus/Craft.lua) | Auftrags- und Einkaufsliste, Fertigkeitsrouten, Sammelrouten, Berufskombinationen |
 | [Guides.lua](../addon/ForeverNexus/Guides.lua) | Detailseiten für Talente, Fähigkeiten, Builds und Guides samt dynamischer Bausteine |
 | [PageAssistant.lua](../addon/ForeverNexus/PageAssistant.lua), [PageTalents.lua](../addon/ForeverNexus/PageTalents.lua), [PageGear.lua](../addon/ForeverNexus/PageGear.lua) | Oberflächen von Assistent, Talentplaner und Ausrüstungsplaner |
+| [PageCraft.lua](../addon/ForeverNexus/PageCraft.lua), [PageEconomy.lua](../addon/ForeverNexus/PageEconomy.lua), [PageCharacters.lua](../addon/ForeverNexus/PageCharacters.lua) | Oberflächen von Berufen, Wirtschaft und Charakteren |
 | [Flow.lua](../addon/ForeverNexus/Flow.lua), [Widgets.lua](../addon/ForeverNexus/Widgets.lua) | Wiederverwendbare Bedienelemente und Darstellung der Einträge |
 | [Browser.lua](../addon/ForeverNexus/Browser.lua), [Window.lua](../addon/ForeverNexus/Window.lua) | Listen, Filter, Fenster, Navigation, Verlauf |
 | [Settings.lua](../addon/ForeverNexus/Settings.lua), [Setup.lua](../addon/ForeverNexus/Setup.lua) | Einstellungen, Einrichtungsassistent, neue Charaktere, Neuerungen |
@@ -36,6 +40,12 @@
 
 **Empfehlungen.** Jede Quelle meldet Einträge mit Priorität, Grund und Ziel. Ein gewähltes Ziel hebt sie um 18 Punkte an. Eine neue Quelle braucht nur einen Aufruf von `A.source`.
 
+**Bestände.** Taschen werden eine Sekunde nach der letzten Änderung gelesen, Bank und Post nur bei geöffnetem Fenster. Unvollständige Antworten des Clients verändern nichts. Jeder Stand trägt seinen Zeitpunkt. Material zählt nur bei Charakteren desselben Realms und derselben Fraktion als erreichbar, die Accountbank immer.
+
+**Preise.** Ein eigener Preis hat Vorrang, danach zählt die frischere Quelle aus Auctionator und eigenen Suchen. Weitere Quellen lassen sich in `E.sources` und `E.order` ergänzen. Preise, Auftrags- und Einkaufsliste gelten je Realm und Fraktion. Die Kosten eines Gegenstands sind der günstigste Weg aus Händler, Markt und Herstellung mit einem bekannten Rezept. Fehlt ein Materialpreis, bleiben Kosten und Gewinn offen. Eigene Notizen verfallen nach 45 Tagen und sind auf 6.000 je Markt begrenzt.
+
+**Fertigkeitsroute.** Für jeden Punkt zählt das Rezept mit den geringsten Materialkosten je erwartetem Fertigkeitspunkt. Berücksichtigt werden bekannte Rezepte, Lehrer, Händlerrezepte und einfache Startrezepte. Kleine Ersparnisse unter 20 % führen zu keinem Wechsel. Ohne Preis dient der Händlerwert nur zum Ordnen und erscheint nicht als Kosten. Lücken nennt die Route.
+
 **Karte.** Das Add-on meldet bei `WorldMapFrame` einen eigenen Datenanbieter an, sobald die Karte erstmals geöffnet wird. Pro Karte gibt es höchstens 350 Markierungen. Wegpunkte gehen an Polestar, TomTom oder die Spielkarte. Der Charakter wird nicht bewegt.
 
 **Hintergrundarbeit.** Bei geschlossenem Fenster laufen keine Zeitgeber. Ereignisfolgen werden zusammengefasst. Bewertung und Empfehlungen laufen als Coroutinen mit höchstens etwa 2 ms je Frame, nur bei sichtbarer Seite, nie im Kampf und nur nach Änderungen (`N.job`, `N.pause`). Tooltips laden keine Datenpakete.
@@ -52,7 +62,7 @@
 
 ## Speicherstände
 
-`ForeverNexusDB` enthält die Kontoeinstellungen, die letzte eingerichtete und gesehene Version je Charakter optional eigene Einstellungen sowie eigene Builds. `ForeverNexusCharacter` enthält Favoriten, gelernte Rezepte, Spielrichtung, Ziele, genutzten Build, Wunschliste und ausgeblendete Empfehlungen. Die Spezialisierung ist seit v0.3.0 die Nummer eines Talentbaums. Der frühere Platzhaltername wird verworfen. Schema 2 übernimmt Stände aus Schema 1. Neuere Schemata werden nur gelesen und nie überschrieben.
+`ForeverNexusDB` enthält die Kontoeinstellungen, die letzte eingerichtete und gesehene Version je Charakter optional eigene Einstellungen sowie eigene Builds. Seit v0.4.0 kommen datierte Bestände je Charakter, die Accountbank sowie Preise und Listen je Markt hinzu. Beschädigte Einträge werden beim Laden verworfen. `ForeverNexusCharacter` enthält Favoriten, gelernte Rezepte, Spielrichtung, Ziele, genutzten Build, Wunschliste und ausgeblendete Empfehlungen. Die Spezialisierung ist seit v0.3.0 die Nummer eines Talentbaums. Der frühere Platzhaltername wird verworfen. Schema 2 übernimmt Stände aus Schema 1. Neuere Schemata werden nur gelesen und nie überschrieben.
 
 ## Oberfläche und Designrecherche
 
@@ -66,7 +76,7 @@ Spielgrafiken werden nur über ihre Namen im Client angesprochen und nicht mitge
 
 ## Langfristiges Zielbild
 
-Die folgenden Abgrenzungen gelten als Entwurf für die späteren Fachmodule. Wirtschaft und charakterübergreifende Verwaltung gehören noch nicht zur Alpha.
+Die folgenden Abgrenzungen gelten als Entwurf für die späteren Fachmodule.
 
 ## Verantwortlichkeiten im Spiel
 

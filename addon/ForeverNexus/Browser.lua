@@ -6,7 +6,7 @@ U.browser = B
 local W, H, LIST = 910, 605, 489
 local every = N.kindList
 local function sells(_,r,l) return l.sells~=nil or r[10]~=nil and r[10]:find("v",1,true)~=nil end
-U.pageOrder = {"dashboard","talents","gear","guides","search","items","npcs","vendors","quests","dungeons","recipes","classes","map","favorites"}
+U.pageOrder = {"dashboard","talents","gear","crafting","economy","characters","guides","search","items","npcs","vendors","quests","dungeons","recipes","classes","map","favorites"}
 U.pages = {
     search={kinds=every,filters={"mixed"},spans={},sorts={"name","id"},icon="search"},
     items={kinds={"i"},filters={"type","quality","slot","armor","weapon","class","source","craft","wearable"},spans={"level","ilvl"},

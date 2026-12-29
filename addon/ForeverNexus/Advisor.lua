@@ -106,11 +106,11 @@ function A.recipes(skill)
             local known=N.recipeKnown(id)
             if known then out.known=out.known+1 end
             if rank then
-                if (r[4] or 0)<=rank and (r[7] or 0)>rank then
+                if (N.learnAt(r) or 0)<=rank and (r[7] or 0)>rank then
                     local chance=rank<(r[5] or 0) and 1 or rank<(r[6] or 0) and 2 or 3
                     out.useful[#out.useful+1]={id=id,known=known,chance=chance,mats=N.count(N.rel("r",id).mats)}
                 end
-                if known==false and r[4] and r[4]<=rank and N.rel("r",id).trainers then out.learn[#out.learn+1]=id end
+                if known==false and r[4] and N.learnAt(r)<=rank and N.rel("r",id).trainers then out.learn[#out.learn+1]=id end
             end
         end
         n=n+1
@@ -262,33 +262,39 @@ end)
 
 -- Vendor value of an average loot around the own level: {{id, value, tries}}. Own background job, once per level.
 local gold={}
+-- worth(id, row) -> money for one unit, true when it is a market price. Runs inside a job.
+function A.loot(at,worth)
+    local d,out,n=N.pack("n"),{},0
+    for id,r in pairs(d and N.pack("i") and d.rows.n or {}) do
+        n=n+1
+        local low=r[5] or r[6]
+        if low and low>=at-6 and low<=at and (r[7] or 0)==0 and N.rel("n",id).loot and N.rel("n",id).pos then
+            local value,tries,market=0,0,0
+            for _,kind,i,rest in N.links(N.rel("n",id).loot) do
+                local cell=N.cells(rest)
+                local item=N.row("i",i)
+                if kind=="i" and cell[1] and not cell[3] and cell[2]>=20 and item then
+                    local unit,traded=worth(i,item)
+                    if unit>0 then
+                        value=value+unit*cell[1]/cell[2]
+                        if traded then market=market+unit*cell[1]/cell[2] end
+                        tries=math.max(tries,cell[2])
+                    end
+                end
+            end
+            if tries>=100 and value>0 then out[#out+1]={id=id,value=value,tries=tries,market=market} end
+        end
+        if n%60==0 then N.pause() end
+    end
+    table.sort(out,function(a,b) if a.value~=b.value then return a.value>b.value end return a.id<b.id end)
+    for i=#out,13,-1 do out[i]=nil end
+    return out
+end
 function A.gold(done)
     local at=level()
     if gold[at] then return gold[at] end
     if N.busy("gold") or N.combat() then return end
-    N.job("gold",function()
-        local d,out,n=N.pack("n"),{},0
-        for id,r in pairs(d and N.pack("i") and d.rows.n or {}) do
-            n=n+1
-            local low=r[5] or r[6]
-            if low and low>=at-6 and low<=at and (r[7] or 0)==0 and N.rel("n",id).loot and N.rel("n",id).pos then
-                local value,tries=0,0
-                for _,kind,i,rest in N.links(N.rel("n",id).loot) do
-                    local cell=N.cells(rest)
-                    local item=N.row("i",i)
-                    if kind=="i" and cell[1] and not cell[3] and cell[2]>=20 and item and (item[17] or 0)>0 then
-                        value=value+item[17]*cell[1]/cell[2]
-                        tries=math.max(tries,cell[2])
-                    end
-                end
-                if tries>=100 and value>0 then out[#out+1]={id=id,value=value,tries=tries} end
-            end
-            if n%60==0 then N.pause() end
-        end
-        table.sort(out,function(a,b) if a.value~=b.value then return a.value>b.value end return a.id<b.id end)
-        for i=#out,13,-1 do out[i]=nil end
-        return out
-    end,function(list) gold[at]=list done() end)
+    N.job("gold",function() return A.loot(at,function(_,item) return item[17] or 0 end) end,function(list) gold[at]=list done() end)
 end
 
 -- Refresh ----------------------------------------------------------------

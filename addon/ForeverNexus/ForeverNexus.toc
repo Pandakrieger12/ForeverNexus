@@ -1,8 +1,8 @@
 ## Interface: 16001
 ## Title: Forever Nexus
-## Notes: Assistant, talents, gear, guides and a linked database for Forever.
-## Notes-deDE: Spielassistent, Talente, Ausrüstung, Guides und verknüpfte Datenbank für Forever.
-## Version: 0.3.0-alpha
+## Notes: Assistant, talents, gear, professions, economy, characters, guides and a linked database for Forever.
+## Notes-deDE: Spielassistent, Talente, Ausrüstung, Berufe, Wirtschaft, Charaktere, Guides und verknüpfte Datenbank für Forever.
+## Version: 0.4.0-alpha
 ## Author: Forever Nexus contributors
 ## IconTexture: Interface\AddOns\ForeverNexus\Icon
 ## SavedVariables: ForeverNexusDB
@@ -21,6 +21,9 @@ Describe.lua
 Talents.lua
 Gear.lua
 Advisor.lua
+Stock.lua
+Economy.lua
+Craft.lua
 Guides.lua
 UI.xml
 Main.lua

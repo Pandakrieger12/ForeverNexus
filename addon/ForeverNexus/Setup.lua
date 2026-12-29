@@ -89,6 +89,7 @@ D.step("language","0.1.0",function() return S.language() end)
 D.step("design","0.2.0",function() return S.design() end)
 D.step("play","0.2.0",function() return S.play() end)
 D.step("assistant","0.3.0",function() return S.assistant(D.since) end)
+D.step("economy","0.4.0",function() return S.economy() end)
 D.step("modules","0.2.0",function() return S.modules(D.since) end)
 D.step("addons","0.2.0",function() return S.addons() end)
 D.step("finish","0.0.0",function()
@@ -106,6 +107,7 @@ D.step("finish","0.0.0",function()
     add("design",L("theme_"..c.theme).."  ·  "..L("accent")..": "..L("accent_"..c.accent).."  ·  "..L("font").." "..c.font.."  ·  "..math.floor(c.scale*100+.5).." %")
     add("play",L("content_"..(play.content or "both")).."  ·  "..L("playRole_"..(play.role or "none")).."  ·  "..L("spec").." "..(play.spec and N.talents.treeName(play.spec) or L("auto")))
     add("assistant",L("start").." "..L("start_"..c.start).."  ·  "..L("gearContent").." "..L("content_"..N.gear.choice()))
+    add("economy",L("price")..": "..L("price_"..c.price).."  ·  "..L("watch")..": "..L(c.watch and "yes" or "off"))
     local on,off={},{}
     for _,m in ipairs(N.moduleOrder) do
         if not m.planned then local t=N.enabled(m.key) and on or off t[#t+1]=L("mod_"..m.key) end

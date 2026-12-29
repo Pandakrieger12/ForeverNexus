@@ -13,6 +13,10 @@ function N.money(v)
     if c>0 or #out==0 then out[#out+1]=c..L("copper") end
     return table.concat(out," ")
 end
+-- Profit or loss with a sign
+function N.signed(v)
+    return (v<0 and "-" or "+")..N.money(math.floor(math.abs(v)+.5))
+end
 local function range(a,b)
     if not a and not b then return "?" end
     if not a or not b or a==b then return tostring(a or b) end
@@ -243,6 +247,8 @@ function describe.i(add,id,r,rel)
         if not any then add.text(L("noGear"),"muted") end
     end
     describe.rating(add,id)
+    describe.stock(add,id)
+    describe.market(add,id)
     local farm=N.enabled("npcs") and N.farm(id) or {}
     if #farm>0 then
         add.head(L("farm"))
@@ -302,6 +308,59 @@ function describe.i(add,id,r,rel)
     end
     N.notes(id,add.text)
     if r[23]~="" then add.field("conflict",r[23]) end
+end
+
+-- Where the characters of the account keep this item
+function describe.stock(add,id)
+    if not N.enabled("characters") then return end
+    local c=N.stock.count(id)
+    local vault=N.account.vault
+    if c.own+c.vault+#c.others==0 then return end
+    add.head(L("stockTitle"))
+    local own={}
+    for _,place in ipairs(N.stock.places) do if c[place]>0 then own[#own+1]={place,c[place]} end end
+    if #own>0 then add.field("stockOwn",N.stock.where(own)) end
+    if c.vault>0 then add.field("place_vault",c.vault.."  ·  "..N.ago(vault.t)) end
+    for _,o in ipairs(c.others) do
+        add.text(o.name..":  "..N.stock.where(o.where)..(o.reach and "" or "  ·  "..L("outOfReach")),o.reach and "ink" or "muted")
+    end
+end
+-- Buying, crafting and farming side by side
+function describe.market(add,id)
+    if not N.enabled("economy") then return end
+    local E,r=N.economy,N.row("i",id)
+    local p,own=E.price(id),E.book().own[id]
+    if r[14]==1 and not p or r[14]==4 then return end
+    add.head(L("marketTitle"))
+    if p then add.field("marketPrice",N.money(math.floor(p.v)).."  ·  "..E.priceNote(p))
+        add.field("afterCut",N.money(math.floor(p.v*(1-E.cut))))
+    else add.text(L("marketNone"),"muted","small") end
+    local best,ways=E.cost(id),E.ways(id)
+    for _,w in ipairs(ways) do
+        if w.way~="market" then
+            local mark=best and best.way==w.way and best.recipe==w.recipe and #ways>1
+            local right=w.v and N.money(math.ceil(w.v)) or L("priceMissing")
+            local note=mark and L("cheapest") or nil
+            if w.way=="vendor" then
+                local weak=w.reference and L("reference") or w.limited and string.format(L("stock"),w.limited)
+                add.link("n",w.npc,right,(note and note..(weak and "  ·  " or "") or "")..(weak or ""),{text=L("way_vendor")..":  "..N.name("n",w.npc)})
+            else add.link("r",w.recipe,right,note,{text=L("way_craft")..":  "..N.name("r",w.recipe)}) end
+        end
+    end
+    local source=N.craft.source(id)
+    if source then add.link("o",source.o,L("skill").." "..(source.skill or "?"),nil,{text=L("way_gather")..":  "..N.name("o",source.o)}) end
+    add.out[#add.out+1]={t="input",label=L("ownPrice"),value=own and N.money(own) or "",commit=function(text)
+        local v=E.parse(text)
+        if v or text=="" then E.setOwn(id,v) end
+    end}
+    local buttons={}
+    if N.enabled("crafting") then
+        local need=E.book().need[id] or 0
+        for _,n in ipairs({1,5,20}) do buttons[#buttons+1]={label="+"..n,tip=L("buyAdd"),run=function() N.craft.need(id,(E.book().need[id] or 0)+n) end} end
+        if need>0 then buttons[#buttons+1]={label=string.format(L("buyRemove"),need),active=true,run=function() N.craft.need(id,0) end} end
+        add.text(L("buyTitle"),"muted","small")
+        add.buttons(buttons)
+    end
 end
 
 -- "pvp;rep:510:6" -> readable lines
@@ -448,17 +507,47 @@ function describe.r(add,id,r,rel)
     add.text("#"..id.."   ·   "..N.term("skill",r[3]),"muted")
     local known=N.recipeKnown(id)
     add.field("status",known and L("known") or L(known==false and "notKnown" or "knownUnclear"))
-    if r[4] then add.field("learnAt",r[4]..(N.player.skills[r[3]] and "  ("..L("you").." "..N.player.skills[r[3]]..")" or "")) end
+    local at,guess=N.learnAt(r)
+    if at then add.field("learnAt",(guess and "?  ("..string.format(L("learnGuess"),at)..")" or at)..(N.player.skills[r[3]] and "  ("..L("you").." "..N.player.skills[r[3]]..")" or "")) end
     if r[5] then add.field("skillSteps",table.concat({r[5] or "?",r[6] or "?",r[7] or "?"}," / ")) end
     if r[8] then add.head(L("product")) add.link("i",r[8],(r[9] or 1)>1 and "× "..r[9] or nil) end
     local rows={}
     for item,n in (rel.mats or ""):gmatch("i(%d+):(%d+)") do rows[#rows+1]=function() add.link("i",tonumber(item),"× "..n) end end
     add.section("mats",L("materials"),rows)
+    describe.work(add,id)
     if rel.books then add.links("books",L("learnBook"),rel.books) end
     if rel.trainers then
         add.links("trainers",L("learnTrainer"),rel.trainers,function(_,i) return N.where("n",i) end)
     end
     if not rel.books and not rel.trainers then add.head(L("sources")) add.text(L("noTeacher"),"muted") end
+end
+-- Who can craft it, what it costs and what it earns
+function describe.work(add,id)
+    local C,E=N.craft,N.economy
+    if N.enabled("characters") then
+        local makers=C.makers(id)
+        if #makers>0 then add.field("makers",table.concat(makers,", ")) end
+    end
+    if N.enabled("economy") then
+        local v=E.recipe(id)
+        add.head(L("costTitle"))
+        if #v.missing>0 then
+            local names={}
+            for i=1,math.min(3,#v.missing) do names[i]=N.name("i",v.missing[i]) end
+            add.text(string.format(L("costMissing"),table.concat(names,", ")..(#v.missing>3 and " …" or "")),"muted","small")
+        else add.field("costMaterials",N.money(math.ceil(v.cost))) end
+        if v.market then add.field("incomeMarket",N.money(math.floor(v.market)).."  ·  "..E.priceNote(v.price)) end
+        if v.vendor then add.field("incomeVendor",N.money(math.floor(v.vendor))) end
+        if v.profit then add.field("profit",N.signed(v.profit)) end
+    end
+    if N.enabled("crafting") then
+        local e=C.entry(id)
+        add.text(L("queueTitle")..(e and ":  "..e.n or "").."  ·  "..string.format(L("possibleNow"),C.possible(id)),"muted","small")
+        local list={}
+        for _,n in ipairs({1,5,20}) do list[#list+1]={label="+"..n,tip=L("queueAdd"),run=function() C.add(id,n) end} end
+        if e then list[#list+1]={label=L("queueRemove"),active=true,run=function() C.set(id,0) end} end
+        add.buttons(list)
+    end
 end
 
 -- Dungeons and raids -----------------------------------------------------

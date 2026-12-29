@@ -3,7 +3,7 @@ local U, T, L = N.ui, N.theme, N.L
 -- Entry lists for Flow.lua. The setup assistant shows the same sections.
 local S = {tab="general"}
 U.settings = S
-S.tabs = {"general","design","modules","map","addons","profile","system"}
+S.tabs = {"general","design","modules","map","economy","addons","profile","system"}
 
 local function toggle(key,after,note)
     return {t="toggle",label=L(key),note=note,value=N.cfg[key],set=function(v) N.cfg[key]=v if after then after() end end}
@@ -68,6 +68,19 @@ function S.map()
     for _,key in ipairs({"focus","dungeon","vendor","trainer","flight","quest","boss","herb","ore"}) do
         list[#list+1]={t="toggle",label=L("layer_"..key),value=N.cfg.layers[key],set=function(v) N.cfg.layers[key]=v N.map.refresh() end}
     end
+    return list
+end
+-- Prices, saved stocks and crafting lists. Also a step of the setup.
+function S.economy()
+    local list={{t="text",text=L("economyText"),role="muted"}}
+    if N.enabled("economy") then
+        list[#list+1]=choice("price",{"auto","auctionator","seen"},"price_",N.economy.changed)
+        list[#list+1]={t="text",text=L("state_"..N.addonState("auctionator")).."  ·  Auctionator",role="muted",font="small",after=8}
+        list[#list+1]=toggle("watch",nil,L("watchNote"))
+    end
+    if N.enabled("crafting") then list[#list+1]=toggle("subcraft",N.craft.changed,L("subcraftNote")) end
+    list[#list+1]=toggle("stockTip",nil,L("stockTipNote"))
+    if N.enabled("characters") then list[#list+1]={t="text",text=L("stockNote"),role="muted",font="small"} end
     return list
 end
 function S.addons()
@@ -211,7 +224,7 @@ function S.create(root)
     S.frame=U.box("Frame",root,193,78,910,605,"panel",{fade=true})
     S.buttons={}
     for i,key in ipairs(S.tabs) do
-        local b=U.button(S.frame,16+(i-1)*126,14,121,32,function() S.show(key) end)
+        local b=U.button(S.frame,16+(i-1)*110,14,106,32,function() S.show(key) end)
         b.key=key
         S.buttons[i]=b
     end

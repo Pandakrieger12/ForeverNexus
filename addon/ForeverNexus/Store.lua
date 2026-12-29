@@ -111,6 +111,12 @@ function N.name(kind,id)
     return row and N.title(row) or ("#"..id)
 end
 local tablePack = {skill="i",set="i",faction="i",spell="n",sort="q"}
+-- Skill a recipe needs. Some records carry a 1 although the recipe only turns yellow at 200 or 300.
+-- Such a value cannot be right, so the yellow mark counts. The second result says that it was replaced.
+function N.learnAt(r)
+    if r[4] and r[5] and r[5]-r[4]>=80 then return r[5],true end
+    return r[4],false
+end
 function N.term(group,id)
     local db = N.pack(tablePack[group])
     local v = db and db.names[group] and db.names[group][id]
@@ -218,8 +224,9 @@ F.known=function(i,r,_,v)
     local k=N.recipeKnown(i)
     if v=="known" then return k==true end
     if v=="unknown" then return k~=true end
+    if v=="twinks" then return N.craft.maker(i)~=nil and k~=true end
     local rank=N.player.skills[r[3]]
-    return k~=true and rank~=nil and r[4]~=nil and r[4]<=rank
+    return k~=true and rank~=nil and r[4]~=nil and N.learnAt(r)<=rank
 end
 F.taught=function(_,_,l,v)
     if v=="book" then return l.books~=nil elseif v=="trainer" then return l.trainers~=nil end
@@ -386,7 +393,7 @@ local fixed = {
     rank={0,1,4,2,3},ctype={1,2,3,4,5,6,7,8,9},side={"A","H"},role={"v","r","t","f","i","b","a","s","q","boss","hostile"},
     evidence={"o","d"},qevidence={"o","d"},stock={"confirmed","limited","reputation"},
     qside={1,2},status={"available","active","ready","done","open"},kindof={"chain","dungeon","reward","p","e"},
-    known={"known","learnable","unknown"},taught={"trainer","book","none"},size={"dungeon","raid"},continent={1414,1415,947},
+    known={"known","learnable","unknown","twinks"},taught={"trainer","book","none"},size={"dungeon","raid"},continent={1414,1415,947},
     mixed={"i","n","vendor","boss","q","d","r","material","z","o","t","a","b","g"},
     form={"b","t","a"},learn={"learnable","known","later"},group={"class","role","level","raid","stats","profession","gold"},
 }

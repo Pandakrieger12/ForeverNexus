@@ -9,7 +9,7 @@ N.slots = {
 
 function N.character()
     if N.combat() then return end
-    local p = {gear={},skills={},stats={},professions={}}
+    local p = {gear={},skills={},caps={},stats={},professions={}}
     p.name, p.realm = call(UnitName,"player"), call(GetRealmName)
     p.faction, p.level = call(UnitFactionGroup,"player"), call(UnitLevel,"player")
     p.side = p.faction=="Alliance" and 1 or p.faction=="Horde" and 2 or nil
@@ -33,10 +33,10 @@ function N.character()
     local prof = {call(GetProfessions)}
     for i=1,6 do
         if prof[i] then
-            local title,_,rank,_,_,_,line = call(GetProfessionInfo,prof[i])
+            local title,_,rank,cap,_,_,line = call(GetProfessionInfo,prof[i])
             if title then
                 table.insert(p.professions,title.." "..(rank or "?"))
-                if line then p.skills[line] = rank end
+                if line then p.skills[line],p.caps[line] = rank,cap end
             end
         end
     end

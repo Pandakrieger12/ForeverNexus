@@ -20,6 +20,9 @@
   <Script file="PageAssistant.lua"/>
   <Script file="PageTalents.lua"/>
   <Script file="PageGear.lua"/>
+  <Script file="PageCraft.lua"/>
+  <Script file="PageEconomy.lua"/>
+  <Script file="PageCharacters.lua"/>
   <Script file="Window.lua"/>
   <Script file="Setup.lua"/>
   <Script file="Tooltip.lua"/>

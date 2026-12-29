@@ -19,6 +19,13 @@ local function extend(tip,data)
     if N.secret(id) or type(id)~="number" or not N.peek("i",id) then return end
     local line=N.sourceLine(id)
     if line then tip:AddLine("|cff57dbccNexus|r  "..line,.8,.84,.84,true) end
+    if N.cfg.stockTip then
+        local held=N.enabled("characters") and N.stock.line(id)
+        if held then tip:AddLine("|cff57dbccNexus|r  "..held,.8,.84,.84,true) end
+        -- Market prices are looked up once and then kept in memory.
+        local price=N.enabled("economy") and N.economy.price(id)
+        if price then tip:AddLine("|cff57dbccNexus|r  "..N.money(math.floor(price.v)).."  ·  "..N.economy.priceNote(price),.8,.84,.84,true) end
+    end
     -- The rating needs a finished gear plan. It is never worked out for a tooltip.
     if N.enabled("ratings") and N.gear.current then
         local v=N.gear.verdict(id)

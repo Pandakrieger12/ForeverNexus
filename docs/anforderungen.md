@@ -31,7 +31,7 @@ Eine Heilerin sucht einen Gegenstand für ihren nächsten Dungeon. Die Suche zei
 - Jedes Fachmodul einzeln konfigurieren und deaktivieren können. Die Einstellungen müssen eine spätere Reaktivierung erlauben.
 - Deutsch und Englisch von Anfang an für Bedienung und Inhalte berücksichtigen. Weitere Sprachen sollen ergänzbar sein. Fehlende Übersetzungen erkennbar machen.
 - Die manuelle Spielrichtung hat Vorrang vor abgeleiteten Rollen. Bei uneindeutiger Talentverteilung die Unsicherheit anzeigen. Empfehlungen sollen mit den verfügbaren Angaben zu Charakter, Fortschritt und Spielweise nachvollziehbar sein.
-- Automatische Talentvergabe bleibt eine offene Option und ist in v0.3.0 nicht enthalten. Sie kommt ausschließlich nach Nachweis der technischen Machbarkeit und Richtlinienkonformität infrage. Bis dahin beschränkt sich der Assistent auf Planung und Empfehlungen.
+- Automatische Talentvergabe bleibt eine offene Option und ist in v0.4.0 nicht enthalten. Sie kommt ausschließlich nach Nachweis der technischen Machbarkeit und Richtlinienkonformität infrage. Bis dahin beschränkt sich der Assistent auf Planung und Empfehlungen.
 
 ## Übergreifende Anforderungen
 

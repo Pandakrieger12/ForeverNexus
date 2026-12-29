@@ -33,11 +33,15 @@ end
 function N.integration(key)
     return N.cfg.integrations[key]~=false and N.addonState(key)=="ready"
 end
-function N.setIntegration(key,on) N.cfg.integrations[key]=on and true or false end
+function N.setIntegration(key,on)
+    N.cfg.integrations[key]=on and true or false
+    if key=="auctionator" then N.economy.changed() end
+end
 
 -- Auctionator: price of one unit in copper. Age comes from its own scan data when available.
+-- With the economy page this line is part of the market section.
 N.provider("auctionator",function(id)
-    if not N.integration("auctionator") then return end
+    if N.enabled("economy") or not N.integration("auctionator") then return end
     local v1=Auctionator.API.v1
     local price=v1.GetAuctionPriceByItemID("ForeverNexus",id)
     if type(price)~="number" then return end

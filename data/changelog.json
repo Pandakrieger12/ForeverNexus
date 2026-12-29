@@ -1,5 +1,80 @@
 [
  {
+  "version": "0.4.0-alpha",
+  "date": "2026-12-29",
+  "kind": "major",
+  "features": [
+   [
+    "Profession assistant: the cheapest known way to a higher skill, with materials, number of crafts and cost.",
+    "Berufsassistent: der günstigste bekannte Weg zu einer höheren Fertigkeit, mit Materialien, Anzahl der Herstellungen und Kosten."
+   ],
+   [
+    "Order list and shopping list. They count your stock, split intermediate products and sort what is missing by vendor, auction house, gathering and loot.",
+    "Auftragsliste und Einkaufsliste. Sie rechnen deinen Bestand an, zerlegen Zwischenprodukte und ordnen Fehlendes nach Händler, Auktionshaus, Sammeln und Beute."
+   ],
+   [
+    "Gathering routes for herbs and ores with waypoints, and a comparison of profession pairs for your class.",
+    "Sammelrouten für Kräuter und Erze mit Wegpunkten sowie ein Vergleich der Berufskombinationen für deine Klasse."
+   ],
+   [
+    "Economy page: crafting profit, what to sell from your bags, gold farming, and where every price comes from and how old it is.",
+    "Wirtschaftsseite: Gewinn durch Herstellung, Verkauf aus den Taschen, Goldfarmen sowie Herkunft und Alter jedes Preises."
+   ],
+   [
+    "Prices from Auctionator, from your own auction house searches or entered by hand. The shopping list can be sent to Auctionator.",
+    "Preise aus Auctionator, aus eigenen Suchen im Auktionshaus oder von Hand eingetragen. Die Einkaufsliste lässt sich an Auctionator senden."
+   ],
+   [
+    "Character overview: gold, professions, bags, bank, account bank and mail of all your characters, with one search across all of them.",
+    "Charakterübersicht: Gold, Berufe, Taschen, Bank, Accountbank und Post aller Charaktere, mit einer gemeinsamen Suche."
+   ]
+  ],
+  "improvements": [
+   [
+    "Item and recipe pages compare buying, crafting and gathering. Tooltips show stock and price and can be switched off.",
+    "Gegenstands- und Rezeptseiten vergleichen Kaufen, Herstellen und Sammeln. Tooltips zeigen Bestand und Preis und lassen sich abschalten."
+   ],
+   [
+    "The personal assistant reminds you of craftable orders, expiring mail, full bags and recipes for other characters.",
+    "Der Spielassistent erinnert an herstellbare Aufträge, ablaufende Post, volle Taschen und Rezepte für andere Charaktere."
+   ]
+  ],
+  "important": [
+   [
+    "Nothing is bought, sold, crafted or searched automatically. Every step needs your click.",
+    "Nichts wird automatisch gekauft, verkauft, hergestellt oder gesucht. Jeder Schritt braucht deinen Klick."
+   ],
+   [
+    "Settings, favourites and builds are kept. Bank and mail are recorded when you open them, other characters after their next login.",
+    "Einstellungen, Favoriten und Builds bleiben erhalten. Bank und Post werden beim Öffnen erfasst, andere Charaktere nach ihrer nächsten Anmeldung."
+   ]
+  ],
+  "limitations": [
+   [
+    "Profits are estimates after the 5 % auction cut. The deposit is not included. Without a price no profit is shown.",
+    "Gewinne sind Schätzungen nach 5 % Auktionsgebühr. Die Anzahlung ist nicht enthalten. Ohne Preis erscheint kein Gewinn."
+   ],
+   [
+    "The chances for skill points are estimated, because the game does not publish them.",
+    "Die Chancen auf Fertigkeitspunkte sind geschätzt, weil das Spiel sie nicht nennt."
+   ],
+   [
+    "Some professions have gaps at certain skill levels, because no trainer or vendor recipe is known. The route says so.",
+    "Bei einigen Berufen fehlen für bestimmte Fertigkeitsstufen bekannte Lehrer- oder Händlerrezepte. Die Route weist darauf hin."
+   ],
+   [
+    "Not yet accepted on a running game client.",
+    "Noch nicht auf einem laufenden Spielclient abgenommen."
+   ]
+  ],
+  "upcoming": [
+   [
+    "Phase 5: data updates, optimisation and the stable release",
+    "Phase 5: Datenaktualisierung, Optimierung und stabile Veröffentlichung"
+   ]
+  ]
+ },
+ {
   "version": "0.3.0-alpha",
   "date": "2026-12-28",
   "kind": "major",

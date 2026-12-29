@@ -1,5 +1,5 @@
 local name, N = ...
-N.version = "0.3.0-alpha"
+N.version = "0.4.0-alpha"
 N.schema = 2
 N.icon = "Interface\\AddOns\\ForeverNexus\\Icon"
 N.media = "Interface\\AddOns\\ForeverNexus\\Media\\"
@@ -22,12 +22,13 @@ function N.defaults()
             angle=220, filters={}, x=0, y=0,
             theme="modern", accent="theme", font=12, alpha=1, compact=false, qualityText=false,
             news="major", start="dashboard", modules={}, integrations={}, waypoint="auto",
+            price="auto", watch=true, subcraft=true, stockTip=true,
             layers={focus=true, dungeon=true, vendor=false, trainer=false, flight=false, quest=false, boss=false, herb=false, ore=false}}
 end
 local choices = {
     language={auto=true}, theme={}, accent={theme=true},
     news={major=true,all=true,off=true}, waypoint={auto=true,native=true},
-    start={dashboard=true,search=true}
+    start={dashboard=true,search=true}, price={auto=true,auctionator=true,seen=true}
 }
 N.valid = choices
 local ranges = {scale={.65,1.5}, font={10,16}, alpha={.5,1}}
@@ -73,6 +74,42 @@ local function upgrade(db)
     return {settings=s, characters={}, setup="0.1.0", lastVersion="0.1.0-alpha"}
 end
 
+-- Keeps only number -> number pairs. Damaged entries must not reach the calculations.
+local function numbers(input)
+    local out = {}
+    for k,v in pairs(type(input)=="table" and input or {}) do if type(k)=="number" and type(v)=="number" and v>0 then out[k]=v end end
+    return out
+end
+local function store(input)
+    if type(input)~="table" then return end
+    local out = numbers(nil)
+    for _,k in ipairs({"t","money","count","expires","more"}) do if type(input[k])=="number" then out[k]=input[k] end end
+    if type(input.by)=="string" then out.by=input.by end
+    out.items = numbers(input.items)
+    return out
+end
+-- One book per market: own prices, seen prices, order list and shopping list
+local function cleanBooks(input)
+    local out = {}
+    for key,b in pairs(type(input)=="table" and input or {}) do
+        if type(key)=="string" and type(b)=="table" then
+            local queue = {}
+            for _,e in ipairs(type(b.queue)=="table" and b.queue or {}) do
+                if type(e)=="table" and type(e.r)=="number" and type(e.n)=="number" and e.n>0 then queue[#queue+1]={r=e.r,n=math.min(999,math.floor(e.n))} end
+            end
+            out[key] = {own=numbers(b.own),seen=numbers(b.seen),need=numbers(b.need),queue=queue}
+        end
+    end
+    return out
+end
+local function cleanCharacter(c)
+    for _,k in ipairs({"money","seen","xp","rest","ilvl","slots","free","side","classID","level"}) do if type(c[k])~="number" then c[k]=nil end end
+    for _,k in ipairs({"name","class","className","race","realm","recipes"}) do if type(c[k])~="string" then c[k]=nil end end
+    for _,k in ipairs({"skills","caps","gear","gold"}) do c[k]=c[k]~=nil and numbers(c[k]) or nil end
+    local stock = type(c.stock)=="table" and c.stock or nil
+    c.stock = stock and {bags=store(stock.bags),bank=store(stock.bank),mail=store(stock.mail)} or nil
+end
+
 local function migrateAccount(db)
     db = type(db)=="table" and N.copy(db) or {}
     local schema = tonumber(db.schema) or 0
@@ -82,8 +119,12 @@ local function migrateAccount(db)
     db.characters = type(db.characters)=="table" and db.characters or {}
     for key,c in pairs(db.characters) do
         if type(c)~="table" then db.characters[key]=nil
-        elseif c.settings then c.settings=fill(c.settings) end
+        else
+            c.settings=c.settings and fill(c.settings) or nil
+            cleanCharacter(c)
+        end
     end
+    db.books, db.vault = cleanBooks(db.books), store(db.vault)
     -- Own talent builds are shared by all characters.
     local builds={}
     for n,b in pairs(type(db.builds)=="table" and db.builds or {}) do
