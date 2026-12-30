@@ -17,6 +17,7 @@
 | Kontrast | Alle Textrollen in fünf Themes mindestens 4,5:1 |
 | Leistung | [Leistungsbericht](leistung.md), wiederholbar mit `lua5.1 tests/perf.lua` |
 | GitLab | v0.6.0 bestand in [Pipeline 685](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/685) (Hauptzweig) und [Pipeline 686](https://git.thac.dev/Pandakrieger12/ForeverNexus/-/pipelines/686) (Beta-Upload). Die ZIP ist bytegleich mit dem lokalen Build, SHA-256 `ae1d8be9…4914cf23` |
+| GitHub | v0.6.0 bestand am 30.12.2026 nachträglich in den Läufen zum [Hauptzweig](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52473362333) und zum [Beta-Tag](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52473446036), zuvor war das Konto gesperrt. Die ZIP hat denselben SHA-256 |
 
 Die Sitzungen decken ab:
 

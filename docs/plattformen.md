@@ -1,20 +1,28 @@
 # Plattformen und Veröffentlichung
 
-[Übersicht](../README.md) · Stand 29.12.2026
+[Übersicht](../README.md) · Stand 30.12.2026
 
 | Plattform | Stand |
 | --- | --- |
-| [GitHub](https://github.com/Pandakrieger12/ForeverNexus) | Öffentliches Hauptrepository. Der [Workflow](../.github/workflows/build.yml) enthält Tests, ZIP und eine gesonderte Release-Stufe. GitHub startet derzeit keine Jobs, weil das Konto wegen eines [Abrechnungsproblems gesperrt](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52396998686) ist. Das ist beim Support gemeldet (Ticket #5226497). Die Prüfung läuft deshalb auf GitLab. |
+| [GitHub](https://github.com/Pandakrieger12/ForeverNexus) | Öffentliches Hauptrepository. Der [Workflow](../.github/workflows/build.yml) enthält Tests, ZIP und eine gesonderte Release-Stufe. Actions laufen seit dem 30.12.2026, [erster erfolgreicher Lauf](https://github.com/Pandakrieger12/ForeverNexus/actions/runs/52660072258). |
 | [GitLab](https://git.thac.dev/Pandakrieger12/ForeverNexus) | Öffentliches Projekt auf der verbundenen Instanz. Automatischer Pull-Mirror mit anschließender [Pipeline](../.gitlab-ci.yml) eingerichtet und erfolgreich geprüft. Kein Überschreiben abweichender Zweige. Die Spiegelung erfolgt zeitversetzt. |
 | CurseForge | Projekt `1913800` · Die Upload-API hat zuletzt am 29.12.2026 die Beta `v0.6.0-alpha` mit Datei-ID `10700277` angenommen. Die Moderationsentscheidung und die Sichtbarkeit in der App sind noch nicht bestätigt. |
 
-**Synchronisation:** GitHub und GitLab stehen auf demselben Commit. Es ist nichts nachzuholen.
+**Synchronisation:** Hauptzweig und alle Tags `cf-beta-v0.2.0-alpha` bis `cf-beta-v0.6.0-alpha` sind auf GitHub und GitLab gleich, geprüft am 30.12.2026.
+
+### GitHub Actions wieder in Betrieb
+
+- **Ursache:** Eine Kontosperre bei GitHub verhinderte den Start aller Jobs. Am Projekt selbst lag es nicht. Der Support hat die Sperre aufgehoben (Ticket #5226497).
+- **Wiederholung:** Alle 17 zuvor fehlgeschlagenen Läufe von `build.yml` wurden am 30.12.2026 neu gestartet und haben bestanden.
+- **Gleiches Ergebnis:** Die ZIP von v0.6.0-alpha ist auf GitHub, GitLab und lokal bytegleich.
+- **Angepasst:** Die Workflows nutzen Actions auf Basis von Node 24. Die bisherigen Versionen beruhten auf dem abgekündigten Node 20.
+- **Noch nie auf GitHub gelaufen:** `data.yml`, `curseforge.yml` und die Release-Stufe von `build.yml`. Beta-Uploads laufen weiter über GitLab.
 
 ## Automatische Abläufe
 
 | Ablauf | GitLab | GitHub |
 | --- | --- | --- |
-| Tests, reproduzierbare ZIP, Paketaufbau, Übersetzungen, Changelog, Suche nach Zugangsdaten | `verify` bei jeder Änderung | `build.yml`, sobald Actions wieder laufen |
+| Tests, reproduzierbare ZIP, Paketaufbau, Übersetzungen, Changelog, Suche nach Zugangsdaten | `verify` bei jeder Änderung | `build.yml` bei jeder Änderung |
 | Datenupdate als Vorschlag mit Bericht, Patch und Test-ZIP | `data_update` von Hand oder nach Zeitplan | `data.yml` von Hand |
 | CurseForge-Beta | `curseforge_beta` durch Tag `cf-beta-v…` oder von Hand | `curseforge.yml` von Hand |
 | Forge-Release | `release`, nur mit `FOREVER_VALIDATED_TAG` | `build.yml`, nur mit `FOREVER_VALIDATED_TAG` |
@@ -53,6 +61,6 @@ GitLab verwendet die geschützten Variablen `CF_PROJECT_ID` und `CF_API_TOKEN` f
 ### Veröffentlichung aus der CI
 
 - Die [GitLab-Pipeline](../.gitlab-ci.yml) baut und testet die ZIP. Auf dem geschützten Hauptzweig startet der manuelle Job `curseforge_beta` den Upload. Ein neuer, gezielt gesetzter Tag nach dem Muster `cf-beta-v<Version>` startet ihn automatisch, wenn der GitLab-Mirror den Tag übernimmt. Die Tagregel `cf-beta-v*` ist auf GitLab für Maintainer geschützt. Vor einem neuen Tag Versionsnummern und Changelog aktualisieren. Stabile Versionsnummern werden abgewiesen.
-- Der [GitHub-Workflow](../.github/workflows/curseforge.yml) ist eine manuelle Alternative auf main, sobald Actions lauffähig ist. In der Umgebung `curseforge` werden das Secret `CF_API_TOKEN` und die Variable `CF_PROJECT_ID` benötigt. Pro Version nur einen Weg wählen.
+- Der [GitHub-Workflow](../.github/workflows/curseforge.yml) ist eine manuelle Alternative auf main und derzeit nicht eingerichtet. Die Umgebung `curseforge` mit dem Secret `CF_API_TOKEN` und der Variable `CF_PROJECT_ID` fehlt auf GitHub. Pro Version nur einen Weg wählen.
 - `python3 tools/curseforge.py` prüft die vorhandene ZIP und zeigt die Metadaten ohne Netzwerkzugriff an. Nur `--upload` übermittelt die Datei. Die erste Alpha ist durch ihren SHA-256-Wert festgelegt. Eine zurückgegebene Datei-ID bestätigt den Upload. Die Moderationsentscheidung folgt separat. Bei unklarer Antwort vor jedem erneuten Versuch das Dashboard kontrollieren.
 - Für Updates dasselbe Projekt und dieselben Add-on-Ordner beibehalten. Seit v0.3.0 sind es fünf. Nach Freigabe im Forever-Profil der App die Beta auswählen und bei der nächsten Beta das Update mit vorhandenen SavedVariables testen.

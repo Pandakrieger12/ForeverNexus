@@ -67,7 +67,6 @@ Ergebnis der Projektprüfung in Phase 6. Gefunden durch Codeprüfung, nachgestel
 | Nach einer Suche in allen Daten belegt das Add-on rund 48 MB | Unverändert zu v0.5.0 | Im Spiel messen, dann über weitere Aufteilung entscheiden |
 | Einmalig rund 9 ms beim Suchen | Unter einem Bild bei 60 Bildern pro Sekunde | Im Spiel messen |
 | Sehr lange Unterzeilen in Listen werden bei Schriftgröße 16 gekürzt | Voller Text beim Zeigen und in den Details | Gestaltungsfrage, wartet auf Rückmeldung |
-| GitHub Actions gesperrt | Prüfung läuft über GitLab | Support-Ticket #5226497 |
 | Zeitplan für Datenupdates fehlt auf GitLab | Update nur von Hand, der CI-Auftrag lief dort noch nie. Lokal lief er vollständig durch | Unter Build · Pipeline schedules anlegen |
 
 Fachliche Grenzen der Schätzungen beschreibt der [Testbericht](testbericht.md#bekannte-einschränkungen).
